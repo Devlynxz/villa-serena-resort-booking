@@ -81,7 +81,7 @@ export function MonthCalendar({
         >
           <Chevron direction="left" />
         </button>
-        <h3 className="text-base font-bold" aria-live="polite">
+        <h3 className="text-xl font-bold" aria-live="polite">
           {formatMonth(month, locale)}
         </h3>
         <button
@@ -123,11 +123,11 @@ export function MonthCalendar({
                   aria-pressed={isSelected}
                   aria-label={`${formatLocalDate(date, locale)}${open ? "" : ", not available"}`}
                   className={cn(
-                    "flex aspect-square min-h-11 items-center justify-center rounded-control text-sm font-semibold tabular-nums transition-colors",
-                    loading && inRange && "animate-pulse bg-surface-muted text-ink-muted",
-                    !loading && open && !isSelected && "bg-brand-soft text-brand-ink hover:bg-brand hover:text-brand-contrast",
-                    !loading && !open && "text-ink-muted/45",
-                    isSelected && "bg-brand text-brand-contrast",
+                    "flex aspect-square min-h-11 items-center justify-center rounded-control border-b-[3px] font-condensed text-lg font-semibold transition-colors",
+                    loading && inRange && "animate-pulse border-transparent bg-surface-muted text-ink-muted",
+                    !loading && open && !isSelected && "border-brand bg-surface text-ink hover:bg-brand-soft",
+                    !loading && !open && "border-transparent text-ink-muted/45",
+                    isSelected && "border-brand-hover bg-brand text-brand-contrast",
                   )}
                 >
                   {Number(date.slice(8))}
@@ -136,7 +136,7 @@ export function MonthCalendar({
             })}
           </div>
           <p className="mt-3 flex items-center gap-2 text-sm text-ink-muted">
-            <span className="inline-block size-3 rounded-sm bg-brand-soft ring-1 ring-brand/30" aria-hidden="true" />
+            <span className="inline-block h-3 w-4 border-b-[3px] border-brand bg-surface" aria-hidden="true" />
             Open dates
           </p>
           {noneOpen && (

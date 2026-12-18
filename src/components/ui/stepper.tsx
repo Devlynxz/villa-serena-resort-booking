@@ -35,10 +35,10 @@ export function Stepper({
               >
                 <span
                   className={cn(
-                    "flex size-8 items-center justify-center rounded-full border-2 text-sm font-bold tabular-nums",
+                    "flex size-7 items-center justify-center rounded-full border-2 text-[0.8125rem] font-bold tabular-nums",
                     state === "done" && "border-brand bg-brand text-brand-contrast",
                     state === "current" && "border-brand bg-brand-soft text-brand-ink",
-                    state === "upcoming" && "border-line-strong text-ink-muted",
+                    state === "upcoming" && "border-line-strong bg-surface text-ink-muted",
                   )}
                 >
                   {state === "done" ? <Check /> : index + 1}
@@ -56,7 +56,7 @@ export function Stepper({
               {index < steps.length - 1 && (
                 <span
                   aria-hidden="true"
-                  className={cn("h-0.5 min-w-4 flex-1 rounded-full", index < current ? "bg-brand" : "bg-line")}
+                  className={cn("h-1 min-w-4 flex-1", index < current ? "bg-brand" : "bg-line")}
                 />
               )}
             </li>

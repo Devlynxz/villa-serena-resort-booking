@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge, type BadgeTone, buttonStyles } from "@/components/ui";
+import { Badge, type BadgeTone, Flap, Icon, type IconName, Photo, buttonStyles } from "@/components/ui";
 import { formatClock, formatRange } from "@/lib/display";
 import { formatMoney, money } from "@/lib/money";
 import { normalizeReferenceCode } from "@/lib/reference-code";
@@ -102,12 +102,13 @@ function Ticket({
 
   return (
     <main className="mx-auto max-w-xl px-4 py-8 sm:px-6 sm:py-12">
-      <article className="overflow-hidden rounded-card border border-line bg-surface shadow-card" aria-labelledby="ticket-title">
+      <article className="overflow-hidden rounded-card border border-line bg-surface" aria-labelledby="ticket-title">
+        <Photo src={booking.photoUrl} alt="" priority className="aspect-[21/9] w-full" />
         <header className="space-y-3 p-5 sm:p-7">
           <Badge tone={copy.tone} dot>
             {copy.badge}
           </Badge>
-          <h1 id="ticket-title" className="text-3xl font-extrabold tracking-tight">
+          <h1 id="ticket-title" className="text-4xl font-extrabold sm:text-5xl">
             {copy.title}
           </h1>
           <StatusMessage booking={booking} settings={settings} pending={pending} holdPassed={holdPassed} contact={contact} fmt={fmt} />
@@ -121,18 +122,19 @@ function Ticket({
         </div>
 
         <div className="space-y-6 p-5 sm:p-7">
-          <div>
-            <p className="text-sm text-ink-muted">Reference</p>
-            <p className="text-3xl font-extrabold tracking-[0.08em] tabular-nums sm:text-4xl">{booking.referenceCode}</p>
+          {/* The reference is read aloud at the front desk, so it's set large, one character per tile. */}
+          <div className="rounded-board bg-board px-4 py-4 text-board-ink sm:px-5">
+            <p className="text-sm text-board-muted">Reference</p>
+            <Flap text={booking.referenceCode} className="mt-1.5 text-[2rem] sm:text-[2.5rem]" />
           </div>
 
           <dl className="grid gap-4 sm:grid-cols-2">
-            <Detail label="Package" value={booking.offeringName} />
-            <Detail label={who} value={booking.resourceName} />
-            <Detail label="When" value={formatRange(booking.startAt, booking.endAt, tz, LOCALE)} wide />
-            {booking.guestCount > 1 && <Detail label="Guests" value={String(booking.guestCount)} />}
-            <Detail label="Booked by" value={`${booking.customerName}, ${booking.customerEmail}`} wide />
-            {booking.customerNotes && <Detail label="Your notes" value={booking.customerNotes} wide />}
+            <Detail icon="tag" label="Package" value={booking.offeringName} />
+            <Detail icon={booking.resourceType === "STAFF" ? "users" : "door"} label={who} value={booking.resourceName} />
+            <Detail icon="clock" label="When" value={formatRange(booking.startAt, booking.endAt, tz, LOCALE)} wide />
+            {booking.guestCount > 1 && <Detail icon="users" label="Guests" value={String(booking.guestCount)} />}
+            <Detail icon="mail" label="Booked by" value={`${booking.customerName}, ${booking.customerEmail}`} wide />
+            {booking.customerNotes && <Detail icon="list" label="Your notes" value={booking.customerNotes} wide />}
           </dl>
 
           <dl className="space-y-2 border-t border-line pt-5 text-sm">
@@ -224,20 +226,23 @@ function StatusMessage({
   }
 }
 
-function Detail({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
+function Detail({ icon, label, value, wide = false }: { icon: IconName; label: string; value: string; wide?: boolean }) {
   return (
     <div className={wide ? "sm:col-span-2" : undefined}>
-      <dt className="text-sm text-ink-muted">{label}</dt>
-      <dd className="font-semibold break-words tabular-nums">{value}</dd>
+      <dt className="flex items-center gap-2 text-sm text-ink-muted">
+        <Icon name={icon} className="size-4" />
+        {label}
+      </dt>
+      <dd className="pl-6 font-semibold break-words">{value}</dd>
     </div>
   );
 }
 
 function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className={`flex justify-between gap-4 ${strong ? "text-base font-bold" : ""}`}>
+    <div className={`flex items-baseline justify-between gap-4 ${strong ? "text-base font-bold" : ""}`}>
       <dt>{label}</dt>
-      <dd className="tabular-nums">{value}</dd>
+      <dd className={strong ? "font-condensed text-2xl" : undefined}>{value}</dd>
     </div>
   );
 }

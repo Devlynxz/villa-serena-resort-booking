@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Button, Card, Field, Input, Stepper, Textarea, cn } from "@/components/ui";
+import { Button, Card, Field, Icon, Input, Photo, Stepper, Textarea, cn } from "@/components/ui";
 import { addDays, formatTime, localDateOf, localMinuteOf } from "@/lib/dates";
 import { formatRange } from "@/lib/display";
 import { type BookingPreviewDTO, createBookingAction, previewBookingAction } from "@/server/actions/booking";
@@ -105,7 +105,7 @@ export function BookingFlow({
   return (
     <main className="mx-auto max-w-3xl px-4 pt-6 pb-32 sm:px-6 sm:pt-10">
       <Stepper steps={STEPS} current={step} className="mb-8" />
-      <h1 ref={headingRef} tabIndex={-1} className="scroll-mt-24 text-2xl font-extrabold outline-none sm:text-3xl">
+      <h1 ref={headingRef} tabIndex={-1} className="scroll-mt-24 text-4xl font-extrabold outline-none sm:text-5xl">
         {["Choose a package", "Pick a date", "Your details", "Review your booking"][step]}
         {step === 1 && offering?.mode === "SLOT" && " and time"}
       </h1>
@@ -179,13 +179,18 @@ function PackageStep({
         <div className="space-y-3">
           {offerings.map((o) => (
             <ChoiceCard key={o.slug} name="offering" checked={o.slug === selection.offering} onChange={() => onOffering(o.slug)}>
-              <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <span className="font-bold">{o.name}</span>
-                <span className="font-extrabold tabular-nums">{o.price}</span>
+              <span className="flex gap-4">
+                <Photo src={o.photo} alt="" className="aspect-[4/3] w-24 shrink-0 self-start rounded-control sm:w-32" />
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <span className="text-lg font-bold">{o.name}</span>
+                    <span className="font-condensed text-2xl font-bold">{o.price}</span>
+                  </span>
+                  <span className="mt-0.5 block font-condensed text-lg font-semibold text-ink">{o.schedule}</span>
+                  {o.weekendPrice && <span className="block text-sm text-ink-muted tabular-nums">Weekends {o.weekendPrice}</span>}
+                  {o.description && <span className="mt-1 block text-sm text-ink-muted">{o.description}</span>}
+                </span>
               </span>
-              <span className="mt-1 block text-sm text-ink tabular-nums">{o.schedule}</span>
-              {o.weekendPrice && <span className="block text-sm text-ink-muted tabular-nums">Weekends {o.weekendPrice}</span>}
-              {o.description && <span className="mt-1 block text-sm text-ink-muted">{o.description}</span>}
             </ChoiceCard>
           ))}
         </div>
@@ -196,13 +201,34 @@ function PackageStep({
           <legend className="mb-3 text-lg font-bold">{staff ? "Who would you like?" : "Where?"}</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             <ChoiceCard name="resource" checked={selection.resource === "any"} onChange={() => onChange({ resource: "any", date: null, time: null })}>
-              <span className="font-bold">No preference</span>
-              <span className="mt-1 block text-sm text-ink-muted">{staff ? "First available" : "Any open place"}</span>
+              <span className="flex items-center gap-3">
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-surface-muted text-ink-muted">
+                  <Icon name={staff ? "users" : "door"} className="size-6" />
+                </span>
+                <span>
+                  <span className="font-bold">No preference</span>
+                  <span className="mt-0.5 block text-sm text-ink-muted">{staff ? "First available" : "Any open place"}</span>
+                </span>
+              </span>
             </ChoiceCard>
             {offering.resources.map((r) => (
               <ChoiceCard key={r.id} name="resource" checked={selection.resource === r.id} onChange={() => onChange({ resource: r.id, date: null, time: null })}>
-                <span className="font-bold">{r.name}</span>
-                {r.description && <span className="mt-1 block text-sm text-ink-muted">{r.description}</span>}
+                <span className="flex items-center gap-3">
+                  <Photo
+                    src={r.photo}
+                    alt=""
+                    className="size-14 shrink-0 rounded-control"
+                    fallback={
+                      <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-surface-muted text-ink-muted">
+                        <Icon name={r.type === "STAFF" ? "users" : "door"} className="size-6" />
+                      </span>
+                    }
+                  />
+                  <span className="min-w-0">
+                    <span className="font-bold">{r.name}</span>
+                    {r.description && <span className="mt-0.5 block text-sm text-ink-muted">{r.description}</span>}
+                  </span>
+                </span>
               </ChoiceCard>
             ))}
           </div>
@@ -261,7 +287,7 @@ function ChoiceCard({
     <label
       className={cn(
         "block cursor-pointer rounded-card border bg-surface p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
-        checked ? "border-brand bg-brand-soft" : "border-line hover:border-line-strong",
+        checked ? "border-brand bg-brand-soft shadow-[inset_4px_0_0_var(--brand)]" : "border-line hover:border-line-strong",
       )}
     >
       <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
@@ -349,7 +375,7 @@ function WhenStep({
         )}
       </Card>
       {chosen && (
-        <p className="rounded-card border border-brand/40 bg-brand-soft px-4 py-3 text-sm" role="status">
+        <p className="rounded-control border-l-4 border-brand bg-brand-soft px-4 py-3 text-sm" role="status">
           <span className="font-semibold">{offering.name}:</span>{" "}
           <span className="tabular-nums">{formatRange(new Date(chosen.startAt), new Date(chosen.endAt), timeZone, locale)}</span>
         </p>
@@ -457,7 +483,9 @@ function ReviewStep({
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card className="overflow-hidden">
+        {/* What they're booking, at a glance; nothing when the package has no photo. */}
+        <Photo src={offering.photo} alt="" className="aspect-[3/1] w-full border-b border-line" />
         <dl className="divide-y divide-line">
           <SummaryRow label="Package" value={offering.name} onEdit={() => onEdit(0)} />
           <SummaryRow label={staffOffering ? "With" : "Place"} value={who} onEdit={() => onEdit(0)} />
@@ -472,7 +500,7 @@ function ReviewStep({
       </Card>
 
       <Card className="p-4 sm:p-6" aria-busy={!preview && !error}>
-        <h2 className="text-lg font-bold">Price</h2>
+        <h2 className="text-2xl font-bold">Price</h2>
         {!preview && !error && (
           <div className="mt-4 space-y-2" aria-hidden="true">
             {[0, 1, 2].map((i) => (
@@ -493,15 +521,15 @@ function ReviewStep({
                   </div>
                 );
               })}
-              <div className="flex justify-between gap-4 border-t border-line pt-3 text-base font-bold">
+              <div className="flex items-baseline justify-between gap-4 border-t-2 border-ink pt-3 text-base font-bold">
                 <dt>Total</dt>
-                <dd className="tabular-nums">{preview.total}</dd>
+                <dd className="font-condensed text-2xl">{preview.total}</dd>
               </div>
             </dl>
-            <div className="mt-5 rounded-control bg-brand-soft p-4">
+            <div className="mt-5 rounded-control border-l-4 border-brand bg-brand-soft p-4">
               <p className="flex justify-between gap-4 font-bold">
                 <span>{preview.isFullPayment ? "Pay now" : `Deposit due now (${preview.depositPercent}%)`}</span>
-                <span className="tabular-nums">{preview.deposit}</span>
+                <span className="font-condensed text-2xl">{preview.deposit}</span>
               </p>
               {!preview.isFullPayment && (
                 <p className="mt-1 flex justify-between gap-4 text-sm text-ink-muted">

@@ -30,6 +30,7 @@ export type PublicOffering = {
   includedGuests: number;
   maxGuests: number;
   extraGuestFee: string;
+  photoUrl: string | null;
   resources: PublicResource[];
 };
 
@@ -60,6 +61,7 @@ export async function listPublicOfferings(): Promise<PublicOffering[]> {
     includedGuests: o.includedGuests,
     maxGuests: o.maxGuests,
     extraGuestFee: o.extraGuestFee.toString(),
+    photoUrl: o.photoUrl,
     resources: o.resources,
   }));
 }
@@ -72,6 +74,8 @@ export type CustomerBookingView = {
   offeringMode: "WINDOW" | "SLOT";
   resourceName: string;
   resourceType: "SPACE" | "STAFF";
+  /** Offering photo, else the place's cover; filter with lib/photos before showing. */
+  photoUrl: string | null;
   startAt: Date;
   endAt: Date;
   guestCount: number;
@@ -115,8 +119,8 @@ export async function findCustomerBooking(
       currency: true,
       holdExpiresAt: true,
       priceBreakdown: true,
-      offering: { select: { name: true, mode: true } },
-      resource: { select: { name: true, type: true } },
+      offering: { select: { name: true, mode: true, photoUrl: true } },
+      resource: { select: { name: true, type: true, photos: true } },
     },
   });
   if (!b) return null;
@@ -130,6 +134,7 @@ export async function findCustomerBooking(
       offeringMode: b.offering.mode,
       resourceName: b.resource.name,
       resourceType: b.resource.type,
+      photoUrl: b.offering.photoUrl ?? b.resource.photos[0] ?? null,
       startAt: b.startAt,
       endAt: b.endAt,
       guestCount: b.guestCount,

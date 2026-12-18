@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge, Table, TableEmpty, TBody, Td, Th, THead, Tr, buttonStyles } from "@/components/ui";
+import { Badge, Icon, Photo, Table, TableEmpty, TBody, Td, Th, THead, Tr, buttonStyles } from "@/components/ui";
 import { listResources } from "@/server/data/admin-catalog";
 import { requireArea } from "@/server/session";
 
@@ -13,7 +13,7 @@ export default async function ResourcesPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">Places &amp; staff</h1>
+          <h1 className="text-4xl font-extrabold">Places &amp; staff</h1>
           <p className="max-w-prose text-ink-muted">What customers book: a villa, a court, a room, or a person. Each can take one booking at a time.</p>
         </div>
         <Link href="/admin/resources/new" className={buttonStyles()}>
@@ -35,10 +35,15 @@ export default async function ResourcesPage() {
           {resources.map((r) => (
             <Tr key={r.id}>
               <Td>
-                <Link href={`/admin/resources/${r.id}`} className="font-semibold underline-offset-4 hover:underline">
-                  {r.name}
-                </Link>
-                {r.description && <span className="block max-w-md truncate text-xs text-ink-muted">{r.description}</span>}
+                <span className="flex items-center gap-3">
+                  <Photo src={r.photos[0]} alt="" className="size-12 shrink-0 rounded-control" fallback={<Thumb type={r.type} />} />
+                  <span className="min-w-0">
+                    <Link href={`/admin/resources/${r.id}`} className="font-semibold underline-offset-4 hover:underline">
+                      {r.name}
+                    </Link>
+                    {r.description && <span className="block max-w-md truncate text-xs text-ink-muted">{r.description}</span>}
+                  </span>
+                </span>
               </Td>
               <Td>{r.type === "STAFF" ? "Staff" : "Place"}</Td>
               <Td numeric>{r._count.offerings}</Td>
@@ -49,5 +54,13 @@ export default async function ResourcesPage() {
         </TBody>
       </Table>
     </div>
+  );
+}
+
+function Thumb({ type }: { type: "SPACE" | "STAFF" }) {
+  return (
+    <span className="flex size-12 shrink-0 items-center justify-center rounded-control bg-surface-muted text-ink-muted">
+      <Icon name={type === "STAFF" ? "users" : "door"} />
+    </span>
   );
 }

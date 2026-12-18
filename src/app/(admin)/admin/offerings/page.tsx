@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge, Table, TableEmpty, TBody, Td, Th, THead, Tr, buttonStyles } from "@/components/ui";
+import { Badge, Icon, Photo, Table, TableEmpty, TBody, Td, Th, THead, Tr, buttonStyles } from "@/components/ui";
 import { describeSchedule } from "@/lib/display";
 import { listOfferings } from "@/server/data/admin-catalog";
 import { requireArea } from "@/server/session";
@@ -15,7 +15,7 @@ export default async function OfferingsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">Packages &amp; services</h1>
+          <h1 className="text-4xl font-extrabold">Packages &amp; services</h1>
           <p className="max-w-prose text-ink-muted">What customers choose when they book, with its timing and price.</p>
         </div>
         <Link href="/admin/offerings/new" className={buttonStyles()}>
@@ -37,9 +37,21 @@ export default async function OfferingsPage() {
           {offerings.map((o) => (
             <Tr key={o.id}>
               <Td>
-                <Link href={`/admin/offerings/${o.id}`} className="font-semibold underline-offset-4 hover:underline">
-                  {o.name}
-                </Link>
+                <span className="flex items-center gap-3">
+                  <Photo
+                    src={o.photoUrl}
+                    alt=""
+                    className="aspect-[4/3] w-16 shrink-0 rounded-control"
+                    fallback={
+                      <span className="flex aspect-[4/3] w-16 shrink-0 items-center justify-center rounded-control bg-surface-muted text-ink-muted">
+                        <Icon name="tag" />
+                      </span>
+                    }
+                  />
+                  <Link href={`/admin/offerings/${o.id}`} className="font-semibold underline-offset-4 hover:underline">
+                    {o.name}
+                  </Link>
+                </span>
               </Td>
               <Td className="tabular-nums">{describeSchedule(o, f.locale)}</Td>
               <Td>{o.resources.map((r) => r.name).join(", ") || <span className="text-danger">Nowhere yet</span>}</Td>

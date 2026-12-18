@@ -10,6 +10,7 @@ import {
   formatRange,
   formatShortDate,
   formatTimeLeft,
+  scheduleParts,
 } from "../display";
 
 const MANILA = "Asia/Manila";
@@ -99,5 +100,28 @@ describe("formatTimeLeft", () => {
   it("stops at 0:00 once the hold has run out", () => {
     expect(formatTimeLeft(end, end)).toBe("0:00");
     expect(formatTimeLeft(end, end + 5_000)).toBe("0:00");
+  });
+});
+
+describe("scheduleParts", () => {
+  const window = { mode: "WINDOW" as const, durationMin: null };
+
+  it("leads a window with its start time and puts the end underneath", () => {
+    const day = scheduleParts({ ...window, startMinute: 480, endMinute: 1020, endsNextDay: false }, L);
+    expect({ lead: n(day.lead), detail: n(day.detail ?? "") }).toEqual({ lead: "8:00 AM", detail: "to 5:00 PM" });
+    const night = scheduleParts({ ...window, startMinute: 1140, endMinute: 420, endsNextDay: true }, L);
+    expect({ lead: n(night.lead), detail: n(night.detail ?? "") }).toEqual({ lead: "7:00 PM", detail: "to 7:00 AM next day" });
+  });
+
+  it("leads a slot service with its duration and nothing underneath", () => {
+    expect(scheduleParts({ mode: "SLOT", startMinute: null, endMinute: null, endsNextDay: false, durationMin: 45 }, L)).toEqual({
+      lead: "45 min",
+      detail: null,
+    });
+  });
+
+  it("tolerates missing fields", () => {
+    expect(n(scheduleParts({ ...window, startMinute: null, endMinute: null, endsNextDay: false }, L).lead)).toBe("12:00 AM");
+    expect(scheduleParts({ mode: "SLOT", startMinute: null, endMinute: null, endsNextDay: false, durationMin: null }, L).lead).toBe("0 min");
   });
 });

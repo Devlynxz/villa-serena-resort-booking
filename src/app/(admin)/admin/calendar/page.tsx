@@ -70,7 +70,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold">{title}</h1>
+        <h1 className="text-4xl font-extrabold">{title}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Link href={href({ date: prev })} className={buttonStyles({ variant: "secondary", size: "sm" })} aria-label="Previous">
             Previous
@@ -111,7 +111,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
       </form>
 
       {view === "month" ? (
-        <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-card" role="region" aria-label="Month" tabIndex={0}>
+        <div className="overflow-x-auto rounded-card border border-line bg-surface" role="region" aria-label="Month" tabIndex={0}>
           <div className="grid min-w-[48rem] grid-cols-7 border-b border-line bg-surface-muted text-center text-xs font-semibold text-ink-muted">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
               <div key={d} className="py-2">
@@ -126,7 +126,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
               return (
                 <div key={day} className={cn("min-h-28 border-r border-b border-line p-1.5 [&:nth-child(7n)]:border-r-0", !inMonth && "bg-surface-muted/50")}>
                   <div className="flex items-center justify-between">
-                    <span className={cn("flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums", day === today && "bg-brand text-brand-contrast", !inMonth && "text-ink-muted")}>
+                    <span className={cn("flex h-7 min-w-7 items-center justify-center rounded-control px-1 font-condensed text-lg font-semibold", day === today && "bg-signal text-board", !inMonth && "text-ink-muted")}>
                       {Number(day.slice(8))}
                     </span>
                     {blockedOn(day, resourceId) && <span className="text-[11px] font-semibold text-danger">Blocked</span>}
@@ -158,7 +158,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
           </div>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-card" role="region" aria-label="Week" tabIndex={0}>
+        <div className="overflow-x-auto rounded-card border border-line bg-surface" role="region" aria-label="Week" tabIndex={0}>
           <table className="w-full min-w-[56rem] border-collapse text-sm">
             <thead className="bg-surface-muted">
               <tr>
@@ -166,7 +166,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
                   <span className="sr-only">Place or staff</span>
                 </th>
                 {days.map((day) => (
-                  <th key={day} scope="col" className={cn("border-b border-line px-2 py-2 text-left font-semibold", day === today && "text-brand-ink")}>
+                  <th key={day} scope="col" className={cn("border-b border-line px-2 py-2 text-left font-semibold", day === today && "bg-signal/25 text-ink")}>
                     {formatLocalDate(day, f.locale, "short")}
                   </th>
                 ))}

@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "./cn";
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-card border border-line bg-surface shadow-card", className)} {...props} />;
+  return <div className={cn("rounded-card border border-line bg-surface", className)} {...props} />;
 }
 
 export function CardHeader({
@@ -22,7 +22,7 @@ export function CardHeader({
   return (
     <div className={cn("flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6 sm:pt-6", className)}>
       <div className="min-w-0 space-y-1">
-        <Heading className="text-lg font-bold text-ink">{title}</Heading>
+        <Heading className="text-xl font-bold text-ink">{title}</Heading>
         {description && <p className="text-sm text-ink-muted">{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}

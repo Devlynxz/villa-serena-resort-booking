@@ -46,7 +46,11 @@ export function HoldCountdown({ expiresAt }: { expiresAt: string }) {
   }, [second, end, router]);
 
   return (
-    <p className="font-semibold text-ink tabular-nums" role="timer" aria-live="off">
+    <p
+      className="inline-flex items-center gap-2 rounded-control bg-board px-2.5 py-1 font-condensed text-lg font-semibold text-signal"
+      role="timer"
+      aria-live="off"
+    >
       {/* Until the browser clock is running, a stable placeholder (the page already says until when). */}
       {second === null ? " " : `${formatTimeLeft(end, second * 1000)} left`}
     </p>

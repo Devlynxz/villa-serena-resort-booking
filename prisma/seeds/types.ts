@@ -9,6 +9,8 @@ export type SeedResource = {
   type: "SPACE" | "STAFF";
   description: string;
   capacity?: number;
+  /** A file in public/demo/<preset>/, e.g. "/demo/resort/pool-villa.jpg". */
+  photo?: string;
 };
 
 type SeedOfferingBase = {
@@ -22,6 +24,8 @@ type SeedOfferingBase = {
   includedGuests: number;
   maxGuests: number;
   extraGuestFee?: string;
+  /** A file in public/demo/<preset>/. */
+  photo?: string;
 };
 
 export type SeedOffering =
@@ -58,6 +62,8 @@ export type SeedPresetDefinition = {
     contactPhone: string;
     address: string;
     policies: string;
+    /** Landing page hero photo, a file in public/demo/<preset>/. */
+    heroImageUrl?: string;
     content: {
       hero: { headline: string; subhead: string };
       amenities: string[];

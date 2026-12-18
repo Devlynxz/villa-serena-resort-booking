@@ -1,11 +1,18 @@
 @import "tailwindcss";
 
 /*
- * Reserva design tokens, from the Reserva brand kit (colors sampled from the logo).
- * Neutrals are harbour-tinted: mist surfaces and harbour ink in light, harbour grounds in
- * dark. The brand color is the one per-client variable: the root layout overrides --brand
+ * Reserva design tokens: the "timetable" system.
+ *
+ * The product is a schedule, so the interface borrows from the places people read schedules:
+ * station boards and printed timetables. One family (Archivo) does all the work through its
+ * width axis: normal width for reading, condensed for times, prices and headlines, which line
+ * up in tabular figures like a departure board.
+ *
+ * Neutrals are cool concrete greys with a deep slate "board" colour for the few dark panels.
+ * The brand colour is still the one per-client variable: the root layout overrides --brand
  * and --brand-contrast from Settings, and every brand tint below is derived from it with
- * color-mix, so a new client only ever sets one hex.
+ * color-mix, so a new client only ever sets one hex. --signal is fixed (not per client): it
+ * marks time-critical things only, like a running hold or "now" on the calendar.
  */
 
 :root {
@@ -14,20 +21,31 @@
   --brand: #2e7d6b;
   --brand-contrast: #ffffff;
 
-  --bg: #f3f7f5;
-  --surface: #ffffff;
-  --surface-muted: #eef5f2;
-  --ink: #02272d;
-  --ink-muted: #4d6166;
-  --line: #d7e3df;
-  --line-strong: #adc0bb;
+  --bg: #eceeed;
+  --surface: #fbfbfa;
+  --surface-muted: #f1f3f2;
+  --ink: #141b22;
+  --ink-muted: #545e68;
+  --line: #d4d9dc;
+  --line-strong: #a3abb2;
+
+  /* The dark departure-board panel, the same in both themes. */
+  --board: #18222c;
+  --board-raised: #212d38;
+  --board-ink: #eef1f3;
+  --board-muted: #94a1ad;
+  --board-line: #2c3946;
+  --flap: #2d3b48;
+
+  --signal: #f2b200;
+  --signal-ink: #5c4300;
 
   --success: #1d7348;
-  --warning: #8f5b00;
+  --warning: #8a5800;
   --danger: #b42318;
   --info: #1f5fa6;
 
-  /* How much of the brand survives when brand-colored TEXT is mixed toward the ink. */
+  /* How much of the brand survives when brand-coloured TEXT is mixed toward the ink. */
   --brand-ink-strength: 72%;
 }
 
@@ -35,13 +53,21 @@
   :root {
     color-scheme: dark;
 
-    --bg: #011c21;
-    --surface: #04272d;
-    --surface-muted: #0a333a;
-    --ink: #e5f1ee;
-    --ink-muted: #93aca7;
-    --line: #14424a;
-    --line-strong: #215a62;
+    --bg: #0e1419;
+    --surface: #151d24;
+    --surface-muted: #1b252e;
+    --ink: #e6eaed;
+    --ink-muted: #95a0aa;
+    --line: #26323d;
+    --line-strong: #3b4a57;
+
+    --board: #0a1015;
+    --board-raised: #131b22;
+    --board-line: #222d37;
+    --flap: #1c2731;
+
+    --signal: #f5c02e;
+    --signal-ink: #f5c02e;
 
     --success: #4cc58a;
     --warning: #e0a53a;
@@ -61,13 +87,23 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
 
+  --color-board: var(--board);
+  --color-board-raised: var(--board-raised);
+  --color-board-ink: var(--board-ink);
+  --color-board-muted: var(--board-muted);
+  --color-board-line: var(--board-line);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+
   --color-brand: var(--brand);
   --color-brand-contrast: var(--brand-contrast);
   /* Brand text/links: pulled toward the ink so it stays legible in both themes. */
   --color-brand-ink: color-mix(in oklab, var(--brand) var(--brand-ink-strength), var(--ink));
   /* Quiet brand fills: selected days, current step, soft badges. */
-  --color-brand-soft: color-mix(in oklab, var(--brand) 13%, var(--surface));
+  --color-brand-soft: color-mix(in oklab, var(--brand) 12%, var(--surface));
   --color-brand-hover: color-mix(in oklab, var(--brand) 86%, var(--ink));
+  /* Brand on the dark board: lifted toward white so it reads on slate. */
+  --color-brand-lit: color-mix(in oklab, var(--brand) 62%, white);
 
   --color-success: var(--success);
   --color-success-soft: color-mix(in oklab, var(--success) 13%, var(--surface));
@@ -78,14 +114,18 @@
   --color-info: var(--info);
   --color-info-soft: color-mix(in oklab, var(--info) 12%, var(--surface));
 
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-outfit), var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  /* Same family, condensed: headlines, times, prices, reference codes. */
+  --font-heading: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
-  /* Radius follows hierarchy: controls < cards; pills for buttons and status. */
-  --radius-control: 0.75rem;
-  --radius-card: 1.25rem;
+  /* Square-shouldered, like printed timetables: small radii, larger only for the board. */
+  --radius-control: 0.25rem;
+  --radius-card: 0.375rem;
+  --radius-board: 0.5rem;
 
-  --shadow-card: 0 8px 24px rgb(2 39 45 / 0.08);
+  /* No floating cards: panels sit on the page, separated by rules, not shadows. */
+  --shadow-card: 0 0 0 0 transparent;
 }
 
 @layer base {
@@ -97,7 +137,8 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01";
+    font-stretch: 100%;
+    font-variant-numeric: tabular-nums;
     text-rendering: optimizeLegibility;
   }
 
@@ -110,12 +151,55 @@
   h2,
   h3 {
     font-family: var(--font-heading);
+    font-stretch: 78%;
     text-wrap: balance;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
   }
 
   p {
     text-wrap: pretty;
+  }
+}
+
+@layer utilities {
+  /* Condensed widths of Archivo (its wdth axis). */
+  .font-condensed {
+    font-stretch: 72%;
+  }
+  .font-compressed {
+    font-stretch: 62%;
+  }
+  .font-normal-width {
+    font-stretch: 100%;
+  }
+
+  /*
+   * A split-flap cell: each character of a time or reference code sits in its own tile with
+   * the hinge line through the middle, as on a station board. Used for the few things worth
+   * reading from across the room: the next openings, the reference code, the hold clock.
+   */
+  .flap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0.72em;
+    padding: 0.06em 0.08em;
+    border-radius: 0.12em;
+    background: var(--flap);
+    color: var(--board-ink);
+    box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.35);
+    font-stretch: 72%;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .flap::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 1px;
+    background: color-mix(in oklab, var(--board) 85%, transparent);
   }
 }
 
@@ -124,14 +208,26 @@ dialog[open] {
   animation: dialog-in 160ms ease-out;
 }
 dialog::backdrop {
-  background: color-mix(in oklab, #02272d 55%, transparent);
+  background: color-mix(in oklab, #18222c 60%, transparent);
 }
 
 @keyframes dialog-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
+    transform: translateY(8px);
   }
+}
+
+/* The one orchestrated moment: board rows flip in, top to bottom, when the page loads. */
+@keyframes flap-in {
+  from {
+    opacity: 0;
+    transform: perspective(400px) rotateX(-70deg);
+  }
+}
+.board-row {
+  transform-origin: top;
+  animation: flap-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

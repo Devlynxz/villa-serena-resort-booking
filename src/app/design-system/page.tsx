@@ -8,6 +8,9 @@ import {
   CardFooter,
   CardHeader,
   Field,
+  Flap,
+  Icon,
+  type IconName,
   Input,
   Select,
   Stepper,
@@ -22,7 +25,44 @@ import {
 } from "@/components/ui";
 import { DialogDemo } from "./dialog-demo";
 
-export const metadata: Metadata = { title: "Design system", robots: { index: false } };
+export const metadata: Metadata = {
+  title: "Design system",
+  robots: { index: false },
+};
+
+const ICONS: IconName[] = [
+  "pin",
+  "phone",
+  "mail",
+  "clock",
+  "calendar",
+  "users",
+  "ticket",
+  "tag",
+  "plus",
+  "list",
+  "grid",
+  "percent",
+  "block",
+  "chart",
+  "gear",
+  "door",
+  "photo",
+  "arrowRight",
+  "wifi",
+  "cup",
+  "snow",
+  "card",
+  "car",
+  "waves",
+  "drop",
+  "utensils",
+  "music",
+  "bed",
+  "paddle",
+  "lock",
+  "check",
+];
 
 const steps = [
   { id: "package", label: "Package" },
@@ -39,8 +79,30 @@ export default function DesignSystemPage() {
     <main className="mx-auto max-w-4xl space-y-10 px-4 py-10 sm:px-6">
       <header className="space-y-2">
         <h1 className="text-3xl font-extrabold">Design system</h1>
-        <p className="text-ink-muted">Components and tokens. The brand color comes from Settings at runtime.</p>
+        <p className="text-ink-muted">
+          Components and tokens. The brand color comes from Settings at runtime.
+        </p>
       </header>
+
+      <section className="space-y-4" aria-labelledby="ds-icons">
+        <h2 id="ds-icons" className="text-xl font-bold">
+          Icons
+        </h2>
+        <ul className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+          {ICONS.map((name) => (
+            <li
+              key={name}
+              className="flex flex-col items-center gap-2 rounded-card border border-line bg-surface p-3 text-xs text-ink-muted"
+            >
+              <Icon name={name} className="size-7 text-ink" />
+              {name}
+            </li>
+          ))}
+        </ul>
+        <div className="rounded-board bg-board p-4 text-3xl">
+          <Flap text="10:30 AM" />
+        </div>
+      </section>
 
       <section className="space-y-4" aria-labelledby="ds-stepper">
         <h2 id="ds-stepper" className="text-xl font-bold">
@@ -96,15 +158,28 @@ export default function DesignSystemPage() {
           Form fields
         </h2>
         <Card>
-          <CardHeader title="Your details" description="We'll send the confirmation to this email." />
+          <CardHeader
+            title="Your details"
+            description="We'll send the confirmation to this email."
+          />
           <CardBody className="grid gap-4 sm:grid-cols-2">
             <Field label="Full name" required>
-              {(c) => <Input {...c} autoComplete="name" defaultValue="Maria Santos" />}
+              {(c) => (
+                <Input {...c} autoComplete="name" defaultValue="Maria Santos" />
+              )}
             </Field>
-            <Field label="Email" required error="Enter an email address like name@example.com.">
+            <Field
+              label="Email"
+              required
+              error="Enter an email address like name@example.com."
+            >
               {(c) => <Input {...c} type="email" defaultValue="maria@" />}
             </Field>
-            <Field label="Guests" required hint="Up to 12. Extra guests above 8 cost ₱350 each.">
+            <Field
+              label="Guests"
+              required
+              hint="Up to 12. Extra guests above 8 cost ₱350 each."
+            >
               {(c) => (
                 <Select {...c} defaultValue="8">
                   {Array.from({ length: 12 }, (_, i) => (
@@ -113,9 +188,16 @@ export default function DesignSystemPage() {
                 </Select>
               )}
             </Field>
-            <Field label="Mobile number">{(c) => <Input {...c} type="tel" autoComplete="tel" />}</Field>
+            <Field label="Mobile number">
+              {(c) => <Input {...c} type="tel" autoComplete="tel" />}
+            </Field>
             <Field label="Notes for the host" className="sm:col-span-2">
-              {(c) => <Textarea {...c} placeholder="Arrival time, celebrations, dietary needs" />}
+              {(c) => (
+                <Textarea
+                  {...c}
+                  placeholder="Arrival time, celebrations, dietary needs"
+                />
+              )}
             </Field>
           </CardBody>
           <CardFooter>
@@ -173,7 +255,9 @@ export default function DesignSystemPage() {
             </tr>
           </THead>
           <TBody>
-            <TableEmpty colSpan={3}>No cancelled bookings this month.</TableEmpty>
+            <TableEmpty colSpan={3}>
+              No cancelled bookings this month.
+            </TableEmpty>
           </TBody>
         </Table>
       </section>

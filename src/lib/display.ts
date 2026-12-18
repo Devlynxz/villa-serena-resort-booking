@@ -73,6 +73,22 @@ export function describeSchedule(
 }
 
 /**
+ * The same timing split for a timetable column: a large lead ("7:00 PM", or "45 min" for a
+ * slot service) and an optional smaller line under it ("to 7:00 AM next day").
+ */
+export function scheduleParts(
+  offering: { mode: "WINDOW" | "SLOT"; startMinute: number | null; endMinute: number | null; endsNextDay: boolean; durationMin: number | null },
+  locale: string,
+): { lead: string; detail: string | null } {
+  if (offering.mode === "SLOT") return { lead: formatDuration(offering.durationMin ?? 0), detail: null };
+  const end = formatMinuteOfDay(offering.endMinute ?? 0, locale);
+  return {
+    lead: formatMinuteOfDay(offering.startMinute ?? 0, locale),
+    detail: offering.endsNextDay ? `to ${end} next day` : `to ${end}`,
+  };
+}
+
+/**
  * A booked time range. Same day: "Fri, Apr 5, 10:00 AM to 11:00 AM".
  * Overnight: "Fri, Apr 5, 7:00 PM to Sat, Apr 6, 7:00 AM".
  */

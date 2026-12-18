@@ -44,6 +44,11 @@ export async function saveResource(input: ResourceInput, id?: string) {
   return id ? db.resource.update({ where: { id }, data }) : db.resource.create({ data });
 }
 
+/** Replaces the cover photo (the first of `photos`), or clears it with null. */
+export async function setResourcePhoto(id: string, url: string | null) {
+  await db.resource.update({ where: { id }, data: { photos: url ? [url] : [] } });
+}
+
 // ─── Offerings ──────────────────────────────────────────────────────────────
 
 export type OfferingInput = {
@@ -103,6 +108,10 @@ export async function saveOffering(input: OfferingInput, id?: string) {
   return id
     ? db.offering.update({ where: { id }, data: { ...data, resources: { set: resources } } })
     : db.offering.create({ data: { ...data, resources: { connect: resources } } });
+}
+
+export async function setOfferingPhoto(id: string, photoUrl: string | null) {
+  await db.offering.update({ where: { id }, data: { photoUrl } });
 }
 
 // ─── Business hours ─────────────────────────────────────────────────────────

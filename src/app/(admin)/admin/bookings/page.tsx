@@ -38,7 +38,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">Bookings</h1>
+          <h1 className="text-4xl font-extrabold">Bookings</h1>
           <p className="text-ink-muted">
             {result.total} {result.total === 1 ? "booking" : "bookings"}
           </p>
@@ -48,7 +48,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
         </Link>
       </div>
 
-      <form className="grid gap-3 rounded-card border border-line bg-surface shadow-card p-4 sm:grid-cols-2 lg:grid-cols-6" role="search">
+      <form className="grid gap-3 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-6" role="search">
         <label className="space-y-1 lg:col-span-2">
           <span className="text-sm font-semibold">Search</span>
           <Input name="q" defaultValue={q} placeholder="Reference, name, email or phone" />

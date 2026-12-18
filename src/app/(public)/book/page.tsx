@@ -3,6 +3,7 @@ import { BookingFlow } from "@/components/booking/booking-flow";
 import type { FlowOffering, FlowSelection } from "@/components/booking/types";
 import { addDays, isValidLocalDate, localDateOf } from "@/lib/dates";
 import { offeringCopy } from "@/lib/offering-copy";
+import { coverPhoto, isPhotoUrl } from "@/lib/photos";
 import { listPublicOfferings } from "@/server/data/public";
 import { getSettings } from "@/server/data/settings";
 import { reservaConfig } from "@reserva/config";
@@ -34,7 +35,8 @@ export default async function BookPage({ searchParams }: { searchParams: SearchP
       guests: copy.guests,
       includedGuests: o.includedGuests,
       maxGuests: o.maxGuests,
-      resources: o.resources.map((r) => ({ id: r.id, name: r.name, type: r.type, description: r.description })),
+      photo: o.photoUrl && isPhotoUrl(o.photoUrl) ? o.photoUrl : coverPhoto(o.resources.flatMap((r) => r.photos)),
+      resources: o.resources.map((r) => ({ id: r.id, name: r.name, type: r.type, description: r.description, photo: coverPhoto(r.photos) })),
     };
   });
 

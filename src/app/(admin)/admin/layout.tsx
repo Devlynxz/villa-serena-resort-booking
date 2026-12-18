@@ -12,28 +12,28 @@ const GROUPS: NavGroup[] = [
   {
     label: "Bookings",
     items: [
-      { href: "/admin", label: "Dashboard", area: "dashboard" },
-      { href: "/admin/calendar", label: "Calendar", area: "calendar" },
-      { href: "/admin/bookings", label: "Bookings", area: "bookings" },
-      { href: "/admin/bookings/new", label: "New booking", area: "bookings" },
+      { href: "/admin", label: "Dashboard", area: "dashboard", icon: "grid" },
+      { href: "/admin/calendar", label: "Calendar", area: "calendar", icon: "calendar" },
+      { href: "/admin/bookings", label: "Bookings", area: "bookings", icon: "list" },
+      { href: "/admin/bookings/new", label: "New booking", area: "bookings", icon: "plus" },
     ],
   },
   {
     label: "Catalog",
     items: [
-      { href: "/admin/resources", label: "Places & staff", area: "resources" },
-      { href: "/admin/offerings", label: "Packages & services", area: "offerings" },
-      { href: "/admin/hours", label: "Opening hours", area: "hours" },
-      { href: "/admin/pricing", label: "Special rates", area: "pricing" },
-      { href: "/admin/blocked", label: "Blocked dates", area: "blocked" },
+      { href: "/admin/resources", label: "Places & staff", area: "resources", icon: "door" },
+      { href: "/admin/offerings", label: "Packages & services", area: "offerings", icon: "tag" },
+      { href: "/admin/hours", label: "Opening hours", area: "hours", icon: "clock" },
+      { href: "/admin/pricing", label: "Special rates", area: "pricing", icon: "percent" },
+      { href: "/admin/blocked", label: "Blocked dates", area: "blocked", icon: "block" },
     ],
   },
   {
     label: "Business",
     items: [
-      { href: "/admin/reports", label: "Reports", area: "reports" },
-      { href: "/admin/team", label: "Team", area: "team" },
-      { href: "/admin/settings", label: "Settings", area: "settings" },
+      { href: "/admin/reports", label: "Reports", area: "reports", icon: "chart" },
+      { href: "/admin/team", label: "Team", area: "team", icon: "users" },
+      { href: "/admin/settings", label: "Settings", area: "settings", icon: "gear" },
     ],
   },
 ];

@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card, CardBody } from "@/components/ui";
+import { PhotoField } from "@/components/admin/photo-field";
+import { Card, CardBody, CardHeader } from "@/components/ui";
 import { formatTime } from "@/lib/dates";
 import { idSchema } from "@/lib/validation";
 import { saveOfferingAction } from "@/server/actions/admin/catalog";
+import { removeOfferingPhotoAction, uploadOfferingPhotoAction } from "@/server/actions/admin/photos";
 import { getOffering, listResources } from "@/server/data/admin-catalog";
 import { requireArea } from "@/server/session";
 
@@ -26,7 +28,18 @@ export default async function EditOfferingPage({ params }: { params: Promise<{ i
       <Link href="/admin/offerings" className="text-sm font-semibold text-ink-muted hover:text-ink">
         Packages &amp; services
       </Link>
-      <h1 className="text-2xl font-extrabold">{offering.name}</h1>
+      <h1 className="text-4xl font-extrabold">{offering.name}</h1>
+      <Card>
+        <CardHeader title="Photo" description="Shown with this package on the website and in the booking steps." />
+        <CardBody>
+          <PhotoField
+            url={offering.photoUrl}
+            alt={offering.name}
+            upload={uploadOfferingPhotoAction.bind(null, offering.id)}
+            remove={removeOfferingPhotoAction.bind(null, offering.id)}
+          />
+        </CardBody>
+      </Card>
       <Card>
         <CardBody>
           <OfferingForm

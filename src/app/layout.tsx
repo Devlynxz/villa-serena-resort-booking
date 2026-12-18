@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Outfit } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { headers } from "next/headers";
 import { DemoBanner } from "@/components/demo-banner";
 import { siteIcons } from "@/lib/brand-assets";
@@ -8,9 +8,9 @@ import { getSettingsOrNull } from "@/server/data/settings";
 import { reservaConfig } from "@reserva/config";
 import "./globals.css";
 
-const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
-// Headings (h1–h3 in globals.css, or the font-heading utility).
-const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap" });
+// One family for everything. Its width axis does the work: normal for reading, condensed for
+// headlines, times and prices (font-condensed / h1–h3 in globals.css).
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettingsOrNull();
@@ -31,8 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f7f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#011c21" },
+    { media: "(prefers-color-scheme: light)", color: "#eceeed" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1419" },
   ],
 };
 
@@ -43,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const brand = brandCssVars(settings?.brandColor ?? reservaConfig.brand.color, reservaConfig.brand.color);
 
   return (
-    <html lang="en" className={`${figtree.variable} ${outfit.variable}`}>
+    <html lang="en" className={archivo.variable}>
       <head>
         <style nonce={nonce}>{`:root{${brand}}`}</style>
       </head>

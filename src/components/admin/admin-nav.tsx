@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/components/ui";
+import { Icon, type IconName, cn } from "@/components/ui";
 import type { AdminArea } from "@/lib/permissions";
 
-export type NavItem = { href: string; label: string; area: AdminArea };
+export type NavItem = { href: string; label: string; area: AdminArea; icon: IconName };
 export type NavGroup = { label: string; items: NavItem[] };
 
 /** Sidebar on large screens, a horizontally scrolling tab bar on phones. */
@@ -24,10 +24,11 @@ export function AdminNav({ groups }: { groups: NavGroup[] }) {
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
-                  "flex h-10 items-center rounded-control px-3 text-sm font-semibold whitespace-nowrap",
-                  isActive(item.href) ? "bg-brand-soft text-brand-ink" : "text-ink-muted hover:bg-surface-muted hover:text-ink",
+                  "flex h-10 items-center gap-2 rounded-control px-3 text-sm font-semibold whitespace-nowrap",
+                  isActive(item.href) ? "bg-ink text-bg" : "text-ink-muted hover:bg-surface-muted hover:text-ink",
                 )}
               >
+                <Icon name={item.icon} className="size-4" />
                 {item.label}
               </Link>
             </li>
@@ -38,7 +39,7 @@ export function AdminNav({ groups }: { groups: NavGroup[] }) {
       <nav aria-label="Admin" className="hidden lg:block">
         {groups.map((group) => (
           <div key={group.label} className="mb-6">
-            <p className="mb-1 px-3 text-sm font-semibold text-ink-muted">{group.label}</p>
+            <p className="mb-1.5 border-b border-line px-3 pb-1.5 font-condensed text-base font-bold text-ink">{group.label}</p>
             <ul className="space-y-0.5">
               {group.items.map((item) => (
                 <li key={item.href}>
@@ -46,10 +47,13 @@ export function AdminNav({ groups }: { groups: NavGroup[] }) {
                     href={item.href}
                     aria-current={isActive(item.href) ? "page" : undefined}
                     className={cn(
-                      "flex h-10 items-center rounded-control px-3 text-sm font-semibold",
-                      isActive(item.href) ? "bg-brand-soft text-brand-ink" : "text-ink hover:bg-surface-muted",
+                      "flex h-9 items-center gap-2.5 rounded-control border-l-[3px] px-3 text-sm font-semibold",
+                      isActive(item.href)
+                        ? "border-brand bg-surface text-ink"
+                        : "border-transparent text-ink-muted hover:border-line-strong hover:text-ink",
                     )}
                   >
+                    <Icon name={item.icon} className="size-[1.125rem]" />
                     {item.label}
                   </Link>
                 </li>

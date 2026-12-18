@@ -22,7 +22,7 @@ export default async function NewBookingPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold">New booking</h1>
+        <h1 className="text-4xl font-extrabold">New booking</h1>
         <p className="text-ink-muted">For walk-ins and bookings made by message or phone.</p>
       </div>
       <Card>

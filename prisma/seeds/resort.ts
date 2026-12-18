@@ -43,6 +43,7 @@ export const resort: SeedPresetDefinition = {
     contactEmail: "hello@villaserena.example",
     contactPhone: "+63 917 555 0142",
     address: "Purok 3, Brgy. Pansol, Calamba, Laguna",
+    heroImageUrl: "/demo/resort/hero.jpg",
     policies:
       "A 50% deposit confirms your booking; the balance is paid on arrival. Cancel at least 7 days before check-in to move your deposit to another date.",
     content: {
@@ -59,13 +60,14 @@ export const resort: SeedPresetDefinition = {
     },
   },
   resources: [
-    { key: "main-pool-villa", name: "Main Pool Villa", type: "SPACE", capacity: 30, description: "Two-storey villa with a 12-metre heated pool, four rooms and a videoke lounge." },
-    { key: "kubo-cottage", name: "Kubo Cottage", type: "SPACE", capacity: 12, description: "Native-style cottage with a plunge pool and garden, for smaller groups." },
-    { key: "function-hall", name: "Function Hall", type: "SPACE", capacity: 150, description: "Air-conditioned hall with a stage and sound system for parties and seminars." },
+    { key: "main-pool-villa", name: "Main Pool Villa", type: "SPACE", capacity: 30, description: "Two-storey villa with a 12-metre heated pool, four rooms and a videoke lounge.", photo: "/demo/resort/pool-villa.jpg" },
+    { key: "kubo-cottage", name: "Kubo Cottage", type: "SPACE", capacity: 12, description: "Native-style cottage with a plunge pool and garden, for smaller groups.", photo: "/demo/resort/kubo-cottage.jpg" },
+    { key: "function-hall", name: "Function Hall", type: "SPACE", capacity: 150, description: "Air-conditioned hall with a stage and sound system for parties and seminars.", photo: "/demo/resort/function-hall.jpg" },
   ],
   offerings: [
     {
       key: "day-tour",
+      photo: "/demo/resort/day-tour.jpg",
       name: "Day Tour",
       description: "The pool, grill and videoke lounge for the day.",
       mode: "WINDOW",
@@ -81,6 +83,7 @@ export const resort: SeedPresetDefinition = {
     },
     {
       key: "overnight",
+      photo: "/demo/resort/overnight.jpg",
       name: "Overnight",
       description: "An evening swim and a night in air-conditioned rooms.",
       mode: "WINDOW",
@@ -96,6 +99,7 @@ export const resort: SeedPresetDefinition = {
     },
     {
       key: "22-hours",
+      photo: "/demo/resort/22-hours.jpg",
       name: "22 Hours",
       description: "Our longest stay: an afternoon swim through to next-day lunch.",
       mode: "WINDOW",
@@ -111,6 +115,7 @@ export const resort: SeedPresetDefinition = {
     },
     {
       key: "hall-event",
+      photo: "/demo/resort/hall-event.jpg",
       name: "Hall Event",
       description: "The function hall with tables, chairs and the sound system.",
       mode: "WINDOW",

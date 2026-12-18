@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { ActionButton } from "@/components/admin/action-button";
+import { PhotoField } from "@/components/admin/photo-field";
 import { ActionForm, AdminCheckbox, AdminCheckboxGroup, AdminField } from "@/components/admin/action-form";
 import { Card, CardBody, CardHeader } from "@/components/ui";
 import { isStoredAssetUrl } from "@/lib/brand-assets";
 import { removeIconAction, removeLogoAction, saveSettingsAction, uploadIconAction, uploadLogoAction } from "@/server/actions/admin/settings";
+import { removeHeroPhotoAction, uploadHeroPhotoAction } from "@/server/actions/admin/photos";
 import { blobEnabled } from "@/server/blob";
 import { getSettings } from "@/server/data/settings";
 import { env } from "@/server/env";
@@ -20,7 +22,7 @@ export default async function SettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold">Settings</h1>
+        <h1 className="text-4xl font-extrabold">Settings</h1>
         <p className="text-ink-muted">Changes apply to the website right away.</p>
       </div>
       <Card>
@@ -53,6 +55,13 @@ export default async function SettingsPage() {
           ) : (
             <p className="text-sm text-ink-muted">To upload a logo, connect a Vercel Blob store to this project (Storage → Blob). It sets BLOB_READ_WRITE_TOKEN.</p>
           )}
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="Front page photo" description="The large photo at the top of your website. Pick one that shows the place itself." />
+        <CardBody>
+          <PhotoField url={s.heroImageUrl} alt={s.businessName} upload={uploadHeroPhotoAction} remove={removeHeroPhotoAction} aspect="aspect-[16/9]" />
         </CardBody>
       </Card>
 

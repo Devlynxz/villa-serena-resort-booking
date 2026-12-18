@@ -215,7 +215,7 @@ async function main() {
     const resourceIds = new Map<string, string>();
     for (const [sortOrder, r] of preset.resources.entries()) {
       const row = await db.resource.create({
-        data: { slug: r.key, name: r.name, type: r.type, description: r.description, capacity: r.capacity ?? null, sortOrder },
+        data: { slug: r.key, name: r.name, type: r.type, description: r.description, capacity: r.capacity ?? null, photos: r.photo ? [r.photo] : [], sortOrder },
       });
       resourceIds.set(r.key, row.id);
     }
@@ -249,6 +249,7 @@ async function main() {
           includedGuests: o.includedGuests,
           maxGuests: o.maxGuests,
           extraGuestFee: o.extraGuestFee ?? "0",
+          photoUrl: o.photo ?? null,
           sortOrder,
           resources: { connect: ids.map((id) => ({ id })) },
         },

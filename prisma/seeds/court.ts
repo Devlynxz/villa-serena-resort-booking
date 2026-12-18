@@ -17,6 +17,7 @@ export const court: SeedPresetDefinition = {
     contactEmail: "play@dinkside.example",
     contactPhone: "+63 918 555 0199",
     address: "Unit 2, Greenfield Sports Complex, Pasig City",
+    heroImageUrl: "/demo/court/hero.jpg",
     policies: "Courts are paid in full when booked. Reschedule up to 24 hours ahead by messaging us. Non-marking shoes only.",
     content: {
       hero: { headline: "Four indoor courts, open 6 AM to 10 PM.", subhead: "Pick a court and an hour. Paddles and balls available to rent." },
@@ -33,10 +34,12 @@ export const court: SeedPresetDefinition = {
     type: "SPACE" as const,
     capacity: 4,
     description: i < 2 ? "Show court with spectator seating." : "Standard indoor court.",
+    photo: `/demo/court/court-${i + 1}.jpg`,
   })),
   offerings: [
     {
       key: "court-hour",
+      photo: "/demo/court/court-hour.jpg",
       name: "Court rental (1 hour)",
       description: "One hour on any of our four indoor courts.",
       mode: "SLOT",

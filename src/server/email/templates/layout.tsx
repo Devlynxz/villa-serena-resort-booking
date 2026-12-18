@@ -13,7 +13,7 @@ export type EmailBrand = {
   logoUrl: string | null;
 };
 
-export const text = { color: "#02272d", fontSize: "15px", lineHeight: "24px", margin: "0 0 12px" } as const;
+export const text = { color: "#141b22", fontSize: "15px", lineHeight: "24px", margin: "0 0 12px" } as const;
 export const muted = { ...text, color: "#4d6166", fontSize: "14px" } as const;
 
 export function EmailLayout({ brand, preview, children }: { brand: EmailBrand; preview: string; children: ReactNode }) {
@@ -21,8 +21,8 @@ export function EmailLayout({ brand, preview, children }: { brand: EmailBrand; p
     <Html lang="en">
       <Head />
       <Preview>{preview}</Preview>
-      <Body style={{ backgroundColor: "#f3f7f5", fontFamily: "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif", margin: 0, padding: "24px 0" }}>
-        <Container style={{ backgroundColor: "#ffffff", border: "1px solid #d7e3df", borderRadius: "20px", maxWidth: "560px", overflow: "hidden" }}>
+      <Body style={{ backgroundColor: "#eceeed", fontFamily: "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif", margin: 0, padding: "24px 0" }}>
+        <Container style={{ backgroundColor: "#ffffff", border: "1px solid #d4d9dc", borderRadius: "6px", maxWidth: "560px", overflow: "hidden" }}>
           <Section style={{ backgroundColor: brand.brandColor, height: "6px" }} />
           <Section style={{ padding: "28px 32px 8px" }}>
             {brand.logoUrl ? (
@@ -32,7 +32,7 @@ export function EmailLayout({ brand, preview, children }: { brand: EmailBrand; p
             )}
             {children}
           </Section>
-          <Hr style={{ borderColor: "#d7e3df", margin: "8px 0 0" }} />
+          <Hr style={{ borderColor: "#d4d9dc", margin: "8px 0 0" }} />
           <Section style={{ padding: "16px 32px 24px" }}>
             <Text style={{ ...muted, fontSize: "13px", margin: 0 }}>
               {brand.businessName}
@@ -52,7 +52,7 @@ export function PrimaryButton({ href, color, textColor, children }: { href: stri
       href={href}
       style={{
         backgroundColor: color,
-        borderRadius: "10px",
+        borderRadius: "4px",
         color: textColor,
         display: "inline-block",
         fontSize: "15px",
@@ -71,7 +71,7 @@ export type DetailRow = { label: string; value: string };
 
 export function Details({ rows }: { rows: DetailRow[] }) {
   return (
-    <Section style={{ backgroundColor: "#f3f7f5", borderRadius: "12px", margin: "8px 0 20px", padding: "16px 20px" }}>
+    <Section style={{ backgroundColor: "#eceeed", borderRadius: "4px", margin: "8px 0 20px", padding: "16px 20px" }}>
       {rows.map((row) => (
         <Text key={row.label} style={{ ...text, margin: "0 0 8px" }}>
           <span style={{ color: "#4d6166", display: "block", fontSize: "13px" }}>{row.label}</span>

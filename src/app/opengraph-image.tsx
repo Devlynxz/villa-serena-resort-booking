@@ -31,7 +31,7 @@ export default async function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#02272d",
+          background: "#18222c",
           color: "#ffffff",
           fontFamily: "sans-serif",
         }}

@@ -23,13 +23,14 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-[3px] border px-2 py-0.5 text-xs font-semibold whitespace-nowrap",
         tones[tone],
         className,
       )}
       {...props}
     >
-      {dot && <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />}
+      {/* A square lamp, like the status light beside a line on a station board. */}
+      {dot && <span className="size-1.5 bg-current" aria-hidden="true" />}
       {children}
     </span>
   );

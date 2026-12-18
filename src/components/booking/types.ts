@@ -1,7 +1,7 @@
 // Props the server hands the booking flow. Everything here is public information;
 // prices arrive pre-formatted so the client never does money math.
 
-export type FlowResource = { id: string; name: string; type: "SPACE" | "STAFF"; description: string | null };
+export type FlowResource = { id: string; name: string; type: "SPACE" | "STAFF"; description: string | null; photo: string | null };
 
 export type FlowOffering = {
   slug: string;
@@ -14,6 +14,8 @@ export type FlowOffering = {
   guests: string;
   includedGuests: number;
   maxGuests: number;
+  /** Trusted cover photo URL (see lib/photos), if any. */
+  photo: string | null;
   resources: FlowResource[];
 };
 

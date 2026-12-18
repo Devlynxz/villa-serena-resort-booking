@@ -19,7 +19,7 @@ export default async function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">Dashboard</h1>
+          <h1 className="text-4xl font-extrabold">Dashboard</h1>
           <p className="text-ink-muted">{formatMonth(data.month.month, f.locale)} so far</p>
         </div>
         <Link href="/admin/bookings/new" className={buttonStyles()}>
@@ -27,7 +27,8 @@ export default async function AdminDashboardPage() {
         </Link>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* One instrument strip, not four cards: the figures sit side by side like a board. */}
+      <dl className="grid grid-cols-2 overflow-hidden rounded-card border border-line bg-surface lg:grid-cols-4 [&>div]:border-line max-lg:[&>div:nth-child(-n+2)]:border-b max-lg:[&>div:nth-child(odd)]:border-r lg:[&>div:not(:last-child)]:border-r">
         <Stat label="Today" value={String(data.today.length)} detail="bookings" />
         <Stat label="Next 7 days" value={String(data.upcomingCount)} detail={`${data.pendingCount} awaiting payment`} />
         <Stat label="Occupancy" value={`${Math.round(data.month.occupancy.rate * 100)}%`} detail={`${data.month.bookings} bookings this month`} />
@@ -84,9 +85,9 @@ export default async function AdminDashboardPage() {
 
 function Stat({ label, value, detail }: { label: string; value: string; detail: string }) {
   return (
-    <div className="rounded-card border border-line bg-surface shadow-card p-4">
-      <dt className="text-sm text-ink-muted">{label}</dt>
-      <dd className="mt-1 text-xl font-extrabold break-words tabular-nums sm:text-2xl">{value}</dd>
+    <div className="p-4 sm:px-5">
+      <dt className="text-sm font-semibold text-ink-muted">{label}</dt>
+      <dd className="mt-1 font-condensed text-4xl font-bold break-words sm:text-5xl">{value}</dd>
       <dd className="text-sm text-ink-muted">{detail}</dd>
     </div>
   );
@@ -116,7 +117,7 @@ function BookingList({ title, rows, empty, footer }: { title: string; rows: Row[
               <li key={b.id}>
                 <Link href={`/admin/bookings/${b.id}`} className="-mx-2 flex items-start justify-between gap-3 rounded-control px-2 py-3 hover:bg-surface-muted">
                   <span className="min-w-0">
-                    <span className="block font-semibold tabular-nums">{b.when}</span>
+                    <span className="block font-condensed text-xl font-semibold">{b.when}</span>
                     <span className="block truncate text-sm text-ink-muted">
                       {b.customerName}
                       {b.guestCount > 1 ? ` (${b.guestCount})` : ""}, {b.offeringName} at {b.resourceName}
