@@ -24,7 +24,7 @@ export default async function TodayPage() {
   const now = new Date();
   const [f, resources, offerings] = await Promise.all([adminFormat(), listResources(), listOfferings()]);
   const places = resources.filter((r) => r.isActive);
-  // Overnight stays need the whole night and the next morning; a court or salon closes by midnight.
+  // Overnight stays need the whole night and the next morning; time slots end by midnight.
   const nights = offerings.some((o) => o.isActive && o.mode === "WINDOW");
   const minutes = nights ? CHART_MINUTES : 18 * 60;
   const from = zonedToUtc(chartDate(now, f.tz), CHART_START_MINUTE, f.tz);

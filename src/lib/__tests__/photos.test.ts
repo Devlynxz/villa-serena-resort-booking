@@ -5,7 +5,7 @@ import { coverPhoto, isPhotoUrl } from "../photos";
 const BLOB = "https://abc123.public.blob.vercel-storage.com/photos/photo-1a2b.jpg";
 
 describe("isPhotoUrl", () => {
-  it.each([BLOB, "/demo/resort/pool-villa.jpg", "/demo/salon/chair-2.webp"])("accepts %s", (url) => {
+  it.each([BLOB, "/demo/resort/pool-villa.jpg", "/demo/resort/pool-2.webp"])("accepts %s", (url) => {
     expect(isPhotoUrl(url)).toBe(true);
   });
 
@@ -27,7 +27,7 @@ describe("isPhotoUrl", () => {
 
 describe("coverPhoto", () => {
   it("returns the first usable photo", () => {
-    expect(coverPhoto(["https://evil.example/a.jpg", null, "/demo/court/court-1.jpg", BLOB])).toBe("/demo/court/court-1.jpg");
+    expect(coverPhoto(["https://evil.example/a.jpg", null, "/demo/resort/hero.jpg", BLOB])).toBe("/demo/resort/hero.jpg");
   });
 
   it("returns null when there is none", () => {

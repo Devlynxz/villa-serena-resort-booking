@@ -57,7 +57,7 @@ export default async function NewBookingPage() {
               />
               <AdminField name="guestCount" label="Guests" type="number" required min={1} defaultValue={1} />
               <AdminField name="date" label="Date" type="date" required defaultValue={today} />
-              <AdminField name="startTime" label="Start time" type="time" hint="For services and courts only. Packages use their fixed time." />
+              <AdminField name="startTime" label="Start time" type="time" hint="For time slots only. Packages use their fixed time." />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <AdminField name="customerName" label="Customer name" required autoComplete="off" />

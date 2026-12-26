@@ -3,7 +3,7 @@ import { addMinutes, isRealLocalTime, type LocalDate, MINUTES_PER_DAY, weekdayOf
 import { type BookingSpan, bookingSpan } from "./intervals";
 
 // SLOT mode: fixed-duration services on a grid inside business hours, e.g. a 60-minute
-// court every 60 minutes, or a 45-minute haircut every 15 minutes with a chosen stylist.
+// massage every 30 minutes with a chosen therapist. The resort's packages don't use it.
 //
 // Rules:
 //  - Grid starts at each opening time and steps by `slotStepMin`.
@@ -28,7 +28,7 @@ function assertSlotOffering({ durationMin, slotStepMin, bufferMin }: SlotOfferin
 
 /**
  * Opening intervals for one resource on one weekday. A resource with ANY hours of its own
- * follows only its own schedule (so a stylist can have a day off while the salon is open);
+ * follows only its own schedule (so one person can have a day off while the business is open);
  * otherwise it follows the business-wide hours. No rows for the weekday = closed.
  */
 export function hoursFor(resourceId: string, weekday: number, hours: readonly HoursRow[]): HoursRow[] {

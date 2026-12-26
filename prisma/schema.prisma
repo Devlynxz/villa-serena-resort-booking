@@ -18,7 +18,7 @@ enum Role {
 }
 
 enum ResourceType {
-  SPACE // villa, court, room, hall
+  SPACE // villa, cottage, room, hall
   STAFF // stylist, therapist, guide
 }
 

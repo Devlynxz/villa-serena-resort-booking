@@ -1,21 +1,20 @@
 # Reserva
 
-**Booked, paid, confirmed.** A booking engine for small businesses: customers see real availability, pay a deposit online and get an instant confirmation; owners run everything from one admin.
+**Booked, paid, confirmed.** The booking system for Villa Serena, a private resort: guests see real availability, pay a deposit online and get an instant confirmation; the resort runs everything from one admin.
 
-One engine covers two very different kinds of business:
+Every package has fixed times: Day Tour 8 AM to 5 PM, Overnight 7 PM to 7 AM the next day, 22 Hours 2 PM to noon.
 
-- **Fixed-time packages** (resorts, private pools, event halls): Day Tour 8 AM to 5 PM, Overnight 7 PM to 7 AM the next day, 22 Hours 2 PM to noon.
-- **Time slots** (courts, salons, clinics, studios): a 60-minute court every hour, a 45-minute haircut every 15 minutes with the stylist you pick.
+The court and salon version is a separate project, `reserva-court-salon`.
 
 Each client gets their own deployment and database, branded through settings and a seed, not code changes.
 
-| Website | Booking (375 px) | Confirmation | Admin |
-|---|---|---|---|
-| ![Landing page](docs/images/landing.png) | ![Time slot picker](docs/images/booking-slots.png) | ![Booking ticket](docs/images/booking-ticket.png) | ![Admin dashboard](docs/images/admin-dashboard.png) |
+| Confirmation | Admin |
+|---|---|
+| ![Booking ticket](docs/images/booking-ticket.png) | ![Admin dashboard](docs/images/admin-dashboard.png) |
 
 ## The problem
 
-Small Philippine businesses — a private resort in Pansol, a pickleball club, a neighbourhood salon — still take bookings through Messenger threads and a paper calendar. That fails in predictable ways:
+Small Philippine resorts still take bookings through Messenger threads and a paper calendar. That fails in predictable ways:
 
 - **Double bookings.** Two people message at once, both get a "yes", one of them drives two hours to a villa that's taken.
 - **No-shows with nothing paid.** A slot held for someone who never confirms is a slot lost.
@@ -88,7 +87,7 @@ EXCLUDE USING gist (resource_id WITH =, span WITH &&)
   WHERE (status IN ('PENDING_PAYMENT', 'CONFIRMED'))
 ```
 
-Twenty people clicking "book" on the same court at the same second: the database lets exactly one through, whatever the application code does. The test suite proves it twice — once through `createBooking`, and once with raw inserts that bypass every application check. Dropping the constraint makes both tests fail.
+Twenty people clicking "book" on the same villa at the same second: the database lets exactly one through, whatever the application code does. The test suite proves it twice — once through `createBooking`, and once with raw inserts that bypass every application check. Dropping the constraint makes both tests fail.
 
 Two details that took thought:
 
@@ -158,7 +157,7 @@ Requirements: Node 22+, PostgreSQL 16 (local, Docker, or a Neon branch).
 npm install
 cp .env.example .env          # fill DATABASE_URL, DATABASE_URL_UNPOOLED, BETTER_AUTH_SECRET
 npm run db:deploy             # apply migrations
-SEED_PRESET=resort npm run db:seed   # or court, salon — wipes the database first
+npm run db:seed   # loads the resort; wipes the database first
 npm run dev
 ```
 
@@ -185,7 +184,7 @@ Preview deployments use their own URL for sign-in, email links and checkout retu
 No code changes: a new client is a new deployment, a database and a seed.
 
 1. **Brand defaults** — edit `reserva.config.ts` (name, tagline, color, locale, defaults for currency, timezone, deposit and hold). These seed the Settings row; the owner can change everything later in the admin. The site carries the business's own brand: the owner uploads a logo and a 512 × 512 PNG app icon under **Settings** (needs a Vercel Blob store), which replace the default Reserva icons in the headers, emails, browser tab, phone home screen and link previews. Without a Blob store, change the default icons by replacing the files in `public/brand/icons/` (same names and sizes). Reserva appears only as a small "Powered by Reserva" line, which the owner can switch off in Settings.
-2. **Pick a starting preset** — `resort`, `court` or `salon` is closest; copy one in `prisma/seeds/` for the client's real resources, packages, hours and special rates if you want to hand over a ready catalog.
+2. **Catalog** — edit `prisma/seeds/resort.ts` with the client's real places, packages and special rates if you want to hand over a ready catalog.
 3. **Deploy** as above, with the client's domain as `BETTER_AUTH_URL` / `NEXT_PUBLIC_APP_URL`.
 4. **Seed once** in production with real passwords:
    ```bash

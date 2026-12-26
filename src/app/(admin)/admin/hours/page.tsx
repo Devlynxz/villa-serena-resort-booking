@@ -27,7 +27,7 @@ export default async function HoursPage() {
       <div>
         <h1 className="text-[2.125rem] md:text-[2.75rem]">Opening hours</h1>
         <p className="max-w-prose text-ink-muted">
-          When time slots can be booked (courts, salon services). Fixed-time packages like Day Tour ignore these. Days without hours are closed.
+          When time slots can be booked (by the hour). Fixed-time packages like Day Tour ignore these. Days without hours are closed.
         </p>
       </div>
 
