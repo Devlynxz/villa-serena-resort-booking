@@ -16,7 +16,7 @@
 - `src/lib/**` stays at 100% coverage.
 - A place with no capacity set accepts any group the package allows.
 - Demo notices and "do not index" appear only in demo mode.
-- The reset uses a secret named `DEMO_DATABASE_URL`, runs only in `Devlynxz/reserva`, at about 3:17 AM Manila time.
+- The reset uses a secret named `DEMO_DATABASE_URL`, runs only in `Devlynxz/villa-serena-resort-booking`, at about 3:17 AM Manila time.
 - Pages work at 375px. `typecheck`, `lint`, `test` and `build` pass before each push.
 - Passwords and secret keys are entered by the owner, never by the agent.
 - Pushing, opening pull requests and merging each need the owner's yes.
@@ -383,7 +383,7 @@ concurrency:
 
 jobs:
   reset:
-    if: github.repository == 'Devlynxz/reserva'
+    if: github.repository == 'Devlynxz/villa-serena-resort-booking'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -465,7 +465,7 @@ Open it after the Task 1 pull request is merged, so it shows only this work.
 
 Both pull requests are merged into `main` first. The owner clicks and enters secrets; the agent guides and checks.
 
-- [ ] **Step 1:** Owner imports `Devlynxz/reserva` into Vercel and adds Neon in Singapore, following `docs/DEMO.md`.
+- [ ] **Step 1:** Owner imports `Devlynxz/villa-serena-resort-booking` into Vercel and adds Neon in Singapore, following `docs/DEMO.md`.
 - [ ] **Step 2:** Owner sets the variables above and redeploys. Expected: the build log shows the migrations applied, and the site says "This site isn't set up yet".
 - [ ] **Step 3:** Owner adds the GitHub secret `DEMO_DATABASE_URL` and runs "Reset demo". Expected: the run is green and the site shows Villa Serena with photos.
 - [ ] **Step 4:** Agent checks the live site: the demo banner, the `noindex` tag, a booking up to "Awaiting payment", one-click owner and staff sign-in, a group of 20 refused at Kubo Cottage, and staff unable to open Settings, Team or Reports.

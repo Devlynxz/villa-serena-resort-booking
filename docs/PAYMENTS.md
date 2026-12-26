@@ -1,6 +1,6 @@
 # Payments, email and background jobs
 
-How deposits get paid and bookings get confirmed, and how to set each piece up. Everything here is optional: without keys, Reserva still takes bookings and tells customers to contact the business to pay.
+How deposits get paid and bookings get confirmed, and how to set each piece up. Everything here is optional: without keys, the site still takes bookings and tells customers to contact the business to pay.
 
 ## How a payment flows
 
@@ -20,7 +20,7 @@ If the provider can't create a session, the new booking is cancelled at once so 
 | | PayMongo | Stripe |
 |---|---|---|
 | For | Philippine businesses | International businesses |
-| Currency | PHP only (Reserva refuses other currencies) | Any Stripe-supported currency with ≤ 2 decimals |
+| Currency | PHP only (the system refuses other currencies) | Any Stripe-supported currency with ≤ 2 decimals |
 | Methods | GCash, Maya, cards | Cards (and whatever you enable in the Stripe dashboard) |
 | Hold length | 15 minutes works | Use ≥ 30 minutes: Stripe won't expire a session sooner, so shorter holds rely on the late-payment path |
 
@@ -49,7 +49,7 @@ curl -X POST https://api.paymongo.com/v1/webhooks \
   -d '{"data":{"attributes":{"url":"https://YOUR_DOMAIN/api/webhooks/paymongo","events":["checkout_session.payment.paid"]}}}'
 ```
 
-The response contains the webhook's `secret_key` (`whsk_...`). Put it in `PAYMONGO_WEBHOOK_SECRET`. Test-mode events are signed in the `te=` part of the `Paymongo-Signature` header and live ones in `li=`; Reserva picks the right one from whether your secret key starts with `sk_test_` or `sk_live_`.
+The response contains the webhook's `secret_key` (`whsk_...`). Put it in `PAYMONGO_WEBHOOK_SECRET`. Test-mode events are signed in the `te=` part of the `Paymongo-Signature` header and live ones in `li=`; the system picks the right one from whether your secret key starts with `sk_test_` or `sk_live_`.
 
 When a client goes live, register a second webhook with the **live** key and swap both keys.
 

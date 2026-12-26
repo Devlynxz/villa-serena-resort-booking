@@ -1,4 +1,6 @@
-# Reserva — the Villa Serena resort booking system
+# Villa Serena — resort booking system
+
+> On GitHub: `Devlynxz/villa-serena-resort-booking`. "Reserva" is the old project name; it remains in code identifiers (`reserva.config.ts`) and the folder name.
 
 > **Resort only.** The court and salon version was split into its own project, `../reserva-court-salon`, on 2026-12-26. Don't add court or salon samples here; copy shared fixes across by hand.
 

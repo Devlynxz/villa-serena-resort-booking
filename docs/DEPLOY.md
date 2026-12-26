@@ -1,6 +1,6 @@
 # Deploying to Vercel
 
-A step-by-step checklist for putting one client's Reserva on Vercel with Neon. Replace `reserva-villaserena` with the Vercel project name; the production URL is then `https://reserva-villaserena.vercel.app`.
+A step-by-step checklist for putting one resort's site on Vercel with Neon. Replace `villa-serena` with the Vercel project name; the production URL is then `https://villa-serena.vercel.app`.
 
 Vercel reads environment variables at build time and at runtime, so **every variable change needs a redeploy** (Deployments → ⋯ → Redeploy).
 
@@ -21,7 +21,7 @@ Preview deployments skip migrations unless `MIGRATE_ON_PREVIEW=true`. Set that o
 | `DATABASE_URL` | Neon integration | **yes** | pooled connection string (automatic) |
 | `DATABASE_URL_UNPOOLED` | Neon integration | **yes** | direct connection string (automatic; used for migrations) |
 | `BETTER_AUTH_SECRET` | you | **yes** | `openssl rand -base64 32` — never reuse between clients |
-| `BETTER_AUTH_URL` | you | **yes** | `https://reserva-villaserena.vercel.app` (later the custom domain) |
+| `BETTER_AUTH_URL` | you | **yes** | `https://villa-serena.vercel.app` (later the custom domain) |
 | `NEXT_PUBLIC_APP_URL` | you | **yes** | same as `BETTER_AUTH_URL` |
 | `PAYMENT_PROVIDER` | you | optional | `paymongo`, `stripe`, or `none` (default) |
 | `PAYMONGO_SECRET_KEY` | you | with PayMongo | `sk_test_…` until go-live, then `sk_live_…` |
@@ -56,11 +56,11 @@ Never set on Vercel: `TEST_DATABASE_URL` (tests truncate it) and the `SEED_*` va
 - [ ] Check Settings → Environment Variables: `DATABASE_URL` and `DATABASE_URL_UNPOOLED` now exist.
 - [ ] Settings → Functions → **Function Region**: the same region as the database (Singapore, `sin1`). Every query crosses this gap.
 
-The app runs every database session in UTC (`src/server/data/client.ts`), whatever the server's default, because the Prisma `pg` adapter assumes UTC; the business's own time zone lives in Settings. Neon already defaults to UTC. If you ever point Reserva at a Postgres whose default isn't UTC (`SHOW timezone`), data written before this setting existed is shifted by that offset: reseed a demo database rather than trusting old times.
+The app runs every database session in UTC (`src/server/data/client.ts`), whatever the server's default, because the Prisma `pg` adapter assumes UTC; the business's own time zone lives in Settings. Neon already defaults to UTC. If you ever point it at a Postgres whose default isn't UTC (`SHOW timezone`), data written before this setting existed is shifted by that offset: reseed a demo database rather than trusting old times.
 
 ### 3. Required variables
 - [ ] `BETTER_AUTH_SECRET` — Production (and a *different* one for Preview).
-- [ ] `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` — `https://reserva-villaserena.vercel.app` for Production.
+- [ ] `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` — `https://villa-serena.vercel.app` for Production.
 - [ ] `PAYMENT_PROVIDER=none` for now; payments come in step 7.
 
 ### 4. First deploy
@@ -93,19 +93,19 @@ Use **test** keys first. Full details and local testing: [PAYMENTS.md](PAYMENTS.
 - [ ] Register the webhook:
   ```bash
   curl -X POST https://api.paymongo.com/v1/webhooks -u "sk_test_…:" -H "Content-Type: application/json" \
-    -d '{"data":{"attributes":{"url":"https://reserva-villaserena.vercel.app/api/webhooks/paymongo","events":["checkout_session.payment.paid"]}}}'
+    -d '{"data":{"attributes":{"url":"https://villa-serena.vercel.app/api/webhooks/paymongo","events":["checkout_session.payment.paid"]}}}'
   ```
 - [ ] Set `PAYMENT_PROVIDER=paymongo`, `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET` (the `secret_key` from the response). Business currency must be PHP.
 
 **Stripe** (other currencies):
-- [ ] Dashboard → Developers → Webhooks → **Add endpoint** `https://reserva-villaserena.vercel.app/api/webhooks/stripe`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
+- [ ] Dashboard → Developers → Webhooks → **Add endpoint** `https://villa-serena.vercel.app/api/webhooks/stripe`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
 - [ ] Set `PAYMENT_PROVIDER=stripe`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. Set **Hold while paying** to 30 minutes or more in Settings.
 
 - [ ] Redeploy.
 
 ### 8. Background jobs (Inngest)
 - [ ] Vercel → **Integrations → Inngest** → add to this project. It sets `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY`.
-- [ ] Redeploy, then in the Inngest dashboard **sync** the app at `https://reserva-villaserena.vercel.app/api/inngest` (the integration usually does this on deploy).
+- [ ] Redeploy, then in the Inngest dashboard **sync** the app at `https://villa-serena.vercel.app/api/inngest` (the integration usually does this on deploy).
 - [ ] Three functions appear: `sweep-expired-holds` (every 5 min), `send-booking-reminders` (hourly; sends at 09:00 business time), `prune-rate-limits` (daily).
 
 ### 9. Photo storage (Vercel Blob)

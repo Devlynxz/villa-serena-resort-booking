@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   reset:
-    if: github.repository == 'Devlynxz/reserva'
+    if: github.repository == 'Devlynxz/villa-serena-resort-booking'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

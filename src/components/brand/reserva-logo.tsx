@@ -34,7 +34,7 @@ export function ReservaLogo({ height, label, className, onDark = false }: { heig
 export function PoweredByReserva({ className, onDark = true }: { className?: string; onDark?: boolean }) {
   return (
     <a
-      href="https://github.com/Devlynxz/reserva"
+      href="https://github.com/Devlynxz/villa-serena-resort-booking"
       target="_blank"
       rel="noopener noreferrer"
       className={cn("inline-flex items-center gap-1.5 text-sm", onDark ? "text-leaf-muted hover:text-white" : "text-ink-muted hover:text-ink", className)}

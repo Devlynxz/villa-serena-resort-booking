@@ -148,7 +148,7 @@ The booking system exists. These are the gaps.
 5. **Keep it out of Google (my call).** In demo mode, every page asks search engines not to list it. Shared links still show a preview.
 6. **Nightly reset.**
    - A GitHub Actions job runs the existing loader with the resort data at about 3:17 AM Manila time, and can also be started by hand.
-   - It uses a secret named `DEMO_DATABASE_URL` and runs only in the `Devlynxz/reserva` repository, so a copy made for a client can't erase anything.
+   - It uses a secret named `DEMO_DATABASE_URL` and runs only in the `Devlynxz/villa-serena-resort-booking` repository, so a copy made for a client can't erase anything.
    - If it fails, the run fails visibly, so GitHub can notify you.
 
 **Left to the builder:** exact wording, how capacity is checked, and test layout. Every item needs tests except wording and the scheduled job. Pages must work at 375px, and typecheck, lint, tests and build must pass.
