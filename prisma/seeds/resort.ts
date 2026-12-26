@@ -42,7 +42,7 @@ export const resort: SeedPresetDefinition = {
     maxAdvanceDays: 180,
     contactEmail: "hello@villaserena.example",
     contactPhone: "+63 900 000 0000",
-    address: "Purok 3, Brgy. Pansol, Calamba, Laguna",
+    address: "Brgy. Pansol, Calamba, Laguna",
     heroImageUrl: "/demo/resort/hero.jpg",
     logoUrl: "/demo/resort/logo.png",
     iconUrl: "/demo/resort/icon.png",
@@ -56,10 +56,17 @@ export const resort: SeedPresetDefinition = {
         subhead: "A private resort for your family and friends. Come for the day, the night, or 22 hours.",
       },
       about: {
-        heading: "The place is yours alone, from arrival to checkout",
-        text: "We take one group at a time in each place, so you never share the pool with strangers. Swim, grill, sing all afternoon, then sleep in air-conditioned rooms if you're staying the night.",
+        heading: "Bring the whole family, and all the food",
+        text: "We take one group at a time in each place, so you never share the pool with strangers. Spread the banana leaves, start the videoke, and let the kids swim. If you're staying the night, the rooms are air-conditioned.",
+        photo: "/demo/resort/about.jpg",
       },
-      amenities: ["Heated pool", "Videoke room", "Air-conditioned rooms", "Grill area", "Free parking", "Wi-Fi"],
+      amenities: ["Hot spring pool", "Videoke room", "Air-conditioned rooms", "Grill area", "Free parking", "Wi-Fi"],
+      nearby: [
+        { name: "Mount Makiling", text: "The forested mountain above Pansol. Its heat warms the hot springs here.", photo: "/demo/resort/mount-makiling.jpg" },
+        { name: "Laguna de Bay", text: "The largest lake in the Philippines. Calamba sits on its shore.", photo: "/demo/resort/laguna-de-bay.jpg" },
+        { name: "Rizal Shrine", text: "Jose Rizal's birthplace in the old town of Calamba, rebuilt as a museum.", photo: "/demo/resort/rizal-shrine.jpg" },
+        { name: "Pagsanjan Falls", text: "A day trip to the east side of Laguna, by boat through a river gorge.", photo: "/demo/resort/pagsanjan-falls.jpg" },
+      ],
       faq: [
         { question: "Can we bring our own food?", answer: "Yes. There's a grill and a kitchen with basic utensils." },
         { question: "Is there a corkage fee?", answer: "No corkage fee for drinks you bring yourselves." },
@@ -68,8 +75,8 @@ export const resort: SeedPresetDefinition = {
     },
   },
   resources: [
-    { key: "main-pool-villa", name: "Main Pool Villa", type: "SPACE", capacity: 30, description: "Two-storey villa with a 12-metre heated pool, four rooms and a videoke lounge.", photo: "/demo/resort/pool-villa.jpg" },
-    { key: "kubo-cottage", name: "Kubo Cottage", type: "SPACE", capacity: 12, description: "Native-style cottage with a plunge pool and garden, for smaller groups.", photo: "/demo/resort/kubo-cottage.jpg" },
+    { key: "main-pool-villa", name: "Main Pool Villa", type: "SPACE", capacity: 30, description: "Nipa-roofed villa beside a 12-metre hot spring pool, with four rooms and a videoke lounge.", photo: "/demo/resort/pool-villa.jpg" },
+    { key: "kubo-cottage", name: "Kubo Cottage", type: "SPACE", capacity: 12, description: "Native-style cottage with its own small pool and garden, for smaller groups.", photo: "/demo/resort/kubo-cottage.jpg" },
     { key: "function-hall", name: "Function Hall", type: "SPACE", capacity: 150, description: "Air-conditioned hall with a stage and sound system for parties and seminars.", photo: "/demo/resort/function-hall.jpg" },
   ],
   offerings: [

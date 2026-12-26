@@ -7,8 +7,10 @@ import { SettingsMissingError } from "./errors";
 // falls back to empty rather than breaking the home page.
 const contentSchema = z.object({
   hero: z.object({ headline: z.string(), subhead: z.string(), accent: z.string().optional() }).optional().catch(undefined),
-  about: z.object({ heading: z.string(), text: z.string() }).optional().catch(undefined),
+  about: z.object({ heading: z.string(), text: z.string(), photo: z.string().optional() }).optional().catch(undefined),
   amenities: z.array(z.string()).catch([]).default([]),
+  /** Real places close by. */
+  nearby: z.array(z.object({ name: z.string(), text: z.string(), photo: z.string().optional() })).catch([]).default([]),
   faq: z.array(z.object({ question: z.string(), answer: z.string() })).catch([]).default([]),
 });
 export type SiteContent = z.infer<typeof contentSchema>;
@@ -59,7 +61,7 @@ export async function getSettings(): Promise<BusinessSettings> {
     address: row.address,
     mapUrl: row.mapUrl,
     policies: row.policies,
-    content: contentSchema.catch({ amenities: [], faq: [] }).parse(row.content),
+    content: contentSchema.catch({ amenities: [], nearby: [], faq: [] }).parse(row.content),
     showPoweredBy: row.showPoweredBy,
   };
 }

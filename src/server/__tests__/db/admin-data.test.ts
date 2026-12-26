@@ -239,13 +239,13 @@ describeDb("admin data", () => {
       mapUrl: undefined,
       policies: undefined,
       businessName: "Renamed",
-      content: { hero: { headline: "Hello", subhead: "World" }, amenities: ["Pool"], faq: [{ question: "Q?", answer: "A." }] },
+      content: { hero: { headline: "Hello", subhead: "World" }, amenities: ["Pool"], nearby: [{ name: "Lake", text: "Close by.", photo: "/demo/resort/about.jpg" }], faq: [{ question: "Q?", answer: "A." }] },
     });
     expect(await getSettings()).toMatchObject({
       businessName: "Renamed",
       contactEmail: "hi@example.com",
       tagline: null,
-      content: { hero: { headline: "Hello", subhead: "World" }, amenities: ["Pool"], faq: [{ question: "Q?", answer: "A." }] },
+      content: { hero: { headline: "Hello", subhead: "World" }, amenities: ["Pool"], nearby: [{ name: "Lake", text: "Close by.", photo: "/demo/resort/about.jpg" }], faq: [{ question: "Q?", answer: "A." }] },
     });
   });
 

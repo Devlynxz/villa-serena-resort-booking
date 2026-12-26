@@ -77,8 +77,10 @@ export type SeedPresetDefinition = {
     showPoweredBy?: boolean;
     content: {
       hero: { headline: string; subhead: string; accent?: string };
-      about?: { heading: string; text: string };
+      about?: { heading: string; text: string; photo?: string };
       amenities: string[];
+      /** Real places close by. */
+      nearby?: Array<{ name: string; text: string; photo?: string }>;
       faq: Array<{ question: string; answer: string }>;
     };
   };

@@ -154,6 +154,14 @@ export default async function SettingsPage() {
             <AdminField name="aboutText" label="About, text" type="textarea" rows={3} defaultValue={s.content.about?.text} hint="Shown only when there's a title." />
             <AdminField name="amenities" label="What's included" type="textarea" rows={5} defaultValue={s.content.amenities.join("\n")} hint="One per line." />
             <AdminField
+              name="nearby"
+              label="Places nearby"
+              type="textarea"
+              rows={6}
+              defaultValue={s.content.nearby.map((n) => `${n.name}\n${n.text}`).join("\n\n")}
+              hint="The place on one line, a short description below it. Leave a blank line between places."
+            />
+            <AdminField
               name="faq"
               label="Questions"
               type="textarea"

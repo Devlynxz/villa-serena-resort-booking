@@ -15,6 +15,8 @@ const publicDir = fileURLToPath(new URL("../../../public", import.meta.url));
 function photosOf(preset: SeedPresetDefinition): string[] {
   return [
     preset.settings.heroImageUrl,
+    preset.settings.content.about?.photo,
+    ...(preset.settings.content.nearby ?? []).map((n) => n.photo),
     ...preset.resources.map((r) => r.photo),
     ...preset.offerings.map((o) => o.photo),
   ].filter((p): p is string => Boolean(p));

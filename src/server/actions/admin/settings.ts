@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { settingsInputSchema } from "@/lib/validation";
 import { UploadError, uploadIcon, uploadLogo } from "../../blob";
-import { setIconUrl, setLogoUrl, updateSettings } from "../../data/settings";
+import { getSettingsOrNull, setIconUrl, setLogoUrl, updateSettings } from "../../data/settings";
 import { DEMO_LOCKED, isDemo } from "../../demo";
 import { env } from "../../env";
 import { type FormState, formObject, guard, invalid, isSession } from "./form";
@@ -19,17 +19,18 @@ const extra = z.object({
   aboutHeading: z.string().trim().max(120).optional(),
   aboutText: z.string().trim().max(800).optional(),
   amenities: z.string().max(2000).optional(),
+  nearby: z.string().max(4000).optional(),
   faq: z.string().max(8000).optional(),
 });
 
-/** "Question\nAnswer…" blocks separated by a blank line. */
-function parseFaq(text: string | undefined) {
+/** "Title\nText…" blocks separated by a blank line. */
+function parseBlocks(text: string | undefined): Array<[title: string, text: string]> {
   if (!text) return [];
   return text
     .split(/\r?\n\s*\r?\n/)
     .map((block) => block.trim().split(/\r?\n/))
     .filter((lines) => lines.length >= 2 && lines[0]!.trim())
-    .map(([question, ...answer]) => ({ question: question!.trim(), answer: answer.join(" ").trim() }));
+    .map(([title, ...rest]) => [title!.trim(), rest.join(" ").trim()]);
 }
 
 export async function saveSettingsAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -48,18 +49,25 @@ export async function saveSettingsAction(_prev: FormState, formData: FormData): 
     return { error: message, fieldErrors: { currency: message } };
   }
 
-  const { headline, subhead, accent, aboutHeading, aboutText, amenities, faq, mapUrl } = more.data;
+  const { headline, subhead, accent, aboutHeading, aboutText, amenities, nearby, faq, mapUrl } = more.data;
+  // The form edits words only: photos already on the page stay with their text.
+  const current = (await getSettingsOrNull())?.content;
+  const aboutPhoto = current?.about?.photo;
   await updateSettings({
     ...parsed.data,
     mapUrl,
     content: {
       ...(headline ? { hero: { headline, subhead: subhead ?? "", ...(accent ? { accent } : {}) } } : {}),
-      ...(aboutHeading ? { about: { heading: aboutHeading, text: aboutText ?? "" } } : {}),
+      ...(aboutHeading ? { about: { heading: aboutHeading, text: aboutText ?? "", ...(aboutPhoto ? { photo: aboutPhoto } : {}) } } : {}),
       amenities: (amenities ?? "")
         .split(/\r?\n/)
         .map((line) => line.trim())
         .filter(Boolean),
-      faq: parseFaq(faq),
+      nearby: parseBlocks(nearby).map(([name, text]) => {
+        const photo = current?.nearby.find((n) => n.name === name)?.photo;
+        return { name, text, ...(photo ? { photo } : {}) };
+      }),
+      faq: parseBlocks(faq).map(([question, answer]) => ({ question, answer })),
     },
   });
   // Name, colors and copy show up everywhere.
