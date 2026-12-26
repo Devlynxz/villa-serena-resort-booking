@@ -1,6 +1,6 @@
 # Villa Serena: front-end design plan
 
-**Status:** draft, waiting for approval
+**Status:** direction approved 2026-12-26; mockup waiting for approval
 **Date:** 2026-12-26
 **Goes with:** `2026-12-26-resort-booking-system-design.md`
 
@@ -102,7 +102,7 @@ Phone                          Laptop
                                +----------------------------------------+
 ```
 
-- The photo is seen whole. The headline sits below it on a phone, and over a naturally dark part of it on a laptop.
+- The photo is seen whole. The headline sits below it on every screen: the photo has no part calm enough to read text over.
 - "Next openings" moves into the day, so times aren't listed twice.
 - The places are shown at different sizes, with how many people each holds.
 
@@ -120,7 +120,8 @@ Laptop                                       Phone
 ```
 
 - A summary stays in view: "from ₱12,000" at first, then the exact total and deposit once a date is chosen. The server works out the price, as it does now.
-- The calendar gets smaller and starts at the current week.
+- Finished steps fold into one line with a Change button, so guests can see and fix earlier answers.
+- The calendar gets smaller, starts at the current week, and marks the days that cost the weekend price.
 - The number of guests comes before the place, and places that are too small are dimmed. This replaces Task 3 in the build plan.
 
 ### Ticket, find my booking, errors
