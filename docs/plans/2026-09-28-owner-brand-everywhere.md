@@ -1,7 +1,5 @@
 # Owner's Brand Everywhere Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Every deployment looks like the one business that owns it. The owner's logo, app icon and color appear on the public site, admin, staff sign-in, emails, favicon, home-screen icon and share image. Reserva appears only as an optional "Powered by Reserva" line.
 
 **Architecture:** The app stays single-tenant (one deployment and database per business). `Settings` gains an app icon (`iconUrl`) and a `showPoweredBy` switch. Pure helpers in `src/lib` do the work:
@@ -14,7 +12,7 @@ Pages, metadata, the manifest, the OG image and emails only render what those he
 
 **Tech Stack:** Next.js 16 App Router, TypeScript strict, Tailwind v4, Prisma 7 (Postgres/Neon), zod, Vitest, react-email, `next/og`, Vercel Blob.
 
-**Spec:** The "Decisions" section below. It records the direction the user chose in chat on 2026-09-28 ("Owner's brand everywhere"); there is no separate spec file. Project rules come from `CLAUDE.md`.
+**Spec:** The "Decisions" section below. It records the direction the owner chose on 2026-09-28 ("Owner's brand everywhere"); there is no separate spec file. The project rules also apply.
 
 ## Decisions (the spec)
 
@@ -76,7 +74,7 @@ These failure modes are implied by the decisions but not naturally covered. Each
 | `src/app/layout.tsx`, `src/app/manifest.ts`, `src/app/opengraph-image.tsx` | modify | icons, manifest and OG from the owner's brand |
 | `src/server/email/templates/layout.tsx`, `src/server/notifications.ts` | modify | logo in the email header |
 | `public/brand/reserva-mark*.png`, `public/brand/icons/icon-dark-512.png` | delete | unused after this change |
-| `README.md`, `CLAUDE.md` | modify | document the owner-brand fields |
+| `README.md`, project rules | modify | document the owner-brand fields |
 
 ---
 
@@ -989,7 +987,7 @@ git commit -m "feat: customer emails show the owner's logo"
 
 **Files:**
 - Modify: `README.md` ("Launching for a new client", step 1)
-- Modify: `CLAUDE.md` ("Core models", the `Settings` bullet)
+- Modify: the project rules ("Core models", the `Settings` bullet)
 
 **Interfaces:** none.
 
@@ -999,7 +997,7 @@ git commit -m "feat: customer emails show the owner's logo"
 The site carries the business's own brand: the owner uploads a logo and a 512 × 512 PNG app icon under **Settings** (needs a Vercel Blob store), which replace the default Reserva icons in the headers, emails, browser tab, phone home screen and link previews. Reserva appears only as a small "Powered by Reserva" line, which the owner can switch off in Settings.
 ```
 
-- [ ] **Step 2: CLAUDE.md.** Change the `Settings` bullet under "Core models" to:
+- [ ] **Step 2: the project rules.** Change the `Settings` bullet under "Core models" to:
 
 ```markdown
 - `Settings` (singleton, CHECK id = 1) incl. holdMinutes, weekendDays, leadTimeMin, maxAdvanceDays, content (landing JSON), logoUrl + iconUrl (owner's brand on Vercel Blob; only Blob URLs are ever used), showPoweredBy
@@ -1022,7 +1020,7 @@ The site carries the business's own brand: the owner uploads a logo and a 512 ×
 - [ ] **Step 5: Commit.**
 
 ```bash
-git add README.md CLAUDE.md
+git add README.md
 git commit -m "docs: owner's brand everywhere"
 ```
 

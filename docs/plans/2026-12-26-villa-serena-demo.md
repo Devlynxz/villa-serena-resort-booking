@@ -1,18 +1,16 @@
 # Villa Serena Public Demo Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Put the resort booking system live as a public demo that respects how many people each place holds, says plainly that it isn't real, and resets itself every night.
 
 **Architecture:** Capacity rules are pure functions in `src/lib/capacity.ts`. `prepareBooking` enforces them for every booking source, and the booking flow uses the same functions to hide places that don't fit. Demo notices and "don't list us" tags appear only when `isDemo()` is true. The nightly reset is a GitHub Actions job running the existing seed, so the app never contains erase code.
 
 **Tech Stack:** Next.js 16, TypeScript strict, Prisma 7, Postgres (Neon), Vitest, GitHub Actions, Vercel, PayMongo test mode. No new dependencies.
 
-**Spec:** `docs/superpowers/specs/2026-12-26-resort-booking-system-design.md`
+**Spec:** `docs/specs/2026-12-26-resort-booking-system-design.md`
 
 ## Global Constraints
 
-- `CLAUDE.md` applies: Prisma only in `src/server/data/*`; prices computed only on the server; public availability returns only `{ resourceId, startAt, endAt }`.
+- The project rules apply: Prisma only in `src/server/data/*`; prices computed only on the server; public availability returns only `{ resourceId, startAt, endAt }`.
 - `src/lib/**` stays at 100% coverage.
 - A place with no capacity set accepts any group the package allows.
 - Demo notices and "do not index" appear only in demo mode.
