@@ -253,12 +253,12 @@
     width: calc(97% / var(--n) - 3%);
     height: calc((var(--e) - var(--s)) * 100%);
     min-height: 3rem;
-    padding: 0.625rem 0.5rem;
+    padding: 0.625rem 0.375rem;
     overflow: hidden;
     border-radius: 0.5rem;
     background: var(--surface);
     color: var(--ink);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     line-height: 1.25;
     text-align: left;
     cursor: pointer;
@@ -282,10 +282,13 @@
     top: calc(var(--s) * 100%);
     right: 0;
     left: 0;
+    width: auto;
     height: 2px;
   }
   .day .now-line > i {
     top: 0.25rem;
+    bottom: auto;
+    left: auto;
     right: 0.25rem;
   }
   .day-sun,
