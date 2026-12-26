@@ -1,5 +1,6 @@
 import "server-only";
 import { type BookingStatus, isHoldExpired } from "@/lib/booking-status";
+import { groupLimit } from "@/lib/capacity";
 import type { PriceBreakdown } from "@/lib/pricing";
 import { db } from "./db";
 
@@ -30,6 +31,7 @@ export type PublicOffering = {
   includedGuests: number;
   maxGuests: number;
   extraGuestFee: string;
+  photoUrl: string | null;
   resources: PublicResource[];
 };
 
@@ -57,12 +59,17 @@ export async function listPublicOfferings(): Promise<PublicOffering[]> {
     durationMin: o.durationMin,
     basePrice: o.basePrice.toString(),
     weekendPrice: o.weekendPrice?.toString() ?? null,
-    includedGuests: o.includedGuests,
-    maxGuests: o.maxGuests,
+    includedGuests: Math.min(o.includedGuests, sizeLimit(o)),
+    maxGuests: sizeLimit(o),
     extraGuestFee: o.extraGuestFee.toString(),
+    photoUrl: o.photoUrl,
     resources: o.resources,
   }));
 }
+
+/** Never advertise a group that no place can hold. */
+const sizeLimit = (o: { maxGuests: number; resources: { capacity: number | null }[] }) =>
+  groupLimit(o.maxGuests, o.resources.map((r) => r.capacity));
 
 /** What the customer who made a booking may see about it. No internal notes, no audit trail. */
 export type CustomerBookingView = {
@@ -72,6 +79,8 @@ export type CustomerBookingView = {
   offeringMode: "WINDOW" | "SLOT";
   resourceName: string;
   resourceType: "SPACE" | "STAFF";
+  /** Offering photo, else the place's cover; filter with lib/photos before showing. */
+  photoUrl: string | null;
   startAt: Date;
   endAt: Date;
   guestCount: number;
@@ -115,8 +124,8 @@ export async function findCustomerBooking(
       currency: true,
       holdExpiresAt: true,
       priceBreakdown: true,
-      offering: { select: { name: true, mode: true } },
-      resource: { select: { name: true, type: true } },
+      offering: { select: { name: true, mode: true, photoUrl: true } },
+      resource: { select: { name: true, type: true, photos: true } },
     },
   });
   if (!b) return null;
@@ -130,6 +139,7 @@ export async function findCustomerBooking(
       offeringMode: b.offering.mode,
       resourceName: b.resource.name,
       resourceType: b.resource.type,
+      photoUrl: b.offering.photoUrl ?? b.resource.photos[0] ?? null,
       startAt: b.startAt,
       endAt: b.endAt,
       guestCount: b.guestCount,

@@ -18,8 +18,8 @@ export default async function BlockedPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold">Blocked dates</h1>
-        <p className="max-w-prose text-ink-muted">Close a place, a staff member or the whole business for maintenance, holidays or days off. Nobody can book a blocked time.</p>
+        <h1 className="text-[2.125rem] md:text-[2.75rem]">Blocked dates</h1>
+        <p className="max-w-prose text-ink-muted">Close a place or the whole business for maintenance, holidays or days off. Nobody can book a blocked time.</p>
       </div>
 
       <Table label="Blocked dates">

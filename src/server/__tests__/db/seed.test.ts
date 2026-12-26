@@ -1,10 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { expect, it } from "vitest";
+import { addDays, localDateOf } from "@/lib/dates";
 import { db, describeDb } from "@/test/db";
 
-function seed(preset: string) {
+function seed(preset: string, extra: Record<string, string> = {}) {
   execFileSync("npx", ["tsx", "prisma/seed.ts"], {
-    env: { ...process.env, SEED_PRESET: preset, DATABASE_URL_UNPOOLED: process.env.TEST_DATABASE_URL },
+    env: { ...process.env, SEED_PRESET: preset, DATABASE_URL_UNPOOLED: process.env.TEST_DATABASE_URL, ...extra },
     stdio: "pipe",
     shell: process.platform === "win32",
   });
@@ -13,8 +14,6 @@ function seed(preset: string) {
 describeDb("seed presets", () => {
   it.each([
     ["resort", 3, ["Day Tour", "Overnight", "22 Hours", "Hall Event"]],
-    ["court", 4, ["Court rental (1 hour)"]],
-    ["salon", 3, ["Haircut", "Hair color", "Blow-dry & style", "Hair spa", "Keratin treatment"]],
   ] as const)("%s: resources, offerings, one admin + one staff, ~15 bookings", async (preset, resourceCount, offeringNames) => {
     seed(preset);
 
@@ -42,4 +41,51 @@ describeDb("seed presets", () => {
     expect(holyWeek!.endDate.getTime()).toBeGreaterThan(Date.now() - 86_400_000);
     expect(holyWeek!.multiplier?.toString()).toBe("1.5");
   }, 120_000);
+
+  it("resort: its own brand, fake phone numbers, groups that fit, and guests around today", async () => {
+    seed("resort");
+    const settings = await db.settings.findUniqueOrThrow({ where: { id: 1 } });
+    expect(settings.showPoweredBy).toBe(false);
+    expect(settings.contactPhone).toBe("+63 900 000 0000");
+
+    const bookings = await db.booking.findMany({ include: { resource: true, offering: true } });
+    for (const b of bookings) {
+      expect(b.customerPhone).toMatch(/^\+63 900 000 00\d\d$/);
+      expect(b.guestCount).toBeLessThanOrEqual(b.resource.capacity ?? Infinity);
+    }
+
+    // Whatever the hour, last night, today and tonight have guests.
+    const today = localDateOf(new Date(), settings.timezone);
+    const stays = bookings
+      .filter((b) => b.status === "CONFIRMED" || b.status === "COMPLETED")
+      .map((b) => `${localDateOf(b.startAt, settings.timezone)} ${b.offering.name} at ${b.resource.name}`);
+    expect(stays).toEqual(
+      expect.arrayContaining([
+        `${addDays(today, -1)} Overnight at Kubo Cottage`,
+        `${today} Day Tour at Main Pool Villa`,
+        `${today} Overnight at Kubo Cottage`,
+      ]),
+    );
+    // One is waiting for its deposit without a countdown, so it's still there all day.
+    expect(bookings.filter((b) => b.status === "PENDING_PAYMENT" && b.source === "MESSAGE" && b.holdExpiresAt === null)).toHaveLength(1);
+  }, 120_000);
+
+  it("the nightly reset undoes changes, and refuses a database that isn't the demo", async () => {
+    const reset = () => seed("resort", { SEED_DEMO_ONLY: "true" });
+    seed("resort");
+    await db.offering.updateMany({ where: { slug: "overnight" }, data: { name: "HACKED" } });
+    await db.payment.deleteMany();
+    await db.bookingEvent.deleteMany();
+    await db.booking.deleteMany();
+    reset();
+    expect(await db.offering.count({ where: { name: "HACKED" } })).toBe(0);
+    expect(await db.booking.count()).toBe(15);
+
+    await db.user.updateMany({ where: { role: "ADMIN" }, data: { email: "someone@client.example" } });
+    expect(reset).toThrow(/isn't the demo/);
+    await db.user.updateMany({ where: { role: "ADMIN" }, data: { email: "owner@villaserena.example" } });
+    await db.settings.update({ where: { id: 1 }, data: { businessName: "A real client" } });
+    expect(reset).toThrow(/isn't the demo/);
+    expect(await db.booking.count()).toBe(15);
+  }, 240_000);
 });

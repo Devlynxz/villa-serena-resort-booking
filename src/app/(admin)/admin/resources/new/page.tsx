@@ -5,16 +5,16 @@ import { saveResourceAction } from "@/server/actions/admin/catalog";
 import { requireArea } from "@/server/session";
 import { ResourceForm } from "../resource-form";
 
-export const metadata: Metadata = { title: "Add place or staff", robots: { index: false } };
+export const metadata: Metadata = { title: "Add place", robots: { index: false } };
 
 export default async function NewResourcePage() {
   await requireArea("resources");
   return (
     <div className="max-w-3xl space-y-5">
       <Link href="/admin/resources" className="text-sm font-semibold text-ink-muted hover:text-ink">
-        Places &amp; staff
+        Places
       </Link>
-      <h1 className="text-2xl font-extrabold">Add a place or staff member</h1>
+      <h1 className="text-[2.125rem] md:text-[2.75rem]">Add a place</h1>
       <Card>
         <CardBody>
           <ResourceForm action={saveResourceAction.bind(null, null)} />

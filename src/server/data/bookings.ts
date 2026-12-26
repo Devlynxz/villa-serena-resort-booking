@@ -8,6 +8,7 @@ import {
   assertTransition,
   initialStatus,
 } from "@/lib/booking-status";
+import { fitsGuests, groupLimit } from "@/lib/capacity";
 import { DateError, type LocalDate, addMinutes } from "@/lib/dates";
 import type { BookingSpan } from "@/lib/intervals";
 import { toAmountString } from "@/lib/money";
@@ -239,6 +240,19 @@ async function prepareBooking(input: BookingSelection, now: Date): Promise<Prepa
     candidates = [input.resourceId];
   }
   if (candidates.length === 0) throw new BookingInputError("no_resources", "This package has nothing to book right now.");
+
+  const places = offering.resources.filter((r) => candidates.includes(r.id));
+  candidates = places.filter((r) => fitsGuests(r.capacity, input.guestCount)).map((r) => r.id);
+  if (candidates.length === 0) {
+    const limit = groupLimit(offering.maxGuests, places.map((r) => r.capacity));
+    const hasBiggerPlace = groupLimit(offering.maxGuests, offering.resources.map((r) => r.capacity)) > limit;
+    throw new BookingInputError(
+      "invalid_guests",
+      hasBiggerPlace
+        ? `${places[0]!.name} holds up to ${limit} guests. Choose another place or a smaller group.`
+        : `This package holds up to ${limit} guests.`,
+    );
+  }
 
   const resolved = await resolveSpan(offering, input, candidates, settings);
   const { span } = resolved;

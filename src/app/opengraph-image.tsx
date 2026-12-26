@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
-import { isStoredAssetUrl } from "@/lib/brand-assets";
+import { isBrandAssetUrl } from "@/lib/brand-assets";
 import { normalizeHex, readableTextOn } from "@/lib/color";
+import { appUrl } from "@/server/app-url";
 import { getSettingsOrNull } from "@/server/data/settings";
 import { reservaConfig } from "@reserva/config";
 
@@ -10,17 +11,29 @@ export const contentType = "image/png";
 // Reads the business's name and colors from the database at request time.
 export const dynamic = "force-dynamic";
 
+/** The business's icon, inlined. Only our own files are fetched; without one the image still renders. */
+async function loadIcon(url: string | null): Promise<string | null> {
+  if (!isBrandAssetUrl(url)) return null;
+  try {
+    const res = await fetch(new URL(url, appUrl()), { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return null;
+    const type = res.headers.get("content-type") ?? "";
+    if (!type.startsWith("image/")) return null;
+    return `data:${type};base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
 export default async function OpenGraphImage() {
   const settings = await getSettingsOrNull();
   const name = settings?.businessName ?? reservaConfig.brand.name;
   const line = settings?.tagline ?? reservaConfig.brand.tagline;
   const brand = normalizeHex(settings?.brandColor ?? "") ?? reservaConfig.brand.color;
   const onBrand = readableTextOn(brand);
-  // Only our own stored file: next/og fetches it server-side while rendering.
-  const iconUrl = settings?.iconUrl ?? null;
-  const icon = isStoredAssetUrl(iconUrl) ? iconUrl : null;
+  const icon = await loadIcon(settings?.iconUrl ?? null);
 
-  // The brand kit's look: a harbour ground, white type, the client's color as the accent.
+  // The footer's deep leaf, white type, the client's color as the accent.
   return new ImageResponse(
     (
       <div
@@ -31,7 +44,7 @@ export default async function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#02272d",
+          background: "#17382f",
           color: "#ffffff",
           fontFamily: "sans-serif",
         }}
@@ -39,7 +52,7 @@ export default async function OpenGraphImage() {
         <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
           {icon && (
             // eslint-disable-next-line @next/next/no-img-element -- rendered to PNG by next/og
-            <img src={icon} width={96} height={96} alt="" style={{ borderRadius: 20 }} />
+            <img src={icon} width={128} height={128} alt="" style={{ borderRadius: 28 }} />
           )}
           <div
             style={{

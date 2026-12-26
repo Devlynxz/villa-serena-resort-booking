@@ -12,8 +12,15 @@ const LOCKUP = {
 } as const;
 
 /** The Reserva lockup at a fixed height (the width follows). Decorative unless `label` is given. */
-export function ReservaLogo({ height, label, className }: { height: number; label?: string; className?: string }) {
+export function ReservaLogo({ height, label, className, onDark = false }: { height: number; label?: string; className?: string; onDark?: boolean }) {
   const width = Math.round((LOCKUP.width / LOCKUP.height) * height);
+  if (onDark) {
+    return (
+      <span className={cn("inline-flex shrink-0", className)}>
+        <Image src={LOCKUP.dark} alt={label ?? ""} width={width} height={height} />
+      </span>
+    );
+  }
   // The name sits on the wrapper: whichever copy the theme hides, it's announced once.
   return (
     <span role={label ? "img" : undefined} aria-label={label} className={cn("inline-flex shrink-0", className)}>
@@ -23,16 +30,17 @@ export function ReservaLogo({ height, label, className }: { height: number; labe
   );
 }
 
-export function PoweredByReserva({ className }: { className?: string }) {
+/** Made for the dark footer; pass `onDark={false}` on a page or card. */
+export function PoweredByReserva({ className, onDark = true }: { className?: string; onDark?: boolean }) {
   return (
     <a
-      href="https://github.com/Devlynxz/reserva"
+      href="https://github.com/Devlynxz/villa-serena-resort-booking"
       target="_blank"
       rel="noopener noreferrer"
-      className={cn("inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-ink", className)}
+      className={cn("inline-flex items-center gap-1.5 text-sm", onDark ? "text-leaf-muted hover:text-white" : "text-ink-muted hover:text-ink", className)}
     >
       Powered by
-      <ReservaLogo height={20} label="Reserva" />
+      <ReservaLogo height={20} label="Reserva" onDark={onDark} />
     </a>
   );
 }

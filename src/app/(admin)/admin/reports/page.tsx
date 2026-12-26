@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { STATUS_LABEL } from "@/components/admin/status-badge";
-import { Card, CardBody, CardHeader, Input, Table, TableEmpty, TBody, Td, Th, THead, Tr, buttonStyles } from "@/components/ui";
-import { BOOKING_STATUSES } from "@/lib/booking-status";
-import { localDateOf } from "@/lib/dates";
-import { formatMonth } from "@/lib/display";
+import { SOURCE_LABEL, STATUS_LABEL, methodLabel } from "@/components/admin/status-badge";
+import { Input, buttonStyles, cn, cssVars } from "@/components/ui";
+import { BOOKING_SOURCES, BOOKING_STATUSES } from "@/lib/booking-status";
+import { eachDate, localDateOf } from "@/lib/dates";
+import { formatLocalDate, formatMonth } from "@/lib/display";
 import { monthReport } from "@/server/data/reports";
 import { requireArea } from "@/server/session";
 import { adminFormat } from "../_shared/format";
@@ -19,12 +19,17 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
   const current = localDateOf(new Date(), f.tz).slice(0, 7);
   const month = typeof param === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(param) ? param : current;
   const report = await monthReport(month, f.settings);
+  const days = eachDate(report.first, report.last);
+  const paidOn = new Map(report.collected.byDay.map((d) => [d.date, d.total]));
+  const best = report.collected.byDay.reduce((a, b) => (Number(b.total) > Number(a.total) ? b : a), { date: report.first, total: "0" });
+  const most = Number(best.total) || 1;
+  const topPackage = Math.max(1, ...report.offerings.map((o) => Number(o.booked)));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">{formatMonth(month, f.locale)}</h1>
+          <h1 className="text-[2.125rem] md:text-[2.75rem]">{formatMonth(month, f.locale)}</h1>
           <p className="text-ink-muted">Bookings that start this month, and money received during it.</p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
@@ -43,84 +48,134 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Collected" value={f.moneyShort(report.collected.total)} detail={`${report.collected.count} payments`} />
-        <Stat label="Booked value" value={f.moneyShort(report.booked)} detail="confirmed, completed, no-shows" />
-        <Stat label="Bookings" value={String(report.totalBookings)} detail="all statuses" />
-        <Stat label="Occupancy" value={`${Math.round(report.occupancy.rate * 100)}%`} detail={`${Math.round(report.occupancy.bookedMinutes / 60)} of ${Math.round(report.occupancy.bookableMinutes / 60)} hours`} />
-      </dl>
+      <p className="max-w-prose text-lg">
+        Collected <b>{f.moneyShort(report.collected.total)}</b> in {report.collected.count} {report.collected.count === 1 ? "payment" : "payments"}. Bookings arriving this month are worth{" "}
+        <b>{f.moneyShort(report.booked)}</b>, and places were booked for <b>{Math.round(report.occupancy.rate * 100)}%</b> of the time they were open.
+      </p>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <Card>
-          <CardHeader title="By package" />
-          <CardBody className="pt-3">
-            <Table label="By package" className="border-0">
-              <THead>
-                <tr>
-                  <Th>Package</Th>
-                  <Th className="text-right">Bookings</Th>
-                  <Th className="text-right">Value</Th>
-                </tr>
-              </THead>
-              <TBody>
-                {report.offerings.length === 0 && <TableEmpty colSpan={3}>No confirmed bookings this month.</TableEmpty>}
-                {report.offerings.map((o) => (
-                  <Tr key={o.name}>
-                    <Td>{o.name}</Td>
-                    <Td numeric>{o.count}</Td>
-                    <Td numeric>{f.money(o.booked)}</Td>
-                  </Tr>
-                ))}
-              </TBody>
-            </Table>
-          </CardBody>
-        </Card>
-
-        <div className="space-y-6">
-          <Card>
-            <CardHeader title="Payments by method" />
-            <CardBody>
-              {report.collected.byMethod.length === 0 ? (
-                <p className="text-sm text-ink-muted">No payments this month.</p>
-              ) : (
-                <dl className="space-y-2">
-                  {report.collected.byMethod.map((m) => (
-                    <div key={m.method} className="flex justify-between gap-4">
-                      <dt className="capitalize">
-                        {m.method.replace("_", " ")} <span className="text-ink-muted">({m.count})</span>
-                      </dt>
-                      <dd className="font-semibold tabular-nums">{f.money(m.total)}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </CardBody>
-          </Card>
-          <Card>
-            <CardHeader title="Bookings by status" />
-            <CardBody>
-              <dl className="space-y-2">
-                {BOOKING_STATUSES.map((s) => (
-                  <div key={s} className="flex justify-between gap-4">
-                    <dt>{STATUS_LABEL[s]}</dt>
-                    <dd className="font-semibold tabular-nums">{report.byStatus[s] ?? 0}</dd>
+      <section aria-labelledby="days-title">
+        <h2 id="days-title" className="text-[1.75rem]">
+          Money received each day
+        </h2>
+        {report.collected.byDay.length === 0 ? (
+          <p className="mt-4 border-y border-line py-3.5 text-ink-muted">No payments this month.</p>
+        ) : (
+          <>
+            <div className="mt-6 flex h-48 items-stretch gap-0.5 border-b border-line-strong" aria-hidden="true">
+              {days.map((day) => {
+                const amount = paidOn.get(day);
+                return (
+                  <div key={day} className="group relative flex min-w-0 flex-1 items-end justify-center hover:bg-surface-muted">
+                    {amount && <i className="block w-full max-w-6 rounded-t bg-brand" style={{ height: `${(Number(amount) / most) * 100}%` }} />}
+                    <span
+                      className={cn(
+                        "pointer-events-none absolute -top-6 z-1 hidden rounded bg-leaf px-2 py-0.5 text-sm whitespace-nowrap text-white group-hover:block",
+                        Number(day.slice(8)) <= 5 ? "left-0" : Number(day.slice(8)) > days.length - 5 && "right-0",
+                      )}
+                    >
+                      {formatLocalDate(day, f.locale, "short")}: {f.moneyShort(amount ?? "0")}
+                    </span>
                   </div>
+                );
+              })}
+            </div>
+            <div className="mt-1.5 flex justify-between text-sm text-ink-muted" aria-hidden="true">
+              <span>{formatLocalDate(report.first, f.locale, "short")}</span>
+              <span>{formatLocalDate(report.last, f.locale, "short")}</span>
+            </div>
+            <p className="mt-2">
+              The best day was {formatLocalDate(best.date, f.locale, "short")}, with <b>{f.moneyShort(best.total)}</b>.
+            </p>
+            <details className="mt-1">
+              <summary className="inline-flex min-h-10 cursor-pointer items-center font-semibold text-brand-ink underline underline-offset-4">See the amounts</summary>
+              <dl className="max-w-sm">
+                {report.collected.byDay.map((d) => (
+                  <Line key={d.date} label={formatLocalDate(d.date, f.locale, "short")} value={f.money(d.total)} />
                 ))}
               </dl>
-            </CardBody>
-          </Card>
-        </div>
+            </details>
+          </>
+        )}
+      </section>
+
+      <div className="grid gap-x-14 gap-y-10 pt-4 lg:grid-cols-2">
+        <section aria-labelledby="packages-title">
+          <h2 id="packages-title" className="mb-4 text-[1.75rem]">
+            Booked by package
+          </h2>
+          {report.offerings.length === 0 && <p className="border-y border-line py-3.5 text-ink-muted">No confirmed bookings this month.</p>}
+          <ul className="space-y-4">
+            {report.offerings.map((o) => (
+              <Bar key={o.name} label={o.name} detail={`${f.moneyShort(o.booked)} from ${o.count} ${o.count === 1 ? "booking" : "bookings"}`} share={Number(o.booked) / topPackage} />
+            ))}
+          </ul>
+        </section>
+        <section aria-labelledby="places-title">
+          <h2 id="places-title" className="mb-4 text-[1.75rem]">
+            Days with an arrival
+          </h2>
+          {report.daysInUse.length === 0 && <p className="border-y border-line py-3.5 text-ink-muted">No arrivals this month.</p>}
+          <ul className="space-y-4">
+            {report.daysInUse.map((p) => (
+              <Bar key={p.name} label={p.name} detail={`${p.days} of ${days.length} days`} share={p.days / days.length} />
+            ))}
+          </ul>
+        </section>
+        <section aria-labelledby="methods-title">
+          <h2 id="methods-title" className="mb-2 text-[1.75rem]">
+            How they paid
+          </h2>
+          {report.collected.byMethod.length === 0 ? (
+            <p className="border-y border-line py-3.5 text-ink-muted">No payments this month.</p>
+          ) : (
+            <dl>
+              {report.collected.byMethod.map((m) => (
+                <Line key={m.method} label={`${methodLabel(m.method)} (${m.count})`} value={f.money(m.total)} />
+              ))}
+            </dl>
+          )}
+        </section>
+        <section aria-labelledby="bookings-title">
+          <h2 id="bookings-title" className="mb-2 text-[1.75rem]">
+            All {report.totalBookings} bookings
+          </h2>
+          <dl>
+            {BOOKING_STATUSES.map((s) => (
+              <Line key={s} label={STATUS_LABEL[s]} value={String(report.byStatus[s] ?? 0)} />
+            ))}
+          </dl>
+          <h3 className="mt-6 mb-2 text-xl">How they booked</h3>
+          <dl>
+            {BOOKING_SOURCES.map((s) => (
+              <Line key={s} label={SOURCE_LABEL[s]} value={String(report.bySource[s] ?? 0)} />
+            ))}
+          </dl>
+          <p className="mt-2 text-sm text-ink-muted">Cancelled, expired and unpaid bookings aren&apos;t counted here.</p>
+        </section>
       </div>
     </div>
   );
 }
 
-function Stat({ label, value, detail }: { label: string; value: string; detail: string }) {
+function Line({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-card border border-line bg-surface shadow-card p-4">
-      <dt className="text-sm text-ink-muted">{label}</dt>
-      <dd className="mt-1 text-xl font-extrabold break-words tabular-nums sm:text-2xl">{value}</dd>
-      <dd className="text-sm text-ink-muted">{detail}</dd>
+    <div className="flex justify-between gap-4 border-b border-line py-2.5">
+      <dt>{label}</dt>
+      <dd className="font-semibold">{value}</dd>
     </div>
+  );
+}
+
+function Bar({ label, detail, share }: { label: string; detail: string; share: number }) {
+  return (
+    <li>
+      <div className="mb-1.5 flex flex-wrap justify-between gap-x-4">
+        <b>{label}</b>
+        <span>{detail}</span>
+      </div>
+      <div className="meter" aria-hidden="true">
+        <i className="anim-grow" style={cssVars({ v: share })} />
+      </div>
+    </li>
   );
 }

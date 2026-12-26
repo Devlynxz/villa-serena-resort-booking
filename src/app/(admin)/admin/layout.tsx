@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { type NavGroup, AdminNav } from "@/components/admin/admin-nav";
+import { AdminNav, type NavItem } from "@/components/admin/admin-nav";
+import { BookingNotices } from "@/components/admin/booking-notices";
 import { BusinessBrand } from "@/components/brand/business-brand";
 import { brandMark } from "@/lib/brand-assets";
 import { canAccess } from "@/lib/permissions";
@@ -8,34 +9,21 @@ import { requireArea } from "@/server/session";
 import { reservaConfig } from "@reserva/config";
 import { SignOutButton } from "./sign-out-button";
 
-const GROUPS: NavGroup[] = [
-  {
-    label: "Bookings",
-    items: [
-      { href: "/admin", label: "Dashboard", area: "dashboard" },
-      { href: "/admin/calendar", label: "Calendar", area: "calendar" },
-      { href: "/admin/bookings", label: "Bookings", area: "bookings" },
-      { href: "/admin/bookings/new", label: "New booking", area: "bookings" },
-    ],
-  },
-  {
-    label: "Catalog",
-    items: [
-      { href: "/admin/resources", label: "Places & staff", area: "resources" },
-      { href: "/admin/offerings", label: "Packages & services", area: "offerings" },
-      { href: "/admin/hours", label: "Opening hours", area: "hours" },
-      { href: "/admin/pricing", label: "Special rates", area: "pricing" },
-      { href: "/admin/blocked", label: "Blocked dates", area: "blocked" },
-    ],
-  },
-  {
-    label: "Business",
-    items: [
-      { href: "/admin/reports", label: "Reports", area: "reports" },
-      { href: "/admin/team", label: "Team", area: "team" },
-      { href: "/admin/settings", label: "Settings", area: "settings" },
-    ],
-  },
+const DAILY: NavItem[] = [
+  { href: "/admin", label: "Today", area: "dashboard" },
+  { href: "/admin/calendar", label: "Calendar", area: "calendar" },
+  { href: "/admin/bookings", label: "Bookings", area: "bookings" },
+  { href: "/admin/bookings/new", label: "Add", area: "bookings" },
+];
+const SETUP: NavItem[] = [
+  { href: "/admin/reports", label: "Reports", area: "reports" },
+  { href: "/admin/resources", label: "Places", area: "resources" },
+  { href: "/admin/offerings", label: "Packages", area: "offerings" },
+  { href: "/admin/hours", label: "Opening hours", area: "hours" },
+  { href: "/admin/pricing", label: "Special rates", area: "pricing" },
+  { href: "/admin/blocked", label: "Blocked dates", area: "blocked" },
+  { href: "/admin/team", label: "Team", area: "team" },
+  { href: "/admin/settings", label: "Settings", area: "settings" },
 ];
 
 // Every admin page sits behind this check. Pages ALSO call requireArea() for their own
@@ -44,38 +32,41 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const session = await requireArea("dashboard");
   const settings = await getSettingsOrNull();
   // Staff never see links to owner-only areas (the pages 404 for them anyway).
-  const groups = GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => canAccess(session.role, i.area)) })).filter((g) => g.items.length);
+  const visible = (items: NavItem[]) => items.filter((i) => canAccess(session.role, i.area));
 
   return (
-    <div className="min-h-dvh">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/admin" className="flex min-w-0 items-center">
-            <BusinessBrand
-              mark={brandMark({
-                businessName: settings?.businessName ?? reservaConfig.brand.name,
-                logoUrl: settings?.logoUrl ?? null,
-                iconUrl: settings?.iconUrl ?? null,
-              })}
-            />
-          </Link>
-          <div className="flex shrink-0 items-center gap-3">
-            <Link href="/" className="hidden text-sm font-semibold text-ink-muted hover:text-ink sm:inline">
-              View site
+    <div className="pb-24 lg:grid lg:min-h-dvh lg:grid-cols-[14rem_minmax(0,1fr)] lg:pb-0">
+      <div className="border-line px-5 md:px-8 lg:border-r lg:px-4 lg:py-5">
+        <div className="lg:sticky lg:top-5">
+          <header className="flex min-h-16 items-center justify-between gap-4 lg:mb-5 lg:block">
+            <Link href="/admin" className="flex min-w-0 items-center">
+              <BusinessBrand
+                mark={brandMark({
+                  businessName: settings?.businessName ?? reservaConfig.brand.name,
+                  logoUrl: settings?.logoUrl ?? null,
+                  iconUrl: settings?.iconUrl ?? null,
+                })}
+              />
             </Link>
-            <span className="hidden text-sm text-ink-muted md:inline">
-              {session.name}, {session.role === "ADMIN" ? "Owner" : "Staff"}
-            </span>
-            <SignOutButton />
-          </div>
+            <div className="shrink-0 text-right text-[0.9375rem] lg:mt-5 lg:text-left">
+              <p>
+                {session.name}, {session.role === "ADMIN" ? "owner" : "staff"}
+              </p>
+              <p className="flex justify-end gap-4 lg:justify-start">
+                <Link href="/" className="flex min-h-10 items-center font-semibold text-brand-ink underline underline-offset-4">
+                  View site
+                </Link>
+                <SignOutButton />
+              </p>
+            </div>
+          </header>
+          <AdminNav daily={visible(DAILY)} setup={visible(SETUP)} />
         </div>
-      </header>
-      <div className="mx-auto max-w-7xl gap-8 px-4 sm:px-6 lg:grid lg:grid-cols-[13rem_1fr] lg:py-8">
-        <AdminNav groups={groups} />
-        <main id="main" className="min-w-0 py-6 lg:py-0">
-          {children}
-        </main>
       </div>
+      <main id="main" className="mx-auto w-full max-w-6xl min-w-0 px-5 pt-4 md:px-8 lg:mx-0 lg:px-10 lg:pt-8 lg:pb-16">
+        {children}
+      </main>
+      <BookingNotices since={new Date().toISOString()} />
     </div>
   );
 }

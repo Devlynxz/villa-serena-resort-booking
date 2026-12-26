@@ -1,16 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Outfit } from "next/font/google";
+import { Archivo, Young_Serif } from "next/font/google";
 import { headers } from "next/headers";
 import { DemoBanner } from "@/components/demo-banner";
 import { siteIcons } from "@/lib/brand-assets";
 import { brandCssVars } from "@/lib/color";
 import { getSettingsOrNull } from "@/server/data/settings";
+import { demoRobots } from "@/server/demo";
 import { reservaConfig } from "@reserva/config";
 import "./globals.css";
 
-const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
-// Headings (h1–h3 in globals.css, or the font-heading utility).
-const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap" });
+// Archivo for everything you read; its width axis narrows times and prices (.num in
+// globals.css). Young Serif for headlines only.
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
+const youngSerif = Young_Serif({ subsets: ["latin"], weight: "400", variable: "--font-young-serif", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettingsOrNull();
@@ -21,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
     title: { default: name, template: `%s | ${name}` },
     description,
+    robots: demoRobots(),
     applicationName: name,
     openGraph: { type: "website", siteName: name, title: name, description, locale: reservaConfig.locale.replace("-", "_") },
     twitter: { card: "summary_large_image", title: name, description },
@@ -31,8 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f7f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#011c21" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1630" },
   ],
 };
 
@@ -43,7 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const brand = brandCssVars(settings?.brandColor ?? reservaConfig.brand.color, reservaConfig.brand.color);
 
   return (
-    <html lang="en" className={`${figtree.variable} ${outfit.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${youngSerif.variable}`}>
       <head>
         <style nonce={nonce}>{`:root{${brand}}`}</style>
       </head>
@@ -55,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
-        <DemoBanner />
+        <DemoBanner businessName={settings?.businessName ?? reservaConfig.brand.name} />
         {children}
       </body>
     </html>

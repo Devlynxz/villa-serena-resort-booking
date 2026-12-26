@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge, type BadgeTone, buttonStyles } from "@/components/ui";
-import { formatClock, formatRange } from "@/lib/display";
+import { DayStrip } from "@/components/day-strip";
+import { DEMO_PAYMENT_NOTE, DemoNote } from "@/components/demo-note";
+import { Badge, type BadgeTone, Photo, buttonStyles } from "@/components/ui";
+import { formatClock, formatLongDate } from "@/lib/display";
 import { formatMoney, money } from "@/lib/money";
 import { normalizeReferenceCode } from "@/lib/reference-code";
 import { type CustomerBookingView, findCustomerBooking } from "@/server/data/public";
 import { type BusinessSettings, getSettings } from "@/server/data/settings";
 import { canViewBooking } from "@/server/booking-access";
+import { isDemo } from "@/server/demo";
 import { env } from "@/server/env";
 import { reservaConfig } from "@reserva/config";
 import { HoldCountdown } from "./hold-countdown";
@@ -45,10 +48,10 @@ export default async function CustomerBookingPage({ params, searchParams }: Prop
 
 function NoAccess() {
   return (
-    <main className="mx-auto flex min-h-[60dvh] max-w-md flex-col justify-center gap-4 px-4 py-12">
-      <h1 className="text-2xl font-extrabold">We can&apos;t show this booking</h1>
+    <main className="mx-auto flex min-h-[60dvh] max-w-md flex-col justify-center gap-4 px-5 py-12">
+      <h1 className="text-[2.125rem]">We can&apos;t show this booking</h1>
       <p className="text-ink-muted">
-        The link may be incomplete or expired. Look your booking up with its reference and the email you booked with.
+        The link may be incomplete or expired. Look your booking up with its code and the email you booked with.
       </p>
       <Link href="/lookup" className={buttonStyles({ className: "self-start" })}>
         Find my booking
@@ -59,22 +62,21 @@ function NoAccess() {
 
 type StatusCopy = { tone: BadgeTone; badge: string; title: string };
 
-function statusCopy(booking: CustomerBookingView, holdPassed: boolean): StatusCopy {
+function statusCopy(booking: CustomerBookingView): StatusCopy {
+  const ranOut: StatusCopy = { tone: "neutral", badge: "Expired", title: "This hold ran out." };
   switch (booking.status) {
     case "PENDING_PAYMENT":
-      return holdPassed
-        ? { tone: "neutral", badge: "Hold expired", title: "This hold ran out" }
-        : { tone: "warning", badge: "Awaiting payment", title: "Almost there" };
+      return booking.holdPassed ? ranOut : { tone: "warning", badge: "Waiting for deposit", title: "Almost there." };
     case "CONFIRMED":
-      return { tone: "success", badge: "Confirmed", title: "You're booked" };
+      return { tone: "success", badge: "Confirmed", title: `You're booked, ${booking.customerName.trim().split(/\s+/)[0]}.` };
     case "EXPIRED":
-      return { tone: "neutral", badge: "Hold expired", title: "This hold ran out" };
+      return ranOut;
     case "CANCELLED":
-      return { tone: "danger", badge: "Cancelled", title: "This booking was cancelled" };
+      return { tone: "danger", badge: "Cancelled", title: "This booking was cancelled." };
     case "COMPLETED":
-      return { tone: "info", badge: "Completed", title: "Thanks for visiting" };
+      return { tone: "info", badge: "Completed", title: "Thanks for visiting." };
     case "NO_SHOW":
-      return { tone: "neutral", badge: "No-show", title: "Marked as a no-show" };
+      return { tone: "neutral", badge: "Did not arrive", title: "We missed you." };
   }
 }
 
@@ -93,83 +95,106 @@ function Ticket({
 }) {
   const tz = settings.timezone;
   const fmt = (amount: string) => formatMoney(amount, booking.currency, LOCALE);
-  const { holdPassed } = booking;
-  const copy = statusCopy(booking, holdPassed);
-  const pending = booking.status === "PENDING_PAYMENT" && !holdPassed;
+  const copy = statusCopy(booking);
+  const pending = booking.status === "PENDING_PAYMENT" && !booking.holdPassed;
+  const active = pending || booking.status === "CONFIRMED";
   const balance = money(booking.totalAmount).minus(money(booking.amountPaid));
-  const who = booking.resourceType === "STAFF" ? "With" : "Place";
   const contact = [settings.contactPhone, settings.contactEmail].filter(Boolean).join(" or ");
+  const at = (d: Date) => `${formatLongDate(d, tz, LOCALE)}, ${formatClock(d, tz, LOCALE)}`;
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-8 sm:px-6 sm:py-12">
-      <article className="overflow-hidden rounded-card border border-line bg-surface shadow-card" aria-labelledby="ticket-title">
-        <header className="space-y-3 p-5 sm:p-7">
-          <Badge tone={copy.tone} dot>
-            {copy.badge}
-          </Badge>
-          <h1 id="ticket-title" className="text-3xl font-extrabold tracking-tight">
-            {copy.title}
-          </h1>
-          <StatusMessage booking={booking} settings={settings} pending={pending} holdPassed={holdPassed} contact={contact} fmt={fmt} />
-        </header>
-
-        {/* The stub: perforated edge with notches, then the reference to quote at the front desk. */}
-        <div className="relative" aria-hidden="true">
-          <div className="border-t-2 border-dashed border-line-strong" />
-          <span className="absolute top-1/2 -left-3 size-6 -translate-y-1/2 rounded-full border border-line bg-bg" />
-          <span className="absolute top-1/2 -right-3 size-6 -translate-y-1/2 rounded-full border border-line bg-bg" />
+    <main className="mx-auto grid max-w-6xl gap-8 px-5 pt-8 md:grid-cols-[19rem_1fr] md:items-start md:gap-16 md:px-8 md:pt-12">
+      <Photo src={booking.photoUrl} alt="" priority className="arch hidden w-full md:block" />
+      <article className={`max-w-2xl ${booking.photoUrl ? "" : "md:col-span-2"}`} aria-labelledby="ticket-title">
+        <Badge tone={copy.tone}>{copy.badge}</Badge>
+        <h1 id="ticket-title" className="mt-2 text-[2.125rem] md:text-5xl">
+          {copy.title}
+        </h1>
+        <div className="mt-2 text-lg text-ink-muted">
+          <StatusMessage booking={booking} settings={settings} pending={pending} contact={contact} fmt={fmt} />
         </div>
 
-        <div className="space-y-6 p-5 sm:p-7">
-          <div>
-            <p className="text-sm text-ink-muted">Reference</p>
-            <p className="text-3xl font-extrabold tracking-[0.08em] tabular-nums sm:text-4xl">{booking.referenceCode}</p>
-          </div>
+        {/* Read aloud at the front desk, so it's set large. */}
+        <p className="mt-5">
+          <span className="block text-ink-muted">Booking code</span>
+          <span className="num block text-[clamp(2.25rem,9vw,3.25rem)] leading-tight tracking-[0.03em]">{booking.referenceCode}</span>
+        </p>
 
-          <dl className="grid gap-4 sm:grid-cols-2">
-            <Detail label="Package" value={booking.offeringName} />
-            <Detail label={who} value={booking.resourceName} />
-            <Detail label="When" value={formatRange(booking.startAt, booking.endAt, tz, LOCALE)} wide />
-            {booking.guestCount > 1 && <Detail label="Guests" value={String(booking.guestCount)} />}
-            <Detail label="Booked by" value={`${booking.customerName}, ${booking.customerEmail}`} wide />
-            {booking.customerNotes && <Detail label="Your notes" value={booking.customerNotes} wide />}
-          </dl>
-
-          <dl className="space-y-2 border-t border-line pt-5 text-sm">
-            <Row label="Total" value={fmt(booking.totalAmount)} strong />
-            <Row label="Paid" value={fmt(booking.amountPaid)} />
-            {balance.gt(0) && booking.status !== "CANCELLED" && booking.status !== "EXPIRED" && (
-              <Row label={pending ? "Deposit due now" : "Balance due on the day"} value={pending ? fmt(booking.depositAmount) : formatMoney(balance, booking.currency, LOCALE)} />
+        {pending && (
+          <div className="mt-5 space-y-3">
+            {returnedFromCheckout && (
+              <p role="status" className="rounded-control bg-info-soft px-4 py-3 font-medium text-info">
+                Thanks! We&apos;re confirming your payment. This page updates by itself.
+              </p>
             )}
-          </dl>
+            {paymentsEnabled ? (
+              <>
+                {isDemo() && <DemoNote>{DEMO_PAYMENT_NOTE}</DemoNote>}
+                <PayDepositButton reference={booking.referenceCode} token={token} label={`Pay ${fmt(booking.depositAmount)}`} />
+              </>
+            ) : isDemo() ? (
+              <DemoNote>
+                This is a demo, so there&apos;s nothing to pay. To see what happens next, open the{" "}
+                <Link href="/admin/bookings" className="font-semibold underline underline-offset-4">
+                  staff side
+                </Link>{" "}
+                and record the deposit on this booking.
+              </DemoNote>
+            ) : (
+              <p className="rounded-control bg-sun-soft px-4 py-3">
+                {contact ? `Contact ${settings.businessName} at ${contact} to pay the ${fmt(booking.depositAmount)} deposit and confirm.` : `${settings.businessName} will tell you how to pay the ${fmt(booking.depositAmount)} deposit.`}
+              </p>
+            )}
+          </div>
+        )}
 
-          {pending && returnedFromCheckout && (
-            <p role="status" className="rounded-control bg-info-soft px-4 py-3 text-sm font-medium text-info">
-              Thanks! We&apos;re confirming your payment with the provider. This page updates by itself.
-            </p>
+        {booking.offeringMode === "WINDOW" && <DayStrip startAt={booking.startAt} endAt={booking.endAt} label={booking.offeringName} timeZone={tz} locale={LOCALE} className="mt-6" />}
+
+        <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 [&>dd]:break-words [&>dt]:text-ink-muted">
+          <dt>{booking.offeringMode === "WINDOW" ? "Stay" : "Service"}</dt>
+          <dd>{booking.offeringName}</dd>
+          <dt>{booking.offeringMode === "WINDOW" ? "Arrive" : "Starts"}</dt>
+          <dd className="font-semibold">{at(booking.startAt)}</dd>
+          <dt>{booking.offeringMode === "WINDOW" ? "Leave" : "Ends"}</dt>
+          <dd>{at(booking.endAt)}</dd>
+          <dt>{booking.resourceType === "STAFF" ? "With" : "Place"}</dt>
+          <dd>{booking.resourceName}</dd>
+          {booking.guestCount > 1 && (
+            <>
+              <dt>Guests</dt>
+              <dd>{booking.guestCount}</dd>
+            </>
           )}
-          {pending && (
-            <div className="space-y-2">
-              {paymentsEnabled && (
-                <PayDepositButton reference={booking.referenceCode} token={token} label={`Pay ${fmt(booking.depositAmount)} deposit`} />
-              )}
-              {!paymentsEnabled && (
-                <p className="text-sm text-ink-muted">
-                  Online payment isn&apos;t available yet.{contact ? ` Contact ${settings.businessName} at ${contact} to pay and confirm.` : ""}
-                </p>
-              )}
-            </div>
+          <dt>Booked by</dt>
+          <dd>
+            {booking.customerName}, {booking.customerEmail}
+          </dd>
+          {booking.customerNotes && (
+            <>
+              <dt>Your notes</dt>
+              <dd>{booking.customerNotes}</dd>
+            </>
           )}
-        </div>
+          <dt>Total</dt>
+          <dd>{fmt(booking.totalAmount)}</dd>
+          <dt>Paid</dt>
+          <dd>{fmt(booking.amountPaid)}</dd>
+          {active && balance.gt(0) && (
+            <>
+              <dt>{pending ? "Pay now" : "Bring on the day"}</dt>
+              <dd className="font-semibold">{pending ? fmt(booking.depositAmount) : formatMoney(balance, booking.currency, LOCALE)}</dd>
+            </>
+          )}
+        </dl>
+
+        <p className="mt-8 border-t border-line pt-4 text-ink-muted">
+          Keep this page&apos;s link. You can also open this booking any time with its code and your email on{" "}
+          <Link href="/lookup" className="font-semibold text-brand-ink underline underline-offset-4">
+            Find my booking
+          </Link>
+          .
+        </p>
       </article>
-
-      <p className="mt-6 text-center text-sm text-ink-muted">
-        Keep this page&apos;s link. You can also find this booking any time with its reference and your email on{" "}
-        <Link href="/lookup" className="font-semibold text-ink underline underline-offset-4">
-          Find my booking
-        </Link>
-        .
-      </p>
     </main>
   );
 }
@@ -178,14 +203,12 @@ function StatusMessage({
   booking,
   settings,
   pending,
-  holdPassed,
   contact,
   fmt,
 }: {
   booking: CustomerBookingView;
   settings: BusinessSettings;
   pending: boolean;
-  holdPassed: boolean;
   contact: string;
   fmt: (amount: string) => string;
 }) {
@@ -196,48 +219,25 @@ function StatusMessage({
   );
   if (pending && booking.holdExpiresAt) {
     return (
-      <div className="space-y-1 text-ink-muted">
+      <>
         <p>
-          We&apos;re holding this for you until {formatClock(booking.holdExpiresAt, settings.timezone, LOCALE)}. Pay the{" "}
-          {fmt(booking.depositAmount)} deposit to confirm it.
+          We&apos;re keeping this for you until {formatClock(booking.holdExpiresAt, settings.timezone, LOCALE)}. Pay the {fmt(booking.depositAmount)} deposit to
+          confirm it.
         </p>
         <HoldCountdown expiresAt={booking.holdExpiresAt.toISOString()} />
-      </div>
+      </>
     );
   }
-  if (booking.status === "PENDING_PAYMENT") {
-    return holdPassed ? (
-      <p className="text-ink-muted">The deposit wasn&apos;t paid in time, so the slot was released. {again}</p>
-    ) : (
-      <p className="text-ink-muted">We&apos;ve noted your booking and will confirm it once payment is recorded.</p>
-    );
-  }
+  if (pending) return <p>We&apos;ve noted your booking and will confirm it once payment is recorded.</p>;
   switch (booking.status) {
     case "CONFIRMED":
-      return <p className="text-ink-muted">Your deposit is in. Show this reference when you arrive.</p>;
+      return <p>Show this code when you arrive.</p>;
+    case "PENDING_PAYMENT":
     case "EXPIRED":
-      return <p className="text-ink-muted">The deposit wasn&apos;t paid in time, so the slot was released. {again}</p>;
+      return <p>The deposit wasn&apos;t paid in time, so the date was opened again. {again}</p>;
     case "CANCELLED":
-      return <p className="text-ink-muted">{contact ? `Questions? Contact us at ${contact}.` : "Contact us if you have questions."}</p>;
+      return <p>{contact ? `Questions? Contact us at ${contact}.` : "Contact us if you have questions."}</p>;
     default:
-      return <p className="text-ink-muted">We hope to see you again. {again}</p>;
+      return <p>We hope to see you again. {again}</p>;
   }
-}
-
-function Detail({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
-  return (
-    <div className={wide ? "sm:col-span-2" : undefined}>
-      <dt className="text-sm text-ink-muted">{label}</dt>
-      <dd className="font-semibold break-words tabular-nums">{value}</dd>
-    </div>
-  );
-}
-
-function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className={`flex justify-between gap-4 ${strong ? "text-base font-bold" : ""}`}>
-      <dt>{label}</dt>
-      <dd className="tabular-nums">{value}</dd>
-    </div>
-  );
 }

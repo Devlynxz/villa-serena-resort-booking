@@ -18,7 +18,7 @@ enum Role {
 }
 
 enum ResourceType {
-  SPACE // villa, court, room, hall
+  SPACE // villa, cottage, room, hall
   STAFF // stylist, therapist, guide
 }
 
@@ -130,7 +130,7 @@ model Resource {
   type             ResourceType      @default(SPACE)
   description      String?
   capacity         Int?
-  photos           String[] // Vercel Blob URLs
+  photos           String[] // Vercel Blob URLs (or /demo/ files from the seed); the first is the cover
   isActive         Boolean           @default(true) @map("is_active")
   sortOrder        Int               @default(0) @map("sort_order")
   createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -168,6 +168,8 @@ model Offering {
   includedGuests Int      @default(1) @map("included_guests")
   maxGuests      Int      @default(1) @map("max_guests")
   extraGuestFee  Decimal  @default(0) @map("extra_guest_fee") @db.Decimal(12, 2)
+  /// Cover photo on Vercel Blob (or a /demo/ file from the seed).
+  photoUrl       String?  @map("photo_url")
 
   isActive         Boolean           @default(true) @map("is_active")
   sortOrder        Int               @default(0) @map("sort_order")
@@ -327,6 +329,8 @@ model Settings {
   logoUrl        String?  @map("logo_url")
   /// Square 512 × 512 PNG on Vercel Blob: favicon, home-screen icon, share image.
   iconUrl        String?  @map("icon_url")
+  /// Landing page hero photo on Vercel Blob (or a /demo/ file from the seed).
+  heroImageUrl   String?  @map("hero_image_url")
   /// Show "Powered by Reserva" in the public footer and on staff sign-in.
   showPoweredBy  Boolean  @default(true) @map("show_powered_by")
   brandColor     String   @default("#0f766e") @map("brand_color")

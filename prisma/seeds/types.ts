@@ -9,6 +9,8 @@ export type SeedResource = {
   type: "SPACE" | "STAFF";
   description: string;
   capacity?: number;
+  /** A file in public/demo/<preset>/, e.g. "/demo/resort/pool-villa.jpg". */
+  photo?: string;
 };
 
 type SeedOfferingBase = {
@@ -22,6 +24,8 @@ type SeedOfferingBase = {
   includedGuests: number;
   maxGuests: number;
   extraGuestFee?: string;
+  /** A file in public/demo/<preset>/. */
+  photo?: string;
 };
 
 export type SeedOffering =
@@ -39,6 +43,12 @@ export type SeedOverride = {
   offeringKey?: string;
   resourceKey?: string;
 };
+
+/**
+ * A booking placed on a day near today, so the site never looks empty. "deposit-paid" was
+ * booked online; "waiting-for-deposit" came by message and has no countdown.
+ */
+export type SeedStay = { offeringKey: string; resourceKey: string; dayOffset: number; booked: "deposit-paid" | "waiting-for-deposit" };
 
 export type SeedBlock = { resourceKey: string | null; dayOffset: number; reason: string };
 
@@ -58,6 +68,13 @@ export type SeedPresetDefinition = {
     contactPhone: string;
     address: string;
     policies: string;
+    /** Landing page hero photo, a file in public/demo/<preset>/. */
+    heroImageUrl?: string;
+    /** The business's logo and 512 × 512 app icon, public/demo/<preset>/logo.png and icon.png. */
+    logoUrl?: string;
+    iconUrl?: string;
+    /** The small "Powered by Reserva" line. Shown unless false. */
+    showPoweredBy?: boolean;
     content: {
       hero: { headline: string; subhead: string };
       amenities: string[];
@@ -70,6 +87,8 @@ export type SeedPresetDefinition = {
   /** Built from "today" so the demo always has a current season. */
   overrides: (today: LocalDate) => SeedOverride[];
   blocks: SeedBlock[];
+  /** Placed first; random sample bookings fill in around them. */
+  stays: SeedStay[];
   users: { admin: { name: string; email: string }; staff: { name: string; email: string } };
   customers: string[];
 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guestsPhrase, offeringCopy, wherePhrase } from "../offering-copy";
+import { groupPrices, guestsPhrase, offeringCopy, wherePhrase } from "../offering-copy";
 
 const L = "en-PH";
 const n = (s: string) => s.replace(/ /g, " ");
@@ -54,5 +54,18 @@ describe("guestsPhrase", () => {
     expect(guestsPhrase({ ...overnight, maxGuests: 1, includedGuests: 1 }, "PHP", L)).toBe("");
     expect(guestsPhrase({ ...overnight, extraGuestFee: "0" }, "PHP", L)).toBe("Up to 25 guests.");
     expect(guestsPhrase({ ...overnight, includedGuests: 25 }, "PHP", L)).toBe("Up to 25 guests.");
+  });
+});
+
+describe("groupPrices", () => {
+  it("prices every group size from the included guests up", () => {
+    const { weekday, weekend } = groupPrices(overnight, "PHP", L);
+    expect(weekday).toHaveLength(16);
+    expect(weekday.slice(0, 3)).toEqual(["₱12,000", "₱12,300", "₱12,600"]);
+    expect(weekend!.at(-1)).toBe("₱19,500");
+  });
+  it("has no weekend list when the price is the same, and one price for fixed groups", () => {
+    expect(groupPrices({ ...overnight, weekendPrice: "12000", maxGuests: 10 }, "PHP", L)).toEqual({ weekday: ["₱12,000"], weekend: null });
+    expect(groupPrices({ ...overnight, weekendPrice: null }, "PHP", L).weekend).toBeNull();
   });
 });

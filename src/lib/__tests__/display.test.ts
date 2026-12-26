@@ -3,12 +3,16 @@ import {
   describeSchedule,
   formatClock,
   formatDuration,
+  formatHour,
   formatLocalDate,
   formatLongDate,
   formatMinuteOfDay,
   formatMonth,
   formatRange,
   formatShortDate,
+  formatTimeLeft,
+  formatWeekdays,
+  scheduleParts,
 } from "../display";
 
 const MANILA = "Asia/Manila";
@@ -47,6 +51,20 @@ describe("calendar values", () => {
     expect(n(formatMinuteOfDay(1440, L))).toBe("12:00 AM");
   });
 
+  it("labels hours, naming noon and midnight", () => {
+    expect([0, 6 * 60, 720, 19 * 60, 1440].map((m) => n(formatHour(m, L)))).toEqual(["Midnight", "6 AM", "Noon", "7 PM", "Midnight"]);
+  });
+
+  it("names groups of weekdays", () => {
+    expect(formatWeekdays([5, 6], L)).toBe("Friday and Saturday");
+    expect(formatWeekdays([0, 1, 2, 3, 4], L)).toBe("Sunday to Thursday");
+    expect(formatWeekdays([0, 1, 6], L)).toBe("Saturday to Monday");
+    expect(formatWeekdays([1, 3], L)).toBe("Monday and Wednesday");
+    expect(formatWeekdays([1, 3, 5], L)).toMatch(/^Monday, Wednesday,? and Friday$/);
+    expect(formatWeekdays([0, 1, 2, 3, 4, 5, 6], L)).toBe("Every day");
+    expect(formatWeekdays([], L)).toBe("");
+  });
+
   it("formats durations", () => {
     expect(formatDuration(45)).toBe("45 min");
     expect(formatDuration(60)).toBe("1 hr");
@@ -83,5 +101,43 @@ describe("formatRange", () => {
   it("spells out both dates for overnight ranges", () => {
     const range = formatRange(new Date("2030-04-05T11:00:00Z"), new Date("2030-04-05T23:00:00Z"), MANILA, L);
     expect(n(range)).toBe("Fri, Apr 5, 7:00 PM to Sat, Apr 6, 7:00 AM");
+  });
+});
+
+describe("formatTimeLeft", () => {
+  const end = Date.parse("2030-01-01T00:15:00.000Z");
+
+  it("shows minutes and zero-padded seconds, rounded to the nearest second", () => {
+    expect(formatTimeLeft(end, end - 15 * 60_000)).toBe("15:00");
+    expect(formatTimeLeft(end, end - 61_400)).toBe("1:01");
+    expect(formatTimeLeft(end, end - 9_600)).toBe("0:10");
+  });
+
+  it("stops at 0:00 once the hold has run out", () => {
+    expect(formatTimeLeft(end, end)).toBe("0:00");
+    expect(formatTimeLeft(end, end + 5_000)).toBe("0:00");
+  });
+});
+
+describe("scheduleParts", () => {
+  const window = { mode: "WINDOW" as const, durationMin: null };
+
+  it("leads a window with its start time and puts the end underneath", () => {
+    const day = scheduleParts({ ...window, startMinute: 480, endMinute: 1020, endsNextDay: false }, L);
+    expect({ lead: n(day.lead), detail: n(day.detail ?? "") }).toEqual({ lead: "8:00 AM", detail: "to 5:00 PM" });
+    const night = scheduleParts({ ...window, startMinute: 1140, endMinute: 420, endsNextDay: true }, L);
+    expect({ lead: n(night.lead), detail: n(night.detail ?? "") }).toEqual({ lead: "7:00 PM", detail: "to 7:00 AM next day" });
+  });
+
+  it("leads a slot service with its duration and nothing underneath", () => {
+    expect(scheduleParts({ mode: "SLOT", startMinute: null, endMinute: null, endsNextDay: false, durationMin: 45 }, L)).toEqual({
+      lead: "45 min",
+      detail: null,
+    });
+  });
+
+  it("tolerates missing fields", () => {
+    expect(n(scheduleParts({ ...window, startMinute: null, endMinute: null, endsNextDay: false }, L).lead)).toBe("12:00 AM");
+    expect(scheduleParts({ mode: "SLOT", startMinute: null, endMinute: null, endsNextDay: false, durationMin: null }, L).lead).toBe("0 min");
   });
 });

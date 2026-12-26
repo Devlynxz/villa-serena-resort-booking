@@ -8,6 +8,7 @@ import { env } from "./env";
 // the upload UI explains how to connect a store and nothing else changes.
 
 export const MAX_LOGO_BYTES = 1024 * 1024;
+export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 export class UploadError extends Error {
   override name = "UploadError";
@@ -18,11 +19,16 @@ export function blobEnabled(): boolean {
 }
 
 /** Validates (size, real image type, optional extra check) and stores an image; returns its public URL. */
-async function storeImage(file: File, folder: "logos" | "icons", check?: (bytes: Uint8Array) => string | null): Promise<string> {
+async function storeImage(
+  file: File,
+  folder: "logos" | "icons" | "photos",
+  check?: (bytes: Uint8Array) => string | null,
+): Promise<string> {
   const token = env().BLOB_READ_WRITE_TOKEN;
   if (!token) throw new UploadError("Photo storage isn't connected. Add a Vercel Blob store first.");
   if (file.size === 0) throw new UploadError("Choose an image file.");
-  if (file.size > MAX_LOGO_BYTES) throw new UploadError("Use an image under 1 MB.");
+  const limit = folder === "photos" ? MAX_PHOTO_BYTES : MAX_LOGO_BYTES;
+  if (file.size > limit) throw new UploadError(`Use an image under ${limit / 1024 / 1024} MB.`);
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = detectImageType(bytes);
@@ -31,7 +37,7 @@ async function storeImage(file: File, folder: "logos" | "icons", check?: (bytes:
   if (problem) throw new UploadError(problem);
 
   // Random, unguessable name; the extension and content type come from the bytes, not the upload.
-  const name = folder === "logos" ? "logo" : "icon";
+  const name = { logos: "logo", icons: "icon", photos: "photo" }[folder];
   const blob = await put(`${folder}/${name}-${randomBytes(8).toString("hex")}.${type.ext}`, Buffer.from(bytes), {
     access: "public",
     contentType: type.mime,
@@ -47,4 +53,9 @@ export function uploadLogo(file: File): Promise<string> {
 /** The app icon must be a 512 × 512 PNG (see checkAppIcon). */
 export function uploadIcon(file: File): Promise<string> {
   return storeImage(file, "icons", checkAppIcon);
+}
+
+/** Photos for the landing page, packages and places: PNG, JPEG or WebP up to 4 MB. */
+export function uploadPhoto(file: File): Promise<string> {
+  return storeImage(file, "photos");
 }

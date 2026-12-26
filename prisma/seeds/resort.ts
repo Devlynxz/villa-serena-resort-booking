@@ -41,8 +41,12 @@ export const resort: SeedPresetDefinition = {
     leadTimeMin: 120,
     maxAdvanceDays: 180,
     contactEmail: "hello@villaserena.example",
-    contactPhone: "+63 917 555 0142",
+    contactPhone: "+63 900 000 0000",
     address: "Purok 3, Brgy. Pansol, Calamba, Laguna",
+    heroImageUrl: "/demo/resort/hero.jpg",
+    logoUrl: "/demo/resort/logo.png",
+    iconUrl: "/demo/resort/icon.png",
+    showPoweredBy: false,
     policies:
       "A 50% deposit confirms your booking; the balance is paid on arrival. Cancel at least 7 days before check-in to move your deposit to another date.",
     content: {
@@ -59,13 +63,14 @@ export const resort: SeedPresetDefinition = {
     },
   },
   resources: [
-    { key: "main-pool-villa", name: "Main Pool Villa", type: "SPACE", capacity: 30, description: "Two-storey villa with a 12-metre heated pool, four rooms and a videoke lounge." },
-    { key: "kubo-cottage", name: "Kubo Cottage", type: "SPACE", capacity: 12, description: "Native-style cottage with a plunge pool and garden, for smaller groups." },
-    { key: "function-hall", name: "Function Hall", type: "SPACE", capacity: 150, description: "Air-conditioned hall with a stage and sound system for parties and seminars." },
+    { key: "main-pool-villa", name: "Main Pool Villa", type: "SPACE", capacity: 30, description: "Two-storey villa with a 12-metre heated pool, four rooms and a videoke lounge.", photo: "/demo/resort/pool-villa.jpg" },
+    { key: "kubo-cottage", name: "Kubo Cottage", type: "SPACE", capacity: 12, description: "Native-style cottage with a plunge pool and garden, for smaller groups.", photo: "/demo/resort/kubo-cottage.jpg" },
+    { key: "function-hall", name: "Function Hall", type: "SPACE", capacity: 150, description: "Air-conditioned hall with a stage and sound system for parties and seminars.", photo: "/demo/resort/function-hall.jpg" },
   ],
   offerings: [
     {
       key: "day-tour",
+      photo: "/demo/resort/day-tour.jpg",
       name: "Day Tour",
       description: "The pool, grill and videoke lounge for the day.",
       mode: "WINDOW",
@@ -81,6 +86,7 @@ export const resort: SeedPresetDefinition = {
     },
     {
       key: "overnight",
+      photo: "/demo/resort/overnight.jpg",
       name: "Overnight",
       description: "An evening swim and a night in air-conditioned rooms.",
       mode: "WINDOW",
@@ -96,6 +102,7 @@ export const resort: SeedPresetDefinition = {
     },
     {
       key: "22-hours",
+      photo: "/demo/resort/22-hours.jpg",
       name: "22 Hours",
       description: "Our longest stay: an afternoon swim through to next-day lunch.",
       mode: "WINDOW",
@@ -111,6 +118,7 @@ export const resort: SeedPresetDefinition = {
     },
     {
       key: "hall-event",
+      photo: "/demo/resort/hall-event.jpg",
       name: "Hall Event",
       description: "The function hall with tables, chairs and the sound system.",
       mode: "WINDOW",
@@ -131,6 +139,14 @@ export const resort: SeedPresetDefinition = {
     return [{ label: "Holy Week", startDate: holyWeek.start, endDate: holyWeek.end, multiplier: "1.5" }];
   },
   blocks: [{ resourceKey: "kubo-cottage", dayOffset: 12, reason: "Pool resurfacing" }],
+  // Guests leaving this morning, here today and arriving tonight. The villa stays open tonight.
+  stays: [
+    { offeringKey: "overnight", resourceKey: "kubo-cottage", dayOffset: -1, booked: "deposit-paid" },
+    { offeringKey: "day-tour", resourceKey: "main-pool-villa", dayOffset: 0, booked: "deposit-paid" },
+    { offeringKey: "overnight", resourceKey: "kubo-cottage", dayOffset: 0, booked: "deposit-paid" },
+    { offeringKey: "hall-event", resourceKey: "function-hall", dayOffset: 1, booked: "deposit-paid" },
+    { offeringKey: "overnight", resourceKey: "main-pool-villa", dayOffset: 2, booked: "waiting-for-deposit" },
+  ],
   users: {
     admin: { name: "Carmela Reyes", email: "owner@villaserena.example" },
     staff: { name: "Jun Dela Cruz", email: "frontdesk@villaserena.example" },

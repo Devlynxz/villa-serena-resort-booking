@@ -19,7 +19,8 @@ export function ActionButton({
   label: string;
   variant?: ButtonProps["variant"];
   size?: ButtonProps["size"];
-  confirm?: { title: string; description: string; confirmLabel: string };
+  /** `danger` (the default) colors the confirming button red. */
+  confirm?: { title: string; description: string; confirmLabel: string; danger?: boolean };
 }) {
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
@@ -52,9 +53,9 @@ export function ActionButton({
           footer={
             <>
               <Button variant="secondary" onClick={() => setOpen(false)}>
-                Keep it
+                {confirm.danger === false ? "Go back" : "Keep it"}
               </Button>
-              <Button variant="danger" loading={pending} onClick={run}>
+              <Button variant={confirm.danger === false ? "primary" : "danger"} loading={pending} onClick={run}>
                 {confirm.confirmLabel}
               </Button>
             </>

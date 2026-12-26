@@ -1,11 +1,17 @@
 @import "tailwindcss";
+/* The design prototype has its own styles; its class names are not ours to generate. */
+@source not "../../docs";
 
 /*
- * Reserva design tokens, from the Reserva brand kit (colors sampled from the logo).
- * Neutrals are harbour-tinted: mist surfaces and harbour ink in light, harbour grounds in
- * dark. The brand color is the one per-client variable: the root layout overrides --brand
- * and --brand-contrast from Settings, and every brand tint below is derived from it with
- * color-mix, so a new client only ever sets one hex.
+ * Reserva design tokens: "the day".
+ *
+ * Every business here sells time, so the look is drawn from one day outdoors: white page,
+ * leaf-green ink, and a sky that runs from dawn through noon and dusk to night. Headlines are
+ * Young Serif; everything else is Archivo, narrowed (its width axis) only for times and prices.
+ *
+ * The brand color is the one per-client variable: the root layout overrides --brand and
+ * --brand-contrast from Settings, and every brand tint is derived from it with color-mix, so
+ * a new client only ever sets one hex. The sky colors are fixed: they mean a time of day.
  */
 
 :root {
@@ -14,41 +20,81 @@
   --brand: #2e7d6b;
   --brand-contrast: #ffffff;
 
-  --bg: #f3f7f5;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-muted: #eef5f2;
-  --ink: #02272d;
-  --ink-muted: #4d6166;
-  --line: #d7e3df;
-  --line-strong: #adc0bb;
+  --surface-muted: #f3f6f5;
+  --ink: #17382f;
+  --ink-muted: #4c665e;
+  --line: #d9e2de;
+  --line-strong: #8fa59d;
 
-  --success: #1d7348;
-  --warning: #8f5b00;
-  --danger: #b42318;
-  --info: #1f5fa6;
+  /* The footer and demo strip: deep leaf in both themes. */
+  --leaf: #17382f;
+  --leaf-muted: #d8e6e0;
 
-  /* How much of the brand survives when brand-colored TEXT is mixed toward the ink. */
-  --brand-ink-strength: 72%;
+  /* The sky, the same in both themes. */
+  --sun: #f3e1bd;
+  --sky: #d5e8ef;
+  --dusk: #7e7c9f;
+  --night: #1e2a5a;
+  /* A lamp at night: the payment countdown. */
+  --lamp: #ffd27a;
+  /* "Now" on every chart. */
+  --now: #a8321f;
+
+  /* Weekend prices and gentle notes. */
+  --sun-soft: #fbf4e4;
+  --sun-line: #e8d6ae;
+
+  /* The staff week tape. */
+  --tape-day: #f7fbfc;
+  --tape-night: #dce1f0;
+  --past: #c3d0cb;
+
+  --success: #165244;
+  --success-soft: #ddf0e8;
+  --warning: #7a4b00;
+  --warning-soft: #fce9bf;
+  --danger: #a8321f;
+  --danger-soft: #f8e1dc;
+  --info: #1e2a5a;
+  --info-soft: #e3e8f6;
+
+  /* How much of the brand survives when brand-coloured TEXT is mixed toward the ink. */
+  --brand-ink-strength: 80%;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
 
-    --bg: #011c21;
-    --surface: #04272d;
-    --surface-muted: #0a333a;
-    --ink: #e5f1ee;
-    --ink-muted: #93aca7;
-    --line: #14424a;
-    --line-strong: #215a62;
+    --bg: #0f1630;
+    --surface: #161f40;
+    --surface-muted: #1e294f;
+    --ink: #eef2f1;
+    --ink-muted: #b0bcc9;
+    --line: #2d3a63;
+    --line-strong: #62719c;
 
-    --success: #4cc58a;
-    --warning: #e0a53a;
-    --danger: #f2786d;
-    --info: #71a7ec;
+    --leaf: #0a1023;
 
-    --brand-ink-strength: 48%;
+    --sun-soft: #37321f;
+    --sun-line: #6a5c35;
+
+    --tape-day: #22305c;
+    --tape-night: #131b38;
+    --past: #3c4a70;
+
+    --success: #8ad8bd;
+    --success-soft: #1b4239;
+    --warning: #ffd27a;
+    --warning-soft: #453717;
+    --danger: #ff9d8c;
+    --danger-soft: #4a2230;
+    --info: #b5c4ff;
+    --info-soft: #26356b;
+
+    --brand-ink-strength: 42%;
   }
 }
 
@@ -61,57 +107,67 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
 
+  --color-leaf: var(--leaf);
+  --color-leaf-muted: var(--leaf-muted);
+  --color-night: var(--night);
+  --color-lamp: var(--lamp);
+  --color-now: var(--now);
+  --color-sun-soft: var(--sun-soft);
+  --color-sun-line: var(--sun-line);
+
   --color-brand: var(--brand);
   --color-brand-contrast: var(--brand-contrast);
   /* Brand text/links: pulled toward the ink so it stays legible in both themes. */
   --color-brand-ink: color-mix(in oklab, var(--brand) var(--brand-ink-strength), var(--ink));
-  /* Quiet brand fills: selected days, current step, soft badges. */
-  --color-brand-soft: color-mix(in oklab, var(--brand) 13%, var(--surface));
-  --color-brand-hover: color-mix(in oklab, var(--brand) 86%, var(--ink));
+  /* Quiet brand fills: selected cards, current step, soft badges. */
+  --color-brand-soft: color-mix(in oklab, var(--brand) 11%, var(--surface));
+  --color-brand-hover: color-mix(in oklab, var(--brand) 84%, var(--leaf));
 
   --color-success: var(--success);
-  --color-success-soft: color-mix(in oklab, var(--success) 13%, var(--surface));
+  --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
-  --color-warning-soft: color-mix(in oklab, var(--warning) 14%, var(--surface));
+  --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
-  --color-danger-soft: color-mix(in oklab, var(--danger) 12%, var(--surface));
+  --color-danger-soft: var(--danger-soft);
   --color-info: var(--info);
-  --color-info-soft: color-mix(in oklab, var(--info) 12%, var(--surface));
+  --color-info-soft: var(--info-soft);
 
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-outfit), var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-young-serif), Georgia, serif;
 
-  /* Radius follows hierarchy: controls < cards; pills for buttons and status. */
-  --radius-control: 0.75rem;
-  --radius-card: 1.25rem;
-
-  --shadow-card: 0 8px 24px rgb(2 39 45 / 0.08);
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 1rem;
   }
 
   body {
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01";
+    font-variant-numeric: tabular-nums;
     text-rendering: optimizeLegibility;
   }
 
   :focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 3px solid var(--color-brand-ink);
     outline-offset: 2px;
   }
 
+  /* Young Serif has one weight; never let the browser fake a bold. */
   h1,
   h2,
-  h3 {
+  h3,
+  .font-heading {
     font-family: var(--font-heading);
+    font-weight: 400;
+    font-synthesis-weight: none;
+    line-height: 1.14;
     text-wrap: balance;
-    letter-spacing: -0.015em;
   }
 
   p {
@@ -119,26 +175,448 @@
   }
 }
 
-/* Dialog: one purposeful motion — it rises into place when opened. */
-dialog[open] {
-  animation: dialog-in 160ms ease-out;
-}
-dialog::backdrop {
-  background: color-mix(in oklab, #02272d 55%, transparent);
-}
+@layer components {
+  /* Times, prices and codes: Archivo narrowed and heavy, in tabular figures. */
+  .num {
+    font-stretch: 78%;
+    font-weight: 700;
+  }
 
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.99);
+  /* The logo's arch. It frames one photo per page, never more. */
+  .arch {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 50% 50% 0.5rem 0.5rem / 40% 40% 0.5rem 0.5rem;
+  }
+
+  /*
+   * One day, 6 AM to noon the next day (30 hours), as a sky. Children are placed with
+   * --s / --e: fractions (0–1) of that day, from lib/day-chart.
+   */
+  .sky {
+    --dir: 90deg;
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: linear-gradient(
+      var(--dir),
+      var(--sun) 0,
+      var(--sky) 9%,
+      var(--sky) 34%,
+      var(--sun) 41%,
+      var(--dusk) 45%,
+      var(--night) 50%,
+      var(--night) 73%,
+      var(--dusk) 77%,
+      var(--sun) 81%,
+      var(--sky) 89%,
+      var(--sky) 100%
+    );
+  }
+
+  /* The home page chart: down the screen on a phone, across it from 768px. */
+  .day {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+  }
+  .day > .sky {
+    --dir: 180deg;
+    height: 34rem;
+  }
+  .day-hours {
+    position: relative;
+    height: 34rem;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+  .day-hours span {
+    position: absolute;
+    top: calc(var(--s) * 100%);
+    right: 0.75rem;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+  .day-hours span:first-child {
+    transform: none;
+  }
+  .day-hours span:last-child {
+    transform: translateY(-100%);
+  }
+  .day-stay {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--s) * 100%);
+    left: calc(3% + var(--i) * 97% / var(--n));
+    display: flex;
+    flex-direction: column;
+    width: calc(97% / var(--n) - 3%);
+    height: calc((var(--e) - var(--s)) * 100%);
+    min-height: 3rem;
+    padding: 0.625rem 0.375rem;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .day-stay:hover {
+    background: var(--color-brand-soft);
+  }
+  .day-stay[aria-pressed="true"] {
+    background: var(--brand);
+    color: var(--brand-contrast);
+    box-shadow: 0 0 0 3px var(--surface);
+  }
+  .day-stay:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .day .now-line {
+    top: calc(var(--s) * 100%);
+    right: 0;
+    left: 0;
+    width: auto;
+    height: 2px;
+  }
+  .day .now-line > i {
+    top: 0.25rem;
+    bottom: auto;
+    left: auto;
+    right: 0.25rem;
+  }
+  .day-sun,
+  .day-water {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .day {
+      display: block;
+    }
+    .day > .sky {
+      --dir: 90deg;
+      height: calc(6.75rem + var(--n) * 5.25rem);
+    }
+    .day-stay {
+      top: calc(3rem + var(--i) * 5.25rem);
+      left: calc(var(--s) * 100%);
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      width: calc((var(--e) - var(--s)) * 100%);
+      min-width: 9rem;
+      height: 4.25rem;
+      padding: 0.75rem 1rem;
+      font-size: 1.0625rem;
+    }
+    .day-hours {
+      height: 2rem;
+      margin-top: 0.625rem;
+      font-size: 0.9375rem;
+    }
+    .day-hours span,
+    .day-hours span:first-child,
+    .day-hours span:last-child {
+      top: 0;
+      right: auto;
+      left: calc(var(--s) * 100%);
+      transform: translateX(-50%);
+    }
+    .day-hours span:first-child {
+      transform: none;
+    }
+    .day-hours span:last-child {
+      transform: translateX(-100%);
+    }
+    .day .now-line {
+      top: 0;
+      right: auto;
+      left: calc(var(--s) * 100%);
+      width: 2px;
+      height: 100%;
+    }
+    .day .now-line > i {
+      top: 0.375rem;
+      right: auto;
+      left: 0.25rem;
+    }
+    .day-sun {
+      position: absolute;
+      bottom: 0.25rem;
+      left: calc(var(--s) * 100%);
+      display: block;
+      width: 5rem;
+      height: 5rem;
+      border-radius: 50%;
+      background: #ffe7ae;
+      transform: translateX(-50%);
+    }
+    .day-water {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      display: block;
+      width: calc(100% + 120px);
+      height: 3.25rem;
+    }
+  }
+
+  .now-line {
+    position: absolute;
+    top: 0;
+    left: calc(var(--s) * 100%);
+    width: 2px;
+    height: 100%;
+    background: var(--now);
+    pointer-events: none;
+  }
+  .now-line > i {
+    position: absolute;
+    bottom: 0.125rem;
+    left: 0.25rem;
+    padding: 0 0.375rem;
+    border-radius: 0.25rem;
+    background: var(--now);
+    color: #fff;
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* One booking on a horizontal sky strip (ticket, booking page). */
+  .day-strip {
+    height: 4.5rem;
+  }
+  .day-strip > b {
+    position: absolute;
+    top: 1rem;
+    bottom: 1rem;
+    left: calc(var(--s) * 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc((var(--e) - var(--s)) * 100%);
+    overflow: hidden;
+    border-radius: 0.375rem;
+    background: var(--brand);
+    box-shadow: 0 0 0 2px var(--surface);
+    color: var(--brand-contrast);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .day-labels {
+    position: relative;
+    height: 1.75rem;
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
+  }
+  .day-labels span {
+    position: absolute;
+    top: 0.25rem;
+    left: calc(var(--s) * 100%);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .day-labels span:first-child {
+    transform: none;
+  }
+  .day-labels span:last-child {
+    transform: translateX(-100%);
+  }
+
+  /* Staff charts: a row per place (--i), bars placed by --s / --e across the whole range. */
+  .lanes {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+  }
+  .lane-names {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    display: grid;
+    grid-auto-rows: 4.25rem;
+    align-items: center;
+    padding-right: 0.5rem;
+    background: var(--bg);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.2;
+  }
+  .lane-chart {
+    position: relative;
+    height: calc(var(--n) * 4.25rem);
+    overflow: hidden;
+  }
+  .lane-chart.tape {
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--tape-night) 0 calc(100% / 7 * 0.25),
+      var(--tape-day) calc(100% / 7 * 0.3) calc(100% / 7 * 0.75),
+      var(--tape-night) calc(100% / 7 * 0.8) calc(100% / 7)
+    );
+  }
+  .lane-bar {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--i) * 4.25rem + 0.5rem);
+    left: calc(var(--s) * 100%);
+    width: calc((var(--e) - var(--s)) * 100%);
+    height: 3.25rem;
+    padding: 0.375rem 0.5rem;
+    overflow: hidden;
+    border-radius: 0.375rem;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--surface);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-stretch: 85%;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .lane-bar > b {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lane-bar:hover {
+    filter: brightness(0.96);
+  }
+  .lane-bar[data-state="here"],
+  .tape .lane-bar[data-state="ahead"] {
+    background: var(--brand);
+    color: var(--brand-contrast);
+  }
+  .lane-bar[data-state="waiting"] {
+    background: var(--warning-soft);
+    color: var(--ink);
+  }
+  .lane-bar[data-state="past"] {
+    background: var(--past);
+    color: var(--ink);
+  }
+  .lane-bar[data-state="blocked"],
+  .blocked-fill {
+    background: repeating-linear-gradient(135deg, var(--surface-muted) 0 6px, var(--line) 6px 12px);
+    color: var(--ink);
+  }
+
+  /* A share of a whole: how much is paid, how much of the month a place was in use. */
+  .meter {
+    height: 0.625rem;
+    overflow: hidden;
+    border-radius: 0.3125rem;
+    background: var(--color-brand-soft);
+  }
+  .meter > i {
+    display: block;
+    width: calc(var(--v) * 100%);
+    height: 100%;
+    border-radius: 0 0.25rem 0.25rem 0;
+    background: var(--brand);
   }
 }
 
+/* Dialog: it rises into place when opened. */
+dialog[open] {
+  animation: rise 160ms ease-out;
+}
+dialog::backdrop {
+  background: color-mix(in oklab, var(--leaf) 60%, transparent);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes day-pass {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes day-pass-across {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(-120px);
+  }
+}
+@keyframes sway {
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.25;
+  }
+}
+
+/* The one orchestrated moment: the day passes from dawn to night when the home page opens. */
+.day > .sky {
+  animation: day-pass 1400ms cubic-bezier(0.3, 0.6, 0.2, 1) both;
+}
+@media (min-width: 768px) {
+  .day > .sky {
+    animation-name: day-pass-across;
+  }
+}
+.anim-rise {
+  animation: rise 350ms ease-out;
+}
+.anim-grow {
+  transform-origin: left;
+  animation: grow 0.9s 0.2s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+.anim-drift {
+  animation: drift 14s linear infinite;
+}
+.anim-sway {
+  transform-origin: 0 0;
+  animation: sway 4.5s ease-in-out infinite alternate;
+}
+.anim-twinkle {
+  animation: twinkle 3.5s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .anim-drift,
+  .anim-sway,
+  .anim-twinkle {
+    animation: none;
+  }
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

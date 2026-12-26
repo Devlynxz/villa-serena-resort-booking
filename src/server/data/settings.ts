@@ -18,6 +18,7 @@ export type BusinessSettings = {
   tagline: string | null;
   logoUrl: string | null;
   iconUrl: string | null;
+  heroImageUrl: string | null;
   brandColor: string;
   currency: string;
   timezone: string;
@@ -43,6 +44,7 @@ export async function getSettings(): Promise<BusinessSettings> {
     tagline: row.tagline,
     logoUrl: row.logoUrl,
     iconUrl: row.iconUrl,
+    heroImageUrl: row.heroImageUrl,
     brandColor: row.brandColor,
     currency: row.currency,
     timezone: row.timezone,
@@ -107,6 +109,10 @@ export async function updateSettings(input: SettingsUpdate): Promise<void> {
 
 export async function setLogoUrl(logoUrl: string | null): Promise<void> {
   await db.settings.update({ where: { id: 1 }, data: { logoUrl } });
+}
+
+export async function setHeroImageUrl(heroImageUrl: string | null): Promise<void> {
+  await db.settings.update({ where: { id: 1 }, data: { heroImageUrl } });
 }
 
 export async function setIconUrl(iconUrl: string | null): Promise<void> {

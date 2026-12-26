@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { BookingFlow } from "@/components/booking/booking-flow";
 import type { FlowOffering, FlowSelection } from "@/components/booking/types";
+import { pickResource } from "@/lib/capacity";
 import { addDays, isValidLocalDate, localDateOf } from "@/lib/dates";
-import { offeringCopy } from "@/lib/offering-copy";
+import { groupPrices, offeringCopy } from "@/lib/offering-copy";
+import { coverPhoto, isPhotoUrl } from "@/lib/photos";
 import { listPublicOfferings } from "@/server/data/public";
 import { getSettings } from "@/server/data/settings";
+import { isDemo } from "@/server/demo";
+import { env } from "@/server/env";
 import { reservaConfig } from "@reserva/config";
 
 export const metadata: Metadata = {
@@ -28,30 +32,29 @@ export default async function BookPage({ searchParams }: { searchParams: SearchP
       name: o.name,
       description: o.description,
       mode: o.mode,
+      overnight: o.endsNextDay,
       schedule: copy.schedule,
       price: copy.price,
       weekendPrice: copy.weekendPrice,
+      prices: groupPrices(o, settings.currency, locale),
       guests: copy.guests,
       includedGuests: o.includedGuests,
       maxGuests: o.maxGuests,
-      resources: o.resources.map((r) => ({ id: r.id, name: r.name, type: r.type, description: r.description })),
+      photo: o.photoUrl && isPhotoUrl(o.photoUrl) ? o.photoUrl : coverPhoto(o.resources.flatMap((r) => r.photos)),
+      resources: o.resources.map((r) => ({ id: r.id, name: r.name, type: r.type, description: r.description, photo: coverPhoto(r.photos), capacity: r.capacity })),
     };
   });
 
   // Preselect from the URL (a "Book" link, a refresh, a shared link) — only values that exist.
   const offering = flowOfferings.find((o) => o.slug === one(params.offering)) ?? (flowOfferings.length === 1 ? flowOfferings[0]! : null);
-  const resourceParam = one(params.resource);
-  const resource =
-    offering?.resources.find((r) => r.id === resourceParam)?.id ?? (offering?.resources.length === 1 ? offering.resources[0]!.id : "any");
-  const guests = Number(one(params.guests));
+  const asked = Number(one(params.guests));
+  const guests = offering ? Math.min(offering.maxGuests, Math.max(1, Number.isInteger(asked) && asked > 0 ? asked : offering.includedGuests)) : 1;
   const date = one(params.date);
   const time = one(params.time);
   const initial: FlowSelection = {
     offering: offering?.slug ?? null,
-    resource,
-    guests: offering
-      ? Math.min(offering.maxGuests, Math.max(1, Number.isInteger(guests) && guests > 0 ? guests : offering.includedGuests))
-      : 1,
+    resource: offering ? pickResource(offering.resources, one(params.resource), guests) : "any",
+    guests,
     date: date && isValidLocalDate(date) && date >= today ? date : null,
     time: time && /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? time : null,
   };
@@ -66,8 +69,11 @@ export default async function BookPage({ searchParams }: { searchParams: SearchP
         locale,
         today,
         lastBookableDate: addDays(today, settings.maxAdvanceDays),
+        weekendDays: settings.weekendDays,
         holdMinutes: settings.holdMinutes,
         policies: settings.policies,
+        paymentsEnabled: env().PAYMENT_PROVIDER !== "none",
+        demo: isDemo(),
       }}
     />
   );

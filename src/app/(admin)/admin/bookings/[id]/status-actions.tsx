@@ -13,8 +13,8 @@ const COPY: Partial<Record<BookingStatus, { button: string; title: string; descr
     description: "The time becomes bookable again and the customer gets an email. Refund any deposit separately.",
     danger: true,
   },
-  COMPLETED: { button: "Mark completed", title: "Mark as completed?", description: "The customer came and the booking is done." },
-  NO_SHOW: { button: "Mark no-show", title: "Mark as a no-show?", description: "The customer didn't arrive. Any deposit stays recorded." },
+  COMPLETED: { button: "Mark as completed", title: "Mark as completed?", description: "The customer came and the booking is done." },
+  NO_SHOW: { button: "Did not arrive", title: "Mark as did not arrive?", description: "The customer didn't arrive. Any deposit stays recorded." },
 };
 
 /** The status changes the state machine allows staff right now, each behind a confirmation. */

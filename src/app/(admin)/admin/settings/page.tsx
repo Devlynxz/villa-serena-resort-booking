@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { ActionButton } from "@/components/admin/action-button";
+import { PhotoField } from "@/components/admin/photo-field";
 import { ActionForm, AdminCheckbox, AdminCheckboxGroup, AdminField } from "@/components/admin/action-form";
 import { Card, CardBody, CardHeader } from "@/components/ui";
-import { isStoredAssetUrl } from "@/lib/brand-assets";
+import { isBrandAssetUrl } from "@/lib/brand-assets";
 import { removeIconAction, removeLogoAction, saveSettingsAction, uploadIconAction, uploadLogoAction } from "@/server/actions/admin/settings";
+import { removeHeroPhotoAction, uploadHeroPhotoAction } from "@/server/actions/admin/photos";
 import { blobEnabled } from "@/server/blob";
 import { getSettings } from "@/server/data/settings";
 import { env } from "@/server/env";
@@ -20,7 +22,7 @@ export default async function SettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold">Settings</h1>
+        <h1 className="text-[2.125rem] md:text-[2.75rem]">Settings</h1>
         <p className="text-ink-muted">Changes apply to the website right away.</p>
       </div>
       <Card>
@@ -28,7 +30,7 @@ export default async function SettingsPage() {
         <CardBody className="space-y-4">
           {s.logoUrl && (
             <div className="flex flex-wrap items-center gap-4">
-              {isStoredAssetUrl(s.logoUrl) ? (
+              {isBrandAssetUrl(s.logoUrl) ? (
                 // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded logo of unknown size
                 <img src={s.logoUrl} alt="Current logo" className="h-12 w-auto rounded border border-line bg-surface p-1" />
               ) : (
@@ -57,6 +59,13 @@ export default async function SettingsPage() {
       </Card>
 
       <Card>
+        <CardHeader title="Front page photo" description="The large photo at the top of your website. Pick one that shows the place itself." />
+        <CardBody>
+          <PhotoField url={s.heroImageUrl} alt={s.businessName} upload={uploadHeroPhotoAction} remove={removeHeroPhotoAction} aspect="aspect-[16/9]" />
+        </CardBody>
+      </Card>
+
+      <Card>
         <CardHeader
           title="App icon"
           description="The square icon for browser tabs, phone home screens and link previews. A PNG of exactly 512 × 512 pixels."
@@ -64,7 +73,7 @@ export default async function SettingsPage() {
         <CardBody className="space-y-4">
           {s.iconUrl && (
             <div className="flex flex-wrap items-center gap-4">
-              {isStoredAssetUrl(s.iconUrl) ? (
+              {isBrandAssetUrl(s.iconUrl) ? (
                 // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded icon
                 <img src={s.iconUrl} alt="Current app icon" width={48} height={48} className="size-12 rounded-control border border-line bg-surface" />
               ) : (

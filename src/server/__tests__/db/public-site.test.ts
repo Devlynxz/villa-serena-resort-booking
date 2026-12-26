@@ -56,6 +56,13 @@ describeDb("public site data", () => {
     expect(await bookingMatchesEmail("RSV-ZZZZZ", "maria@example.com")).toBe(false);
   });
 
+  it("never advertises a group larger than the largest place", async () => {
+    await db.offering.deleteMany();
+    const cottage = await createResource({ name: "Kubo Cottage", capacity: 12 });
+    await createWindowOffering({ resourceIds: [cottage.id], startMinute: 480, endMinute: 1020, slug: "day-tour", maxGuests: 25 });
+    expect((await listPublicOfferings())[0]).toMatchObject({ slug: "day-tour", maxGuests: 12 });
+  });
+
   it("lists only active offerings that have an active resource", async () => {
     await createSlotOffering({ resourceIds: [], durationMin: 60, slug: "orphan" });
     await createWindowOffering({ resourceIds: [villaId], startMinute: 8 * 60, endMinute: 17 * 60, slug: "retired" });

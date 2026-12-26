@@ -1,27 +1,39 @@
-# Reserva
+# Villa Serena: Resort Booking System
 
-**Booked, paid, confirmed.** A booking engine for small businesses: customers see real availability, pay a deposit online and get an instant confirmation; owners run everything from one admin.
+A complete booking system for a private resort. Guests see which dates are really open, book in minutes and pay a deposit online. The owner and front desk run the whole resort from one place.
 
-One engine covers two very different kinds of business:
+![The guest site](docs/images/guest-home.jpg)
 
-- **Fixed-time packages** (resorts, private pools, event halls): Day Tour 8 AM to 5 PM, Overnight 7 PM to 7 AM the next day, 22 Hours 2 PM to noon.
-- **Time slots** (courts, salons, clinics, studios): a 60-minute court every hour, a 45-minute haircut every 15 minutes with the stylist you pick.
+Villa Serena is a made-up resort in Pansol, Laguna, used to show the system working.
 
-Each client gets their own deployment and database, branded through settings and a seed, not code changes.
+## What it does
 
-| Website | Booking (375 px) | Confirmation | Admin |
-|---|---|---|---|
-| ![Landing page](docs/images/landing.png) | ![Time slot picker](docs/images/booking-slots.png) | ![Booking ticket](docs/images/booking-ticket.png) | ![Admin dashboard](docs/images/admin-dashboard.png) |
+**For guests**
+- See open dates for each stay: Day Tour (8 AM to 5 PM), Overnight (7 PM to 7 AM), 22 Hours (2 PM to noon) and Hall Event
+- Get the full price before booking, with weekend rates, holiday rates and extra guests included
+- Pay a deposit by GCash, Maya or card
+- Look up a booking any time with its code, without making an account
+
+**For the owner and front desk**
+- Today's arrivals, departures and money to collect
+- A calendar that shows every stay at its real length, and what's still open to sell
+- Walk-ins and Messenger bookings under the same rules as online ones
+- Places, packages, special rates and blocked dates
+- Monthly reports and a CSV download, for the owner only
+
+| The staff side | A guest's booking |
+|---|---|
+| ![Today at the resort](docs/images/staff-today.jpg) | <img src="docs/images/guest-booking.jpg" alt="A guest's booking page on a phone" width="260"> |
 
 ## The problem
 
-Small Philippine businesses — a private resort in Pansol, a pickleball club, a neighbourhood salon — still take bookings through Messenger threads and a paper calendar. That fails in predictable ways:
+Small Philippine resorts still take bookings through Messenger threads and a paper calendar. That fails in predictable ways:
 
 - **Double bookings.** Two people message at once, both get a "yes", one of them drives two hours to a villa that's taken.
 - **No-shows with nothing paid.** A slot held for someone who never confirms is a slot lost.
 - **Owners as switchboards.** Every "is Saturday free?" needs a human answer, day and night.
 
-Reserva's job is to make those three impossible or unnecessary: availability anyone can check, a deposit before a slot is truly held, and a database that refuses to double-book — no matter how the request arrives.
+This system makes those three problems impossible or unnecessary: availability anyone can check, a deposit before a slot is truly held, and a database that refuses to double-book — no matter how the request arrives.
 
 ## Stack
 
@@ -88,7 +100,7 @@ EXCLUDE USING gist (resource_id WITH =, span WITH &&)
   WHERE (status IN ('PENDING_PAYMENT', 'CONFIRMED'))
 ```
 
-Twenty people clicking "book" on the same court at the same second: the database lets exactly one through, whatever the application code does. The test suite proves it twice — once through `createBooking`, and once with raw inserts that bypass every application check. Dropping the constraint makes both tests fail.
+Twenty people clicking "book" on the same villa at the same second: the database lets exactly one through, whatever the application code does. The test suite proves it twice — once through `createBooking`, and once with raw inserts that bypass every application check. Dropping the constraint makes both tests fail.
 
 Two details that took thought:
 
@@ -99,7 +111,7 @@ Two details that took thought:
 
 An online booking holds its slot for `Settings.holdMinutes` while the customer pays. There's no need to wait for a background job to free abandoned holds: `createBooking` expires stale holds on the resources it's about to book, inside the same transaction, before it checks for a free one. An Inngest sweep every five minutes is only a backstop for the calendar and dashboard.
 
-The same transaction handles "any available stylist": it locks every candidate resource (ascending id), expires their stale holds, picks the first free one in preference order, prices it and inserts — so five people asking for "anyone" at 10:00 with three stylists get three bookings on three different stylists, and two clean "just taken" messages.
+The same transaction handles "any open place": it locks every candidate resource (ascending id), expires their stale holds, picks the first free one in preference order, prices it and inserts — so five groups asking for any place on the same night, with three places open, get three bookings in three different places and two clean "just taken" messages.
 
 ### 3. Only the webhook confirms payment — [`api/webhooks/[provider]/route.ts`](src/app/api/webhooks/[provider]/route.ts)
 
@@ -134,21 +146,22 @@ Every step rounds half-up to the currency's minor unit with `decimal.js`. Overri
 
 `npm test` runs everything. Database suites run only against `TEST_DATABASE_URL` (which they truncate) and are skipped without it.
 
-| Suite | Tests | What it proves |
-|---|---:|---|
-| `lib/booking-status` | 154 | Every from × to × actor transition, allowed or refused |
-| `lib/validation` | 33 | Public inputs reject unknown keys (a `price` field is refused, not ignored) |
-| `lib/dates` · `slots` · `windows` | 65 | Grid, buffers, split shifts, own schedules, DST gaps and overlaps, local vs UTC weekday |
-| `lib/pricing` · `money` | 48 | Pipeline order, override specificity, half-up rounding, zero-decimal currencies |
-| other `lib/` | 105 | Reference codes (unbiased, unambiguous), CSV injection, scrubbing, occupancy, display |
-| `server/*` unit | 32 | CSP, env validation, access tokens and cookies, PayMongo and Stripe signatures |
-| `db/create-booking` | 12 | **20-way race → exactly one**; the constraint alone stops overlaps; "any staff" spreads; buffers; lazy hold expiry |
-| `db/blocked-periods` | 5 | Booking into a block and block over a booking both refused; booking vs block race, ten rounds |
-| `db/payments` | 12 | Webhook confirms; duplicates are no-ops (incl. concurrent); bad signature → 400, no writes; amount mismatch; late payment |
-| `db/transitions` · `checkout-and-email` | 14 | State machine in the database; checkout session reuse under races; reminders once, at 09:00 local |
-| `db/admin-authz` · `admin-data` · `auth` | 23 | STAFF can't reach settings/team/reports; formula-safe export; team safety rules; sign-in, disabled users |
-| `db/schema` · `seed` · others | 21 | No Prisma drift; generated columns and triggers exist; each preset seeds valid data; availability has no PII |
-| **Total** | **524** | `src/lib` at 100 % statements, branches, functions and lines (enforced) |
+| Suite | What it proves |
+|---|---|
+| `lib/booking-status` | Every from × to × actor transition, allowed or refused |
+| `lib/validation` | Public inputs reject unknown keys (a `price` field is refused, not ignored) |
+| `lib/dates` · `slots` · `windows` | Grid, buffers, split shifts, own schedules, DST gaps and overlaps, local vs UTC weekday |
+| `lib/pricing` · `money` | Pipeline order, override specificity, half-up rounding, zero-decimal currencies |
+| other `lib/` | Reference codes (unbiased, unambiguous), CSV injection, scrubbing, occupancy, display |
+| `server/*` unit | CSP, env validation, access tokens and cookies, PayMongo and Stripe signatures |
+| `db/create-booking` | **20-way race → exactly one**; the constraint alone stops overlaps; "any staff" spreads; buffers; lazy hold expiry |
+| `db/blocked-periods` | Booking into a block and block over a booking both refused; booking vs block race, ten rounds |
+| `db/payments` | Webhook confirms; duplicates are no-ops (incl. concurrent); bad signature → 400, no writes; amount mismatch; late payment |
+| `db/transitions` · `checkout-and-email` | State machine in the database; checkout session reuse under races; reminders once, at 09:00 local |
+| `db/admin-authz` · `admin-data` · `auth` | STAFF can't reach settings/team/reports; formula-safe export; team safety rules; sign-in, disabled users |
+| `db/schema` · `seed` · others | No Prisma drift; generated columns and triggers exist; each preset seeds valid data; availability has no PII |
+
+In total, 661 tests. `src/lib` stays at 100 % coverage (enforced).
 
 ## Running locally
 
@@ -158,7 +171,7 @@ Requirements: Node 22+, PostgreSQL 16 (local, Docker, or a Neon branch).
 npm install
 cp .env.example .env          # fill DATABASE_URL, DATABASE_URL_UNPOOLED, BETTER_AUTH_SECRET
 npm run db:deploy             # apply migrations
-SEED_PRESET=resort npm run db:seed   # or court, salon — wipes the database first
+npm run db:seed   # loads the resort; wipes the database first
 npm run dev
 ```
 
@@ -178,14 +191,14 @@ The full step-by-step checklist — every environment variable, webhooks, Innges
 
 Preview deployments use their own URL for sign-in, email links and checkout returns, so testing a preview never sends anyone to production.
 
-**Demo deployments** set `DEMO_MODE=true`: a banner on every page and "Try it as the owner / as staff" buttons on the sign-in page, with settings and team changes locked. Never enable it on a real client's site — anyone could sign in as the owner.
+**Demo deployments** set `DEMO_MODE=true`: a banner on every page and "Try it as the owner / as staff" buttons on the sign-in page, with settings and team changes locked. Never enable it on a real client's site — anyone could sign in as the owner. The sample data is put back every night; setup is in [docs/DEMO.md](docs/DEMO.md).
 
-## Launching for a new client
+## Using it for another resort
 
-No code changes: a new client is a new deployment, a database and a seed.
+No code changes: another resort is a new deployment, a database and a seed.
 
-1. **Brand defaults** — edit `reserva.config.ts` (name, tagline, color, locale, defaults for currency, timezone, deposit and hold). These seed the Settings row; the owner can change everything later in the admin. The site carries the business's own brand: the owner uploads a logo and a 512 × 512 PNG app icon under **Settings** (needs a Vercel Blob store), which replace the default Reserva icons in the headers, emails, browser tab, phone home screen and link previews. Without a Blob store, change the default icons by replacing the files in `public/brand/icons/` (same names and sizes). Reserva appears only as a small "Powered by Reserva" line, which the owner can switch off in Settings.
-2. **Pick a starting preset** — `resort`, `court` or `salon` is closest; copy one in `prisma/seeds/` for the client's real resources, packages, hours and special rates if you want to hand over a ready catalog.
+1. **Brand defaults** — edit `reserva.config.ts` (name, tagline, color, locale, defaults for currency, timezone, deposit and hold). These seed the Settings row; the owner can change everything later in the admin. The site carries the business's own brand: the owner uploads a logo and a 512 × 512 PNG app icon under **Settings** (needs a Vercel Blob store), which replace the default icons in the headers, emails, browser tab, phone home screen and link previews. Without a Blob store, change the default icons by replacing the files in `public/brand/icons/` (same names and sizes). A small "Powered by" line in the footer can be switched off in Settings.
+2. **Catalog** — edit `prisma/seeds/resort.ts` with the client's real places, packages and special rates if you want to hand over a ready catalog.
 3. **Deploy** as above, with the client's domain as `BETTER_AUTH_URL` / `NEXT_PUBLIC_APP_URL`.
 4. **Seed once** in production with real passwords:
    ```bash

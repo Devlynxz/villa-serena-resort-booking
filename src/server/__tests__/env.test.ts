@@ -47,6 +47,14 @@ describe("parseEnv", () => {
     ).toBe("stripe");
   });
 
+  it("refuses live payment keys on a demo site", () => {
+    const paymongo = { ...minimal, PAYMENT_PROVIDER: "paymongo", PAYMONGO_WEBHOOK_SECRET: "whsk" };
+    expect(() => parseEnv({ ...paymongo, DEMO_MODE: "true", PAYMONGO_SECRET_KEY: "sk_live_1" })).toThrow(/PAYMONGO_SECRET_KEY: must be a test key/);
+    expect(() => parseEnv({ ...minimal, DEMO_MODE: "true", STRIPE_SECRET_KEY: "rk_live_1" })).toThrow(/STRIPE_SECRET_KEY: must be a test key/);
+    expect(parseEnv({ ...paymongo, DEMO_MODE: "true", PAYMONGO_SECRET_KEY: "sk_test_1" }).DEMO_MODE).toBe(true);
+    expect(parseEnv({ ...paymongo, PAYMONGO_SECRET_KEY: "sk_live_1" }).DEMO_MODE).toBe(false);
+  });
+
   it("requires a sender when email is configured", () => {
     expect(() => parseEnv({ ...minimal, RESEND_API_KEY: "re_123" })).toThrow(/EMAIL_FROM/);
   });
