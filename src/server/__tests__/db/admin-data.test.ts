@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { PaymentAmountError, recordManualPayment } from "@/server/data/admin-bookings";
+import { PaymentAmountError, onlineBookingEvents, recordManualPayment } from "@/server/data/admin-bookings";
 import { CatalogError, addHours, getOffering, saveOffering } from "@/server/data/admin-catalog";
-import { createBooking, sweepExpiredHolds } from "@/server/data/bookings";
-import { dashboardData, monthBounds, monthReport } from "@/server/data/reports";
+import { createBooking, sweepExpiredHolds, transitionBooking } from "@/server/data/bookings";
+import { monthBounds, monthReport, todayData } from "@/server/data/reports";
 import { getSettings, setIconUrl, updateSettings } from "@/server/data/settings";
 import { TeamError, createTeamMember, setTeamMemberDisabled, setTeamMemberRole } from "@/server/data/team";
 import {
@@ -67,8 +67,8 @@ describeDb("admin data", () => {
     });
   });
 
-  describe("dashboard and reports", () => {
-    it("counts the month, money collected and what needs attention", async () => {
+  describe("today and reports", () => {
+    it("counts who is here, money collected and what needs attention", async () => {
       const paid = await book(9);
       await recordManualPayment({ bookingId: paid.id, amount: "1000", method: "gcash", confirm: true, actorId: ownerId, now: NOW });
       // Money on a hold that then lapsed: must be surfaced.
@@ -80,11 +80,10 @@ describeDb("admin data", () => {
       await db.payment.updateMany({ data: { createdAt: at("2030-04-01", "09:00") } });
 
       const settings = await getSettings();
-      const dash = await dashboardData(at("2030-04-06", "08:00"), settings);
-      expect(dash.today.map((b) => b.id)).toContain(paid.id);
-      expect(dash.attention.map((b) => b.id)).toEqual([lapsed.id]);
-      expect(dash.month.month).toBe("2030-04");
-      expect(dash.month.collected).toBe("1500.00");
+      const today = await todayData(at("2030-04-06", "09:30"), settings);
+      expect(today).toMatchObject({ today: "2030-04-06", here: 1, toArrive: 0, due: null, waiting: [], upcoming: [] });
+      expect(today.moves.map((m) => [m.kind, m.booking.id])).toEqual([["arrives", paid.id], ["leaves", paid.id]]);
+      expect(today.attention.map((b) => b.id)).toEqual([lapsed.id]);
 
       const report = await monthReport("2030-04", settings);
       expect(report.byStatus).toMatchObject({ CONFIRMED: 1, EXPIRED: 1 });
@@ -96,6 +95,36 @@ describeDb("admin data", () => {
       });
       // One hour booked out of 8 open hours a day × 30 days on one court.
       expect(report.occupancy).toEqual({ bookedMinutes: 60, bookableMinutes: 8 * 60 * 30, rate: 60 / (8 * 60 * 30) });
+    });
+
+    it("adds up what's still owed today and lists who hasn't paid a deposit", async () => {
+      const walkIn = await book(10, "WALK_IN");
+      await recordManualPayment({ bookingId: walkIn.id, amount: "400", method: "cash", confirm: false, actorId: ownerId });
+      const pending = await book(14);
+      const settings = await getSettings();
+
+      const before = await todayData(at("2030-04-05", "08:00"), settings);
+      expect(before.upcoming.map((b) => b.id)).toEqual([walkIn.id]);
+      expect(before.due).toBeNull();
+
+      const today = await todayData(addMinutes(NOW, 5), settings);
+      expect(today.waiting.map((b) => b.id)).toEqual([pending.id]);
+
+      const morning = await todayData(at("2030-04-06", "08:00"), settings);
+      expect(morning).toMatchObject({ here: 0, toArrive: 1, due: "600.00", waiting: [] }); // the unpaid hold ran out long ago
+      expect(morning.moves[0]!.booking.balance).toBe("600.00");
+    });
+
+    it("announces website bookings only: when they're made, and when they're paid online", async () => {
+      const start = new Date(Date.now() - 1000);
+      await book(10, "WALK_IN");
+      const online = await book(11);
+      expect(await onlineBookingEvents(start)).toMatchObject([{ bookingId: online.id, paid: false, customerName: "Guest 11" }]);
+
+      await transitionBooking({ bookingId: online.id, to: "CONFIRMED", actor: "webhook", now: NOW });
+      const events = await onlineBookingEvents(start);
+      expect(events.map((e) => e.paid)).toEqual([false, true]);
+      expect(await onlineBookingEvents(events.at(-1)!.createdAt)).toEqual([]);
     });
 
     it("computes month bounds, including leap years", () => {

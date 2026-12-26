@@ -23,10 +23,19 @@ export async function recordPaymentAction(bookingId: string, _prev: FormState, f
     const { confirmed } = await recordManualPayment({ ...parsed.data, confirm: raw.confirm === true, actorId: session.userId });
     if (confirmed) afterResponse(() => notifyBookingConfirmed(bookingId));
     revalidatePath(`/admin/bookings/${bookingId}`);
+    revalidatePath("/admin");
     return { ok: true, message: confirmed ? "Payment recorded and booking confirmed." : "Payment recorded." };
   } catch (error) {
     return failure(error);
   }
+}
+
+/** "Record ₱8,400 cash" on the Today page: the balance shown there, in one tap. */
+export async function recordCashAction(bookingId: string, amount: string): Promise<FormState> {
+  const form = new FormData();
+  form.set("amount", amount);
+  form.set("method", "cash");
+  return recordPaymentAction(bookingId, {}, form);
 }
 
 const statusChange = z.object({
@@ -38,7 +47,7 @@ const DONE: Partial<Record<BookingStatus, string>> = {
   CONFIRMED: "Booking confirmed.",
   CANCELLED: "Booking cancelled. The time is free again.",
   COMPLETED: "Marked as completed.",
-  NO_SHOW: "Marked as a no-show.",
+  NO_SHOW: "Marked as did not arrive.",
 };
 
 export async function changeStatusAction(bookingId: string, _prev: FormState, formData: FormData): Promise<FormState> {

@@ -21,7 +21,7 @@ export default async function NewOfferingPage() {
       <Link href="/admin/offerings" className="text-sm font-semibold text-ink-muted hover:text-ink">
         Packages &amp; services
       </Link>
-      <h1 className="text-4xl">Add a package or service</h1>
+      <h1 className="text-[2.125rem] md:text-[2.75rem]">Add a package or service</h1>
       <Card>
         <CardBody>
           <OfferingForm action={saveOfferingAction.bind(null, null)} resources={resources.map((r) => ({ value: r.id, label: r.name }))} />

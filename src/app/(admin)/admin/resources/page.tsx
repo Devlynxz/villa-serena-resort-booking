@@ -13,7 +13,7 @@ export default async function ResourcesPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-4xl">Places &amp; staff</h1>
+          <h1 className="text-[2.125rem] md:text-[2.75rem]">Places &amp; staff</h1>
           <p className="max-w-prose text-ink-muted">What customers book: a villa, a court, a room, or a person. Each can take one booking at a time.</p>
         </div>
         <Link href="/admin/resources/new" className={buttonStyles()}>

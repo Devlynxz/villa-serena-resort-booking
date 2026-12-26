@@ -25,6 +25,7 @@ describe("positions on the 6 AM to noon day", () => {
   it("labels every six hours", () => {
     expect(dayMarks("en-PH").map((m) => n(m.label))).toEqual(["6 AM", "Noon", "6 PM", "Midnight", "6 AM", "Noon"]);
     expect(dayMarks("en-PH").at(-1)!.at).toBe(1);
+    expect(dayMarks("en-PH", 18).map((m) => m.at)).toEqual([0, 1 / 3, 2 / 3, 1]);
   });
 });
 

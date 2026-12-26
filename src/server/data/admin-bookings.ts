@@ -32,6 +32,7 @@ export type BookingListRow = {
   endAt: Date;
   customerName: string;
   customerEmail: string;
+  guestCount: number;
   offeringName: string;
   resourceName: string;
   totalAmount: string;
@@ -79,6 +80,7 @@ export async function listBookings(filters: BookingListFilters, timeZone: string
         endAt: true,
         customerName: true,
         customerEmail: true,
+        guestCount: true,
         totalAmount: true,
         amountPaid: true,
         currency: true,
@@ -102,6 +104,7 @@ export async function listBookings(filters: BookingListFilters, timeZone: string
         endAt: b.endAt,
         customerName: b.customerName,
         customerEmail: b.customerEmail,
+        guestCount: b.guestCount,
         offeringName: b.offering.name,
         resourceName: b.resource.name,
         totalAmount: b.totalAmount.toString(),
@@ -236,6 +239,38 @@ export async function updateInternalNotes(bookingId: string, notes: string | nul
   await db.booking.update({ where: { id: bookingId }, data: { internalNotes: notes } });
 }
 
+// ─── New-booking notices ────────────────────────────────────────────────────
+
+/** Website bookings made or paid after `since`, oldest first: what the front desk hears about. */
+export async function onlineBookingEvents(since: Date) {
+  const events = await db.bookingEvent.findMany({
+    where: {
+      createdAt: { gt: since },
+      booking: { source: "ONLINE" },
+      OR: [{ fromStatus: null }, { toStatus: "CONFIRMED", actorId: null }],
+    },
+    orderBy: { createdAt: "asc" },
+    take: 10,
+    select: {
+      id: true,
+      fromStatus: true,
+      createdAt: true,
+      booking: { select: { id: true, customerName: true, startAt: true, amountPaid: true, currency: true, offering: { select: { name: true } } } },
+    },
+  });
+  return events.map(({ booking: b, ...e }) => ({
+    id: e.id,
+    bookingId: b.id,
+    paid: e.fromStatus !== null,
+    createdAt: e.createdAt,
+    customerName: b.customerName,
+    offeringName: b.offering.name,
+    startAt: b.startAt,
+    amountPaid: b.amountPaid.toString(),
+    currency: b.currency,
+  }));
+}
+
 // ─── Calendar ───────────────────────────────────────────────────────────────
 
 export type CalendarBooking = {
@@ -246,6 +281,7 @@ export type CalendarBooking = {
   startAt: Date;
   endAt: Date;
   customerName: string;
+  guestCount: number;
   offeringName: string;
 };
 
@@ -268,6 +304,7 @@ export async function calendarItems(from: Date, to: Date, resourceId?: string) {
         startAt: true,
         endAt: true,
         customerName: true,
+        guestCount: true,
         offering: { select: { name: true } },
       },
     }),

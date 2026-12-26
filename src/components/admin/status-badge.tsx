@@ -2,12 +2,12 @@ import { Badge, type BadgeTone } from "@/components/ui";
 import type { BookingStatus } from "@/lib/booking-status";
 
 export const STATUS_LABEL: Record<BookingStatus, string> = {
-  PENDING_PAYMENT: "Awaiting payment",
+  PENDING_PAYMENT: "Waiting for deposit",
   CONFIRMED: "Confirmed",
-  EXPIRED: "Hold expired",
+  EXPIRED: "Expired",
   CANCELLED: "Cancelled",
   COMPLETED: "Completed",
-  NO_SHOW: "No-show",
+  NO_SHOW: "Did not arrive",
 };
 
 const TONE: Record<BookingStatus, BadgeTone> = {
@@ -21,7 +21,7 @@ const TONE: Record<BookingStatus, BadgeTone> = {
 
 export function StatusBadge({ status }: { status: BookingStatus }) {
   return (
-    <Badge tone={TONE[status]} dot>
+    <Badge tone={TONE[status]}>
       {STATUS_LABEL[status]}
     </Badge>
   );

@@ -24,7 +24,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-4xl">{formatMonth(month, f.locale)}</h1>
+          <h1 className="text-[2.125rem] md:text-[2.75rem]">{formatMonth(month, f.locale)}</h1>
           <p className="text-ink-muted">Bookings that start this month, and money received during it.</p>
         </div>
         <div className="flex flex-wrap items-end gap-2">

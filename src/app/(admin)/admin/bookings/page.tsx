@@ -38,7 +38,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-4xl">Bookings</h1>
+          <h1 className="text-[2.125rem] md:text-[2.75rem]">Bookings</h1>
           <p className="text-ink-muted">
             {result.total} {result.total === 1 ? "booking" : "bookings"}
           </p>

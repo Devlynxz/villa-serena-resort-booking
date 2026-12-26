@@ -15,7 +15,7 @@ export default async function OfferingsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-4xl">Packages &amp; services</h1>
+          <h1 className="text-[2.125rem] md:text-[2.75rem]">Packages &amp; services</h1>
           <p className="max-w-prose text-ink-muted">What customers choose when they book, with its timing and price.</p>
         </div>
         <Link href="/admin/offerings/new" className={buttonStyles()}>

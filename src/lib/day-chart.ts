@@ -30,9 +30,9 @@ export function minutePosition(minute: number): number {
   return ((minute - CHART_START_MINUTE + MINUTES_PER_DAY) % MINUTES_PER_DAY) / CHART_MINUTES;
 }
 
-/** Labels every six hours along the chart. */
-export function dayMarks(locale: string): Array<{ at: number; label: string }> {
-  return Array.from({ length: 6 }, (_, i) => ({ at: i / 5, label: formatHour(CHART_START_MINUTE + i * 360, locale) }));
+/** Labels every six hours along a chart that starts at 6 AM. */
+export function dayMarks(locale: string, hours: number = CHART_MINUTES / 60): Array<{ at: number; label: string }> {
+  return Array.from({ length: hours / 6 + 1 }, (_, i) => ({ at: (i * 6) / hours, label: formatHour(CHART_START_MINUTE + i * 360, locale) }));
 }
 
 /** The part of a booking that falls inside [from, to), or null when none does. */

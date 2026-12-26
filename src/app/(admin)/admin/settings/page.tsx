@@ -22,7 +22,7 @@ export default async function SettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-4xl">Settings</h1>
+        <h1 className="text-[2.125rem] md:text-[2.75rem]">Settings</h1>
         <p className="text-ink-muted">Changes apply to the website right away.</p>
       </div>
       <Card>

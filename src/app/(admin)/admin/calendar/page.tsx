@@ -70,7 +70,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl">{title}</h1>
+        <h1 className="text-[2.125rem] md:text-[2.75rem]">{title}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Link href={href({ date: prev })} className={buttonStyles({ variant: "secondary", size: "sm" })} aria-label="Previous">
             Previous

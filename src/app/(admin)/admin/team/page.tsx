@@ -15,7 +15,7 @@ export default async function TeamPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-4xl">Team</h1>
+        <h1 className="text-[2.125rem] md:text-[2.75rem]">Team</h1>
         <p className="max-w-prose text-ink-muted">
           Owners can do everything. Staff handle bookings, the calendar and the catalog, but not settings, the team or reports.
         </p>
