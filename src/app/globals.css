@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The design prototype has its own styles; its class names are not ours to generate. */
+@source not "../../docs";
 
 /*
  * Reserva design tokens: "the day".
