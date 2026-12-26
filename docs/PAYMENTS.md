@@ -40,16 +40,16 @@ A provider's webhook keeps working whenever its keys are set, even after you swi
 
 ### PayMongo
 
-PayMongo webhooks are created through the API. Use the **test** secret key while testing.
+Test keys work as soon as you sign up. In the [PayMongo dashboard](https://dashboard.paymongo.com), switch to **test mode** first, then:
 
-```bash
-curl -X POST https://api.paymongo.com/v1/webhooks \
-  -u "sk_test_YOUR_KEY:" \
-  -H "Content-Type: application/json" \
-  -d '{"data":{"attributes":{"url":"https://YOUR_DOMAIN/api/webhooks/paymongo","events":["checkout_session.payment.paid"]}}}'
-```
+1. Open **Developers → Webhooks** and choose **Add endpoint**.
+2. URL: `https://YOUR_DOMAIN/api/webhooks/paymongo`. Event: `checkout_session.payment.paid`.
+3. Save. PayMongo shows the endpoint's secret key: that's `PAYMONGO_WEBHOOK_SECRET`.
+4. Copy the **secret** test key (`sk_test_...`, not `pk_test_...`) from **Developers → API keys**: that's `PAYMONGO_SECRET_KEY`.
 
-The response contains the webhook's `secret_key` (`whsk_...`). Put it in `PAYMONGO_WEBHOOK_SECRET`. Test-mode events are signed in the `te=` part of the `Paymongo-Signature` header and live ones in `li=`; the system picks the right one from whether your secret key starts with `sk_test_` or `sk_live_`.
+Set both keys and `PAYMENT_PROVIDER=paymongo` together, then redeploy. With only some of them set, the app refuses to start.
+
+Test-mode events are signed in the `te=` part of the `Paymongo-Signature` header and live ones in `li=`; the system picks the right one from whether your secret key starts with `sk_test_` or `sk_live_`.
 
 When a client goes live, register a second webhook with the **live** key and swap both keys.
 
@@ -84,9 +84,11 @@ PayMongo has to reach your machine over HTTPS, so use a tunnel:
 1. Start one, e.g. `npx cloudflared tunnel --url http://localhost:3000` (or ngrok). Note the `https://…` URL.
 2. Register a **test** webhook pointing at `https://<tunnel>/api/webhooks/paymongo` (see above) and put its `secret_key` in `PAYMONGO_WEBHOOK_SECRET`.
 3. Set `PAYMENT_PROVIDER=paymongo` and your `sk_test_...` key, and set `NEXT_PUBLIC_APP_URL` to the tunnel URL so PayMongo sends the customer back to it.
-4. Book something and choose GCash or Maya: PayMongo's test page lets you **Authorize** or **Fail** the payment. For cards, use PayMongo's test card numbers.
+4. Book something and choose GCash or Maya: PayMongo's test page lets you **Authorize** or **Fail** the payment. No real account is needed.
 
-> **Check once:** PayMongo's signature scheme is implemented as `HMAC-SHA256(secret, "<t>.<raw body>")` compared with the `te`/`li` value. If the first real test webhook is rejected, the server log says why (`[webhook PAYMONGO] rejected: …`).
+Test cards (any future expiry, any CVC): `4343434343434345` pays at once; `4120000000000007` asks you to **Authorize** first.
+
+If a webhook is rejected, the server log says why (`[webhook PAYMONGO] rejected: ...`). The usual cause is a secret copied from another endpoint.
 
 ### Without any provider
 

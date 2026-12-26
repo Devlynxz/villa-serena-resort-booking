@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { fromMinorUnits, toAmountString, toMinorUnits } from "@/lib/money";
+import { isDemo } from "../demo";
 import {
   type CheckoutRequest,
   type CheckoutSession,
@@ -106,7 +107,8 @@ export class PayMongoProvider implements PaymentProvider {
             reference_number: request.referenceCode,
             success_url: request.successUrl,
             cancel_url: request.cancelUrl,
-            send_email_receipt: true,
+            // The demo promises its visitors that no email is sent, and PayMongo's receipt is one.
+            send_email_receipt: !isDemo(),
             show_line_items: true,
             billing: { name: request.customerName, email: request.customerEmail },
             // Lets support staff match a PayMongo payment to a booking without our database.

@@ -31,7 +31,7 @@ export function nextHolyWeek(today: LocalDate): { start: LocalDate; end: LocalDa
 export const resort: SeedPresetDefinition = {
   settings: {
     businessName: "Villa Serena Private Resort",
-    tagline: "Your own pool, your own time.",
+    tagline: "The whole pool, just for your group.",
     brandColor: "#0b4bb0",
     currency: "PHP",
     timezone: "Asia/Manila",
@@ -51,7 +51,7 @@ export const resort: SeedPresetDefinition = {
       "A 50% deposit confirms your booking; the balance is paid on arrival. Cancel at least 7 days before check-in to move your deposit to another date.",
     content: {
       hero: {
-        headline: "Your own pool, your own time",
+        headline: "The whole pool, just for your group",
         accent: "in Pansol, Laguna",
         subhead: "A private resort for your family and friends. Come for the day, the night, or 22 hours.",
       },
