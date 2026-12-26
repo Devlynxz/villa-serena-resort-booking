@@ -18,7 +18,7 @@ describe("demo mode", () => {
     vi.stubEnv("DEMO_MODE", "true");
     expect(demoRobots()).toEqual({ index: false, follow: false });
     expect(sitemap()).toEqual([]);
-    expect(banner()).toContain("Villa Serena isn&#x27;t a real place, and no real money is taken.");
+    expect(banner()).toContain("Villa Serena isn&#x27;t a real place, its photos are samples, and no real money is taken.");
   });
 
   it("changes nothing on a real site", () => {

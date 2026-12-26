@@ -69,6 +69,7 @@ export default async function PublicLayout({ children }: { children: React.React
 
       {settings && <Trust settings={settings} />}
 
+      <div className="banig" aria-hidden="true" />
       <footer className="on-navy bg-navy text-[#d3deef]">
         <div className="wrap grid gap-x-10 gap-y-7 py-11 sm:grid-cols-2 lg:grid-cols-[1.3fr_1.3fr_0.9fr_1.2fr]">
           <div>

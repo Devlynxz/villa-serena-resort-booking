@@ -66,6 +66,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             Add a booking
           </Link>
         </div>
+        <div className="banig" aria-hidden="true" />
       </header>
       <main id="main" className="wrap pt-7 pb-16 md:pt-9">
         <SetupFrame items={setup} account={account}>

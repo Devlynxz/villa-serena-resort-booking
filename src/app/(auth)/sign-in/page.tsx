@@ -29,7 +29,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const tz = settings?.timezone ?? reservaConfig.defaults.timezone;
   const groups = settings ? await demoGroups(now, tz) : null;
 
-  // The same photo as the front page's night stay: the place itself, after dark.
+  // The same photo as the front page's night stay.
   const photo = settings ? ((await listPublicOfferings()).find((o) => o.endsNextDay && isPhotoUrl(o.photoUrl))?.photoUrl ?? settings.heroImageUrl) : null;
 
   return (

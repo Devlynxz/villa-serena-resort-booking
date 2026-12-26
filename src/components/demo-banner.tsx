@@ -8,7 +8,7 @@ export function DemoBanner({ businessName }: { businessName: string }) {
     <div role="region" aria-label="Demo notice" className="bg-[#e4e7ec] text-[0.9375rem] print:hidden">
       <div className="wrap flex flex-wrap items-center justify-between gap-x-4 py-1">
         <p>
-          Demo site. {businessName} isn&apos;t a real place, and no real money is taken.
+          Demo site. {businessName} isn&apos;t a real place, its photos are samples, and no real money is taken.
         </p>
         <p className="flex gap-4 font-semibold">
           <Link href="/" className="inline-flex min-h-10 items-center underline underline-offset-4">

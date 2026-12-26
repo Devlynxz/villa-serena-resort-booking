@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { Planner } from "@/components/booking/planner";
-import { Icon, type IconName, Photo, buttonStyles } from "@/components/ui";
+import { Icon, type IconName, Photo, buttonStyles, cn } from "@/components/ui";
 import { amenityIcon } from "@/lib/amenity-icon";
 import { formatWeekdays } from "@/lib/display";
 import { formatMoney, money } from "@/lib/money";
 import { offeringCopy } from "@/lib/offering-copy";
+import { PHOTO_LICENSE, photoCredit } from "@/lib/photo-credit";
 import { coverPhoto, isPhotoUrl } from "@/lib/photos";
 import { type PublicOffering, listPublicOfferings } from "@/server/data/public";
 import { type BusinessSettings, getSettingsOrNull } from "@/server/data/settings";
@@ -36,9 +37,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <JsonLd settings={settings} nonce={nonce} />
 
       <section className="on-navy relative isolate flex min-h-[37.5rem] items-end overflow-hidden bg-navy-2 text-white md:min-h-[min(38.75rem,76vh)] md:items-center">
-        {heroPhoto && <Photo src={heroPhoto} alt="" priority className="absolute inset-0 -z-20 bg-navy-2" imgClassName="object-[58%_50%] md:object-[50%_82%]" />}
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,color-mix(in_oklab,var(--navy-2)_96%,transparent),color-mix(in_oklab,var(--navy-2)_85%,transparent)_45%,transparent_85%)] md:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--navy-2)_95%,transparent),color-mix(in_oklab,var(--navy-2)_85%,transparent)_30%,color-mix(in_oklab,var(--navy-2)_50%,transparent)_50%,transparent_74%)]" />
-        <div className="wrap pt-36 pb-10 md:py-16">
+        {heroPhoto && <Photo src={heroPhoto} alt="" priority className="absolute inset-x-0 top-0 -z-20 h-[19rem] bg-navy-2 md:h-full" imgClassName="object-[82%_70%] md:object-[50%_60%]" />}
+        <div className="absolute inset-x-0 top-0 -z-10 h-[calc(19rem+2px)] bg-[linear-gradient(to_top,var(--navy-2)_2%,transparent_45%)] md:h-full md:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--navy-2)_95%,transparent),color-mix(in_oklab,var(--navy-2)_85%,transparent)_30%,color-mix(in_oklab,var(--navy-2)_50%,transparent)_50%,transparent_74%)]" />
+        <div className="wrap pt-[15.5rem] pb-10 md:py-16">
           <p className="text-lg">Welcome to {settings.businessName}</p>
           <h1 className="mt-2 max-w-[13em] text-[2.25rem] leading-[1.12] uppercase md:text-[clamp(2.25rem,4.5vw,3.75rem)]">
             {content.hero?.headline ?? settings.tagline ?? settings.businessName}
@@ -61,35 +62,40 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         </div>
       </section>
+      <div className="banig" aria-hidden="true" />
 
-      {(content.about || content.amenities.length > 0) && <About settings={settings} photo={offerings.map(offeringPhoto).find(Boolean) ?? null} />}
+      {(content.about || content.amenities.length > 0) && <About settings={settings} photo={[content.about?.photo, ...offerings.map(offeringPhoto)].find(isPhotoUrl) ?? null} />}
 
       {places.length > 0 && (
         <Band id="places" kicker={staffed ? "Our team" : "Our places"} title={staffed ? "Choose who you'd like" : "Choose the place that fits your group"}>
-          <ul className="grid gap-4 md:grid-cols-3 lg:gap-7">
-            {places.map((place) => {
+          <ul className="grid gap-x-7 gap-y-10 md:grid-cols-2 lg:gap-x-10 lg:gap-y-14">
+            {places.map((place, i) => {
+              // An odd one out leads, across the full width.
+              const wide = i === 0 && places.length % 2 === 1;
               const cheapest = offerings.filter((o) => o.resources.some((r) => r.id === place.id)).sort((a, b) => money(a.basePrice).cmp(money(b.basePrice)))[0]!;
               return (
-                <li key={place.id} className="flex flex-col overflow-hidden rounded-card border border-line bg-surface">
-                  <Photo
-                    src={coverPhoto(place.photos)}
-                    alt=""
-                    className="h-[13rem] w-full shrink-0"
-                    fallback={
-                      <span className="flex h-[13rem] items-center justify-center bg-surface-muted text-ink-muted">
-                        <Icon name={staffed ? "users" : "door"} className="size-8" />
-                      </span>
-                    }
-                  />
-                  <div className="flex flex-1 flex-col p-5">
-                    <h3 className="text-xl">{place.name}</h3>
+                <li key={place.id} className={cn("flex flex-col", wide && "md:col-span-2 md:grid md:grid-cols-[1.75fr_1fr] md:items-center md:gap-x-7 lg:gap-x-10")}>
+                  <div className={cn("relative h-[15rem] shrink-0 overflow-hidden rounded-card sm:h-[20rem]", wide && "lg:h-[27rem]")}>
+                    <Photo
+                      src={coverPhoto(place.photos)}
+                      alt=""
+                      className="size-full"
+                      fallback={
+                        <span className="flex size-full items-center justify-center bg-surface-muted text-ink-muted">
+                          <Icon name={staffed ? "users" : "door"} className="size-8" />
+                        </span>
+                      }
+                    />
+                  </div>
+                  <div className={cn("flex flex-1 flex-col items-start pt-5", wide && "md:pt-0")}>
+                    <h3 className={cn("text-[1.375rem]", wide && "lg:text-[1.75rem]")}>{place.name}</h3>
                     {place.capacity !== null && place.type === "SPACE" && (
                       <p className="mt-2 flex items-center gap-2 text-[0.9375rem] text-ink-muted">
                         <Icon name="users" className="size-5 text-bright" /> Up to {place.capacity} guests
                       </p>
                     )}
                     {place.description && <p className="mt-2 text-ink-muted">{place.description}</p>}
-                    <p className="mt-auto pt-4 pb-4">
+                    <p className={cn("pt-4 pb-4", !wide && "mt-auto")}>
                       from <b className="text-2xl text-brand-ink">{formatMoney(cheapest.basePrice, settings.currency, LOCALE, { wholeUnits: true })}</b> for {cheapest.name}
                     </p>
                     <Link href={`/?offering=${cheapest.slug}&resource=${place.id}#dates`} className={buttonStyles({ variant: "outline", size: "sm" })}>
@@ -112,6 +118,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </ul>
         </Band>
       )}
+
+      {content.nearby.length > 0 && <Nearby places={content.nearby} />}
 
       <section id="dates" className="wrap scroll-mt-4 py-12 max-sm:px-2 md:py-[4.75rem]" aria-label="Open dates">
         {choices.length > 0 ? (
@@ -149,11 +157,9 @@ function Band({ id, kicker, title, pale = false, className = "", children }: { i
     <section id={id} aria-labelledby={`${id}-title`} className={`py-12 md:py-[4.75rem] ${pale ? "bg-shallow" : ""} ${className}`}>
       <div className="wrap">
         <div className="mb-8 text-center">
-          <p className="font-bold text-brand-ink">{kicker}</p>
+          <p className="font-bold text-nipa">{kicker}</p>
           <h2 id={`${id}-title`}>{title}</h2>
-          <svg viewBox="0 0 44 20" className="mx-auto mt-2 h-5 w-11 text-bright" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-            <path d="M4 6q4.5-6 9 0t9 0 9 0 9 0M4 15q4.5-6 9 0t9 0 9 0 9 0" />
-          </svg>
+          <div className="banig mx-auto mt-4 w-25" aria-hidden="true" />
         </div>
         {children}
       </div>
@@ -165,9 +171,9 @@ function About({ settings, photo }: { settings: BusinessSettings; photo: string 
   const { about, amenities } = settings.content;
   return (
     <section aria-labelledby="about-title" className="bg-shallow py-12 md:py-[4.75rem]">
-      <div className={`wrap grid items-center gap-8 lg:gap-14 ${photo ? "lg:grid-cols-2" : ""}`}>
+      <div className={cn("wrap grid items-center gap-8 lg:gap-16", photo && "lg:grid-cols-[1.2fr_1fr]")}>
         <div>
-          <p className="font-bold text-brand-ink">About us</p>
+          <p className="font-bold text-nipa">About us</p>
           <h2 id="about-title" className="mt-1.5 mb-4">
             {about?.heading ?? "What's included"}
           </h2>
@@ -183,9 +189,44 @@ function About({ settings, photo }: { settings: BusinessSettings; photo: string 
             </ul>
           )}
         </div>
-        {photo && <Photo src={photo} alt="" className="h-60 w-full rounded-[0.875rem] lg:h-[23rem]" />}
+        {photo && (
+          <div className="relative h-72 overflow-hidden rounded-card sm:h-96 lg:h-[32rem]">
+            <Photo src={photo} alt="" className="size-full" />
+          </div>
+        )}
       </div>
     </section>
+  );
+}
+
+function Nearby({ places }: { places: BusinessSettings["content"]["nearby"] }) {
+  return (
+    <Band id="nearby" kicker="Around us" title="Places to see nearby">
+      <ul className="grid gap-x-7 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+        {places.map((p) => {
+          const credit = photoCredit(p.photo);
+          return (
+            <li key={p.name} className="border-t-[3px] border-straw pt-4">
+              {isPhotoUrl(p.photo) && <Photo src={p.photo} alt="" className="mb-4 h-52 w-full rounded-card" />}
+              <h3 className="text-xl">{p.name}</h3>
+              <p className="mt-1 text-ink-muted">{p.text}</p>
+              {credit && (
+                <p className="mt-2 text-sm text-ink-muted">
+                  Photo:{" "}
+                  <a href={credit.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                    {credit.author}
+                  </a>
+                  ,{" "}
+                  <a href={PHOTO_LICENSE.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                    {PHOTO_LICENSE.name}
+                  </a>
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Band>
   );
 }
 
@@ -207,11 +248,11 @@ function Stay({ offering, settings }: { offering: PublicOffering; settings: Busi
       ]
     : [{ days: "Every day", price: copy.price }];
   return (
-    <li className="grid grid-cols-[7.5rem_1fr] overflow-hidden rounded-card bg-surface sm:grid-cols-[13rem_1fr]">
-      <div className="relative bg-surface-muted">
+    <li className="grid overflow-hidden rounded-card bg-surface sm:grid-cols-[1fr_1.15fr]">
+      <div className="relative h-52 bg-surface-muted sm:h-auto sm:min-h-[19rem]">
         <Photo src={offeringPhoto(offering)} alt="" className="absolute inset-0" />
-        <span className="absolute bottom-2.5 left-2.5 flex size-11 items-center justify-center rounded-full bg-brand text-brand-contrast sm:bottom-3.5 sm:left-3.5 sm:size-[3.4rem]">
-          <Icon name={stayIcon(offering)} className="size-6 sm:size-7" />
+        <span className="absolute top-3 left-3 flex size-12 items-center justify-center rounded-full bg-brand text-brand-contrast">
+          <Icon name={stayIcon(offering)} className="size-6" />
         </span>
       </div>
       <div className="p-4 sm:p-5">
