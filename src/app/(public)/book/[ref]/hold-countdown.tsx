@@ -47,7 +47,7 @@ export function HoldCountdown({ expiresAt }: { expiresAt: string }) {
 
   return (
     <p
-      className="inline-flex items-center gap-2 rounded-control bg-board px-2.5 py-1 font-condensed text-lg font-semibold text-signal"
+      className="num mt-3 inline-block rounded-control bg-night px-3 py-1 text-2xl text-lamp"
       role="timer"
       aria-live="off"
     >

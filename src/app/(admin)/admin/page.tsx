@@ -19,7 +19,7 @@ export default async function AdminDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-4xl font-extrabold">Dashboard</h1>
+          <h1 className="text-4xl">Dashboard</h1>
           <p className="text-ink-muted">{formatMonth(data.month.month, f.locale)} so far</p>
         </div>
         <Link href="/admin/bookings/new" className={buttonStyles()}>
@@ -87,7 +87,7 @@ function Stat({ label, value, detail }: { label: string; value: string; detail: 
   return (
     <div className="p-4 sm:px-5">
       <dt className="text-sm font-semibold text-ink-muted">{label}</dt>
-      <dd className="mt-1 font-condensed text-4xl font-bold break-words sm:text-5xl">{value}</dd>
+      <dd className="mt-1 num text-4xl font-bold break-words sm:text-5xl">{value}</dd>
       <dd className="text-sm text-ink-muted">{detail}</dd>
     </div>
   );
@@ -117,7 +117,7 @@ function BookingList({ title, rows, empty, footer }: { title: string; rows: Row[
               <li key={b.id}>
                 <Link href={`/admin/bookings/${b.id}`} className="-mx-2 flex items-start justify-between gap-3 rounded-control px-2 py-3 hover:bg-surface-muted">
                   <span className="min-w-0">
-                    <span className="block font-condensed text-xl font-semibold">{b.when}</span>
+                    <span className="block num text-xl font-semibold">{b.when}</span>
                     <span className="block truncate text-sm text-ink-muted">
                       {b.customerName}
                       {b.guestCount > 1 ? ` (${b.guestCount})` : ""}, {b.offeringName} at {b.resourceName}

@@ -70,7 +70,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl font-extrabold">{title}</h1>
+        <h1 className="text-4xl">{title}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Link href={href({ date: prev })} className={buttonStyles({ variant: "secondary", size: "sm" })} aria-label="Previous">
             Previous
@@ -126,7 +126,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Sea
               return (
                 <div key={day} className={cn("min-h-28 border-r border-b border-line p-1.5 [&:nth-child(7n)]:border-r-0", !inMonth && "bg-surface-muted/50")}>
                   <div className="flex items-center justify-between">
-                    <span className={cn("flex h-7 min-w-7 items-center justify-center rounded-control px-1 font-condensed text-lg font-semibold", day === today && "bg-signal text-board", !inMonth && "text-ink-muted")}>
+                    <span className={cn("flex h-7 min-w-7 items-center justify-center rounded-control px-1 num text-lg font-semibold", day === today && "bg-signal text-board", !inMonth && "text-ink-muted")}>
                       {Number(day.slice(8))}
                     </span>
                     {blockedOn(day, resourceId) && <span className="text-[11px] font-semibold text-danger">Blocked</span>}

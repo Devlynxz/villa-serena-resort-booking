@@ -20,7 +20,7 @@ export default async function OpenGraphImage() {
   const iconUrl = settings?.iconUrl ?? null;
   const icon = isStoredAssetUrl(iconUrl) ? iconUrl : null;
 
-  // The brand kit's look: a harbour ground, white type, the client's color as the accent.
+  // The footer's deep leaf, white type, the client's color as the accent.
   return new ImageResponse(
     (
       <div
@@ -31,7 +31,7 @@ export default async function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#18222c",
+          background: "#17382f",
           color: "#ffffff",
           fontFamily: "sans-serif",
         }}

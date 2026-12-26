@@ -5,7 +5,7 @@ import { cn } from "@/components/ui";
 import { addDays, eachDate, formatTime, localDateOf, localMinuteOf } from "@/lib/dates";
 import { formatLocalDate, formatMinuteOfDay } from "@/lib/display";
 import { AvailabilityError } from "./availability-error";
-import { Chevron } from "./month-calendar";
+import { Chevron } from "./date-grid";
 import type { AvailabilityOption } from "./types";
 import type { AvailabilityState } from "./use-availability";
 
@@ -102,15 +102,15 @@ export function SlotPicker({
                 aria-pressed={selected}
                 aria-label={`${formatLocalDate(d, locale)}${open ? "" : ", no times left"}`}
                 className={cn(
-                  "flex min-h-16 flex-col items-center justify-center rounded-control border-b-[3px] text-xs transition-colors",
+                  "flex min-h-16 flex-col items-center justify-center rounded-control border text-xs transition-colors",
                   loading && "animate-pulse border-transparent bg-surface-muted text-ink-muted",
-                  !loading && open && !selected && "border-brand bg-surface text-ink hover:bg-brand-soft",
-                  !loading && !open && "border-transparent text-ink-muted/45 line-through decoration-1",
-                  selected && "border-brand-hover bg-brand text-brand-contrast",
+                  !loading && open && !selected && "border-line-strong bg-surface text-ink hover:border-brand hover:bg-brand-soft",
+                  !loading && !open && "border-transparent text-ink-muted line-through decoration-1",
+                  selected && "border-brand bg-brand text-brand-contrast",
                 )}
               >
                 <span className="font-medium">{formatLocalDate(d, locale, "short").split(",")[0]}</span>
-                <span className="font-condensed text-2xl leading-tight font-bold">{Number(d.slice(8))}</span>
+                <span className="num text-2xl leading-tight font-bold">{Number(d.slice(8))}</span>
               </button>
             );
           })}
@@ -125,15 +125,15 @@ export function SlotPicker({
         </p>
       ) : (
         <fieldset>
-          <legend className="mb-3 text-lg font-bold">{formatLocalDate(date, locale)}</legend>
+          <legend className="mb-3 font-semibold">{formatLocalDate(date, locale)}</legend>
           {times.length === 0 ? (
             <p className="text-sm text-ink-muted">{loading ? "Loading times…" : "No times left on this day."}</p>
           ) : (
-            // Set like a printed timetable: one row per hour, the open minutes across it.
-            <div className="border-t-2 border-ink">
+            // One row per hour, the open minutes across it.
+            <div className="border-t border-line">
               {byHour(times).map(([hour, minutes]) => (
                 <div key={hour} className="grid grid-cols-[4.75rem_1fr] items-center gap-3 border-b border-line py-2 sm:grid-cols-[6rem_1fr]">
-                  <span aria-hidden="true" className="font-condensed text-xl font-bold sm:text-2xl">
+                  <span aria-hidden="true" className="num text-xl font-bold sm:text-2xl">
                     {formatMinuteOfDay(hour * 60, locale).replace(":00", "")}
                   </span>
                   <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap">
@@ -148,7 +148,7 @@ export function SlotPicker({
                           aria-pressed={selected}
                           aria-label={formatMinuteOfDay(minute, locale)}
                           className={cn(
-                            "min-h-11 rounded-control border px-2 font-condensed sm:min-w-14 text-lg font-semibold transition-colors",
+                            "min-h-11 rounded-control border px-2 num sm:min-w-14 text-lg font-semibold transition-colors",
                             selected
                               ? "border-brand bg-brand text-brand-contrast"
                               : "border-line-strong bg-surface hover:border-brand hover:text-brand-ink",

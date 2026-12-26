@@ -39,7 +39,7 @@ export function AdminNav({ groups }: { groups: NavGroup[] }) {
       <nav aria-label="Admin" className="hidden lg:block">
         {groups.map((group) => (
           <div key={group.label} className="mb-6">
-            <p className="mb-1.5 border-b border-line px-3 pb-1.5 font-condensed text-base font-bold text-ink">{group.label}</p>
+            <p className="mb-1.5 border-b border-line px-3 pb-1.5 num text-base font-bold text-ink">{group.label}</p>
             <ul className="space-y-0.5">
               {group.items.map((item) => (
                 <li key={item.href}>

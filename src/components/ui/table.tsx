@@ -21,7 +21,7 @@ export function Table({ label, className, children }: { label: string; className
 }
 
 export function THead(props: HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className="border-b border-ink/70" {...props} />;
+  return <thead className="border-b border-line-strong" {...props} />;
 }
 
 export function TBody(props: HTMLAttributes<HTMLTableSectionElement>) {

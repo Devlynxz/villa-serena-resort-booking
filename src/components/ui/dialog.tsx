@@ -42,13 +42,13 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
         if (event.target === event.currentTarget) onClose();
       }}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] max-w-lg rounded-card border border-line-strong bg-surface p-0 text-ink shadow-[0_24px_48px_-12px_rgb(10_16_21/0.35)]",
+        "m-auto w-[calc(100%-2rem)] max-w-lg rounded-card border border-line-strong bg-surface p-0 text-ink shadow-[0_24px_48px_-12px_rgb(15_22_48/0.35)]",
         className,
       )}
     >
       <div className="space-y-4 p-5 sm:p-6">
         <div className="space-y-1.5">
-          <h2 id={titleId} className="text-xl font-bold">
+          <h2 id={titleId} className="text-2xl">
             {title}
           </h2>
           {description && (

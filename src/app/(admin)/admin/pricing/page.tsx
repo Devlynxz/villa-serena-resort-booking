@@ -19,7 +19,7 @@ export default async function PricingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-4xl font-extrabold">Special rates</h1>
+        <h1 className="text-4xl">Special rates</h1>
         <p className="max-w-prose text-ink-muted">
           Change prices for a date range, like Holy Week or Christmas. The most specific rate wins: one for a package at a place beats one for the whole business.
         </p>

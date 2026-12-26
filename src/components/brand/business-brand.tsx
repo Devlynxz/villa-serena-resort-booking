@@ -22,7 +22,7 @@ export function BusinessBrand({ mark, className }: { mark: BrandMark; className?
         // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded icon
         <img src={mark.src} alt="" width={32} height={32} className="size-8 shrink-0 rounded-lg" />
       )}
-      <span className="truncate font-heading text-lg font-bold tracking-tight sm:text-xl">{mark.name}</span>
+      <span className="truncate font-heading text-xl">{mark.name}</span>
     </span>
   );
 }

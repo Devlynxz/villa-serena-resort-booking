@@ -3,8 +3,7 @@ import type { AmenityIcon } from "@/lib/amenity-icon";
 import { cn } from "./cn";
 
 /*
- * Reserva's own icon set, drawn for the timetable look: a 24-unit grid, one 1.75 stroke,
- * square ends and mitred corners, like the pictograms on station signage. No fills, so they
+ * Reserva's own icon set: a 24-unit grid, one 1.75 stroke, rounded ends. No fills, so they
  * take the text colour wherever they sit. Decorative by default (aria-hidden); pass a
  * `label` when an icon stands alone without visible text.
  */
@@ -160,8 +159,8 @@ export function Icon({
       fill="none"
       stroke="currentColor"
       strokeWidth={1.75}
-      strokeLinecap="square"
-      strokeLinejoin="miter"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}

@@ -22,7 +22,7 @@ export default async function EditResourcePage({ params }: { params: Promise<{ i
       <Link href="/admin/resources" className="text-sm font-semibold text-ink-muted hover:text-ink">
         Places &amp; staff
       </Link>
-      <h1 className="text-4xl font-extrabold">{resource.name}</h1>
+      <h1 className="text-4xl">{resource.name}</h1>
       <Card>
         <CardHeader
           title="Photo"

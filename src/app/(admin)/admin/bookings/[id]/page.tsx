@@ -49,7 +49,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
           All bookings
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-4xl font-extrabold tracking-wide">{booking.referenceCode}</h1>
+          <h1 className="text-4xl tracking-wide">{booking.referenceCode}</h1>
           <StatusBadge status={booking.status} />
           <span className="text-sm text-ink-muted">{SOURCE_LABEL[booking.source]}</span>
         </div>

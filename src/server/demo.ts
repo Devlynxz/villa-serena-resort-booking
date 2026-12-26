@@ -8,6 +8,11 @@ export function isDemo(): boolean {
   return process.env.DEMO_MODE === "true";
 }
 
+/** Demo sites describe businesses that don't exist: keep them out of search results. */
+export function demoRobots(): { index: false; follow: false } | undefined {
+  return isDemo() ? { index: false, follow: false } : undefined;
+}
+
 /** Passwords the seed gave the demo accounts (same defaults as prisma/seed.ts). */
 export function demoPassword(role: "ADMIN" | "STAFF"): string {
   return role === "ADMIN"

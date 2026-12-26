@@ -47,6 +47,28 @@ export function formatMinuteOfDay(minute: number, locale: string): string {
   return formatClock(new Date(Date.UTC(2000, 0, 1, Math.floor(m / 60), m % 60)), "UTC", locale);
 }
 
+/** Minute of day → "7 PM", or "Noon" / "Midnight": labels along a day chart. */
+export function formatHour(minute: number, locale: string): string {
+  const m = minute % MINUTES_PER_DAY;
+  if (m === 0) return "Midnight";
+  if (m === 720) return "Noon";
+  return formatter(locale, { timeZone: "UTC", hour: "numeric" }).format(new Date(Date.UTC(2000, 0, 1, Math.floor(m / 60))));
+}
+
+/** [5, 6] → "Friday and Saturday", [0, 1, 2, 3, 4] → "Sunday to Thursday", [1, 3] → "Monday and Wednesday". */
+export function formatWeekdays(weekdays: readonly number[], locale: string): string {
+  // Jan 2, 2000 was a Sunday.
+  const name = (d: number) => formatter(locale, { timeZone: "UTC", weekday: "long" }).format(new Date(Date.UTC(2000, 0, 2 + (d % 7))));
+  const set = new Set(weekdays);
+  if (set.size === 7) return "Every day";
+  // A run of three or more reads better as a range; it may wrap around Saturday.
+  const start = [...set].find((d) => !set.has((d + 6) % 7));
+  if (start !== undefined && set.size > 2 && Array.from({ length: set.size }, (_, i) => (start + i) % 7).every((d) => set.has(d))) {
+    return `${name(start)} to ${name(start + set.size - 1)}`;
+  }
+  return new Intl.ListFormat(locale, { type: "conjunction" }).format([...set].sort().map(name));
+}
+
 /** 45 → "45 min", 60 → "1 hr", 150 → "2 hr 30 min". */
 export function formatDuration(minutes: number): string {
   const h = Math.floor(minutes / 60);

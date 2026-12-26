@@ -8,12 +8,10 @@ import {
   CardFooter,
   CardHeader,
   Field,
-  Flap,
   Icon,
   type IconName,
   Input,
   Select,
-  Stepper,
   Table,
   TableEmpty,
   TBody,
@@ -64,13 +62,6 @@ const ICONS: IconName[] = [
   "check",
 ];
 
-const steps = [
-  { id: "package", label: "Package" },
-  { id: "date", label: "Date & time" },
-  { id: "details", label: "Your details" },
-  { id: "review", label: "Review & pay" },
-];
-
 // Development-only reference sheet for the UI kit. 404 in production.
 export default function DesignSystemPage() {
   if (process.env.NODE_ENV === "production") notFound();
@@ -78,14 +69,14 @@ export default function DesignSystemPage() {
   return (
     <main className="mx-auto max-w-4xl space-y-10 px-4 py-10 sm:px-6">
       <header className="space-y-2">
-        <h1 className="text-3xl font-extrabold">Design system</h1>
+        <h1 className="text-3xl">Design system</h1>
         <p className="text-ink-muted">
           Components and tokens. The brand color comes from Settings at runtime.
         </p>
       </header>
 
       <section className="space-y-4" aria-labelledby="ds-icons">
-        <h2 id="ds-icons" className="text-xl font-bold">
+        <h2 id="ds-icons" className="text-2xl">
           Icons
         </h2>
         <ul className="grid grid-cols-4 gap-2 sm:grid-cols-8">
@@ -99,24 +90,10 @@ export default function DesignSystemPage() {
             </li>
           ))}
         </ul>
-        <div className="rounded-board bg-board p-4 text-3xl">
-          <Flap text="10:30 AM" />
-        </div>
-      </section>
-
-      <section className="space-y-4" aria-labelledby="ds-stepper">
-        <h2 id="ds-stepper" className="text-xl font-bold">
-          Stepper
-        </h2>
-        <Card>
-          <CardBody>
-            <Stepper steps={steps} current={2} />
-          </CardBody>
-        </Card>
       </section>
 
       <section className="space-y-4" aria-labelledby="ds-buttons">
-        <h2 id="ds-buttons" className="text-xl font-bold">
+        <h2 id="ds-buttons" className="text-2xl">
           Buttons
         </h2>
         <div className="flex flex-wrap gap-3">
@@ -132,7 +109,7 @@ export default function DesignSystemPage() {
       </section>
 
       <section className="space-y-4" aria-labelledby="ds-badges">
-        <h2 id="ds-badges" className="text-xl font-bold">
+        <h2 id="ds-badges" className="text-2xl">
           Badges
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -154,7 +131,7 @@ export default function DesignSystemPage() {
       </section>
 
       <section className="space-y-4" aria-labelledby="ds-form">
-        <h2 id="ds-form" className="text-xl font-bold">
+        <h2 id="ds-form" className="text-2xl">
           Form fields
         </h2>
         <Card>
@@ -208,7 +185,7 @@ export default function DesignSystemPage() {
       </section>
 
       <section className="space-y-4" aria-labelledby="ds-table">
-        <h2 id="ds-table" className="text-xl font-bold">
+        <h2 id="ds-table" className="text-2xl">
           Table
         </h2>
         <Table label="Upcoming bookings">
@@ -263,7 +240,7 @@ export default function DesignSystemPage() {
       </section>
 
       <section className="space-y-4" aria-labelledby="ds-dialog">
-        <h2 id="ds-dialog" className="text-xl font-bold">
+        <h2 id="ds-dialog" className="text-2xl">
           Dialog
         </h2>
         <DialogDemo />

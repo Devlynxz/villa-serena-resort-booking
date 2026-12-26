@@ -8,7 +8,7 @@ export function LookupForm() {
   const [state, formAction, pending] = useActionState<LookupState, FormData>(lookupAction, {});
   return (
     <form action={formAction} className="space-y-4" noValidate>
-      <Field label="Booking reference" required error={state.fieldErrors?.reference}>
+      <Field label="Booking code" required error={state.fieldErrors?.reference}>
         {(c) => (
           <Input
             {...c}

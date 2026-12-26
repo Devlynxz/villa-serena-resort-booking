@@ -35,6 +35,22 @@ export function guestsPhrase(offering: CopyOffering, currency: string, locale: s
     : upTo;
 }
 
+/**
+ * What each group size costs before a date is known, formatted, so the booking flow can show
+ * a running price without doing money math in the browser. Index 0 covers everyone up to the
+ * included guests; index n adds n extra guests. `weekend` is null when it's the same price.
+ */
+export function groupPrices(offering: CopyOffering, currency: string, locale: string): { weekday: string[]; weekend: string[] | null } {
+  const steps = Array.from({ length: Math.max(0, offering.maxGuests - offering.includedGuests) + 1 }, (_, i) => i);
+  const prices = (base: string) =>
+    steps.map((extra) => formatMoney(money(base).plus(money(offering.extraGuestFee).times(extra)), currency, locale, { wholeUnits: true }));
+  const { basePrice, weekendPrice } = offering;
+  return {
+    weekday: prices(basePrice),
+    weekend: weekendPrice !== null && !money(weekendPrice).eq(money(basePrice)) ? prices(weekendPrice) : null,
+  };
+}
+
 export type OfferingCopy = { schedule: string; price: string; weekendPrice: string | null; where: string; guests: string };
 
 export function offeringCopy(offering: CopyOffering, currency: string, locale: string): OfferingCopy {

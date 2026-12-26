@@ -10,7 +10,7 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-brand text-brand-contrast hover:bg-brand-hover active:bg-brand-hover",
-  secondary: "border border-line-strong bg-surface text-ink hover:border-ink",
+  secondary: "border border-line-strong bg-surface text-ink hover:border-brand hover:bg-brand-soft",
   ghost: "text-ink hover:bg-surface-muted",
   danger: "bg-danger text-white hover:opacity-90 dark:text-bg",
 };
@@ -18,7 +18,7 @@ const variants: Record<ButtonVariant, string> = {
 // Every size keeps a ≥40px hit area; md/lg meet the 44px mobile target.
 const sizes: Record<ButtonSize, string> = {
   sm: "h-10 px-4 text-sm",
-  md: "h-11 px-5 text-[0.9375rem]",
+  md: "h-11 px-5 text-base",
   lg: "h-12 px-6 text-base",
 };
 
