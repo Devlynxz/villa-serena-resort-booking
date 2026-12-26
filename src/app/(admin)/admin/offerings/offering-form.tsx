@@ -52,7 +52,7 @@ export function OfferingForm({
               ["SLOT", "Time slots", "A set length within opening hours, e.g. a 60-minute massage."],
             ] as const
           ).map(([value, label, hint]) => (
-            <label key={value} className="flex cursor-pointer items-start gap-3 rounded-control border border-line p-3 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
+            <label key={value} className="flex cursor-pointer items-start gap-3 rounded-control border border-line p-3 has-[:checked]:border-brand has-[:checked]:bg-shallow">
               <input type="radio" name="mode" value={value} checked={mode === value} onChange={() => setMode(value)} className="mt-1 accent-[var(--brand)]" />
               <span>
                 <span className="font-semibold">{label}</span>

@@ -1,9 +1,11 @@
 import "server-only";
 import type { BlockSpan, BookingHorizon, BusySpan } from "@/lib/availability";
 import { type LocalDate, addDays, eachDate, zonedToUtc } from "@/lib/dates";
+import { formatMoney } from "@/lib/money";
+import { quote } from "@/lib/pricing";
 import { freeSlots } from "@/lib/slots";
 import { windowAvailability } from "@/lib/windows";
-import { findBookableOffering, loadHours } from "./catalog";
+import { findBookableOffering, loadHours, loadOverrides } from "./catalog";
 import { db } from "./db";
 import { getSettings } from "./settings";
 
@@ -97,16 +99,49 @@ export async function getPublicAvailability(
   };
 }
 
-export type OpenCounts = { offeringId: string; name: string; /** `open` is null once the stay has started: too late to sell, rather than full. */ days: Array<{ date: LocalDate; open: number | null }> };
+/** One date's price at one place. `special` is a weekend or holiday rate. */
+export type DayPrice = { resourceId: string; date: LocalDate; total: string; special: boolean };
 
 /**
- * For staff on the phone: how many places each fixed-time package can still be sold at, day
- * by day. Same rules as the website, except that staff can sell right up to the start time
- * and past the online booking horizon.
+ * What each date costs for a group, for the booking calendar. Priced by the same function
+ * that prices the booking, so a date never shows one amount and charges another.
  */
-export async function openCounts(from: LocalDate, to: LocalDate, options: { now?: Date } = {}): Promise<OpenCounts[]> {
+export async function getDayPrices(
+  query: { offeringSlug: string; guests: number; from: LocalDate; to: LocalDate },
+  locale: string,
+): Promise<DayPrice[] | null> {
+  const [settings, offering] = await Promise.all([getSettings(), findBookableOffering({ slug: query.offeringSlug })]);
+  if (!offering) return null;
+  const overrides = await loadOverrides(offering.id, query.from, query.to);
+  const guestCount = Math.min(query.guests, offering.maxGuests);
+  return offering.resourceIds.flatMap((resourceId) =>
+    eachDate(query.from, query.to).map((date) => {
+      const q = quote({
+        offering,
+        resourceId,
+        date,
+        guestCount,
+        overrides,
+        weekendDays: settings.weekendDays,
+        depositPercent: settings.depositPercent,
+        currency: settings.currency,
+      });
+      const total = formatMoney(q.total, settings.currency, locale, { wholeUnits: true });
+      return { resourceId, date, total, special: q.override !== null || (q.isWeekend && offering.weekendPrice !== null) };
+    }),
+  );
+}
+
+export type OpenStay = { offeringId: string; name: string; resourceId: string; date: LocalDate; startMinute: number; total: string };
+
+/**
+ * For staff on the phone: every fixed-time stay that can still be sold, place by place and day
+ * by day, with its price for the guests it includes. Same rules as the website, except that
+ * staff can sell right up to the start time and past the online booking horizon.
+ */
+export async function openStays(from: LocalDate, to: LocalDate, options: { now?: Date; locale: string }): Promise<OpenStay[]> {
   const now = options.now ?? new Date();
-  const [{ timezone }, offerings] = await Promise.all([
+  const [settings, offerings] = await Promise.all([
     getSettings(),
     db.offering.findMany({
       where: { isActive: true, mode: "WINDOW", resources: { some: { isActive: true } } },
@@ -114,19 +149,35 @@ export async function openCounts(from: LocalDate, to: LocalDate, options: { now?
       include: { resources: { where: { isActive: true }, select: { id: true } } },
     }),
   ]);
-  const { busy, blocked } = await loadTaken([...new Set(offerings.flatMap((o) => o.resources.map((r) => r.id)))], from, to, { now, timeZone: timezone });
+  const [{ busy, blocked }, overrides] = await Promise.all([
+    loadTaken([...new Set(offerings.flatMap((o) => o.resources.map((r) => r.id)))], from, to, { now, timeZone: settings.timezone }),
+    Promise.all(offerings.map((o) => loadOverrides(o.id, from, to))),
+  ]);
   const dates = eachDate(from, to);
-  const horizon: BookingHorizon = { now, timeZone: timezone, leadTimeMin: 0, maxAdvanceDays: 36_500 };
-  return offerings.map((o) => {
-    const days = windowAvailability({
+  const horizon: BookingHorizon = { now, timeZone: settings.timezone, leadTimeMin: 0, maxAdvanceDays: 36_500 };
+  return offerings.flatMap((o, i) => {
+    const offering = { ...o, basePrice: o.basePrice.toString(), weekendPrice: o.weekendPrice?.toString() ?? null, extraGuestFee: o.extraGuestFee.toString() };
+    return windowAvailability({
       offering: { startMinute: o.startMinute!, endMinute: o.endMinute!, endsNextDay: o.endsNextDay, bufferMin: o.bufferMin },
       dates,
       resourceIds: o.resources.map((r) => r.id),
       busy,
       blocked,
       horizon,
-    });
-    const open = new Map(days.map((d) => [d.date, d.freeResourceIds.length]));
-    return { offeringId: o.id, name: o.name, days: dates.map((date) => ({ date, open: open.get(date) ?? null })) };
+    }).flatMap(({ date, freeResourceIds }) =>
+      freeResourceIds.map((resourceId) => {
+        const { total } = quote({
+          offering,
+          resourceId,
+          date,
+          guestCount: o.includedGuests,
+          overrides: overrides[i]!,
+          weekendDays: settings.weekendDays,
+          depositPercent: settings.depositPercent,
+          currency: settings.currency,
+        });
+        return { offeringId: o.id, name: o.name, resourceId, date, startMinute: o.startMinute!, total: formatMoney(total, settings.currency, options.locale, { wholeUnits: true }) };
+      }),
+    );
   });
 }

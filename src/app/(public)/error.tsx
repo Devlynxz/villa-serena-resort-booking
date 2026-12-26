@@ -7,7 +7,7 @@ import { Button, buttonStyles } from "@/components/ui";
 export default function PublicError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <main className="mx-auto flex min-h-[60dvh] max-w-md flex-col justify-center gap-4 px-5 py-12">
-      <h1 className="text-[2.125rem]">Something went wrong on our side</h1>
+      <h1>Something went wrong on our side</h1>
       <p className="text-ink-muted">
         Nothing was charged. Try again, or come back in a few minutes. If it keeps happening, contact us and mention{" "}
         <span className="font-semibold text-ink tabular-nums">{error.digest ?? "this page"}</span>.

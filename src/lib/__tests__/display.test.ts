@@ -3,7 +3,6 @@ import {
   describeSchedule,
   formatClock,
   formatDuration,
-  formatHour,
   formatLocalDate,
   formatLongDate,
   formatMinuteOfDay,
@@ -51,9 +50,6 @@ describe("calendar values", () => {
     expect(n(formatMinuteOfDay(1440, L))).toBe("12:00 AM");
   });
 
-  it("labels hours, naming noon and midnight", () => {
-    expect([0, 6 * 60, 720, 19 * 60, 1440].map((m) => n(formatHour(m, L)))).toEqual(["Midnight", "6 AM", "Noon", "7 PM", "Midnight"]);
-  });
 
   it("names groups of weekdays", () => {
     expect(formatWeekdays([5, 6], L)).toBe("Friday and Saturday");

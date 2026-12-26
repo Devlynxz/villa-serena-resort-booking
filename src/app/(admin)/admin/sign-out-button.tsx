@@ -13,7 +13,7 @@ export function SignOutButton() {
       type="button"
       disabled={pending}
       aria-busy={pending || undefined}
-      className="min-h-10 font-semibold text-brand-ink underline underline-offset-4 disabled:opacity-60"
+      className="font-semibold underline underline-offset-4 disabled:opacity-60"
       onClick={async () => {
         setPending(true);
         await authClient.signOut();

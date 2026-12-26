@@ -42,7 +42,7 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
         if (event.target === event.currentTarget) onClose();
       }}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] max-w-lg rounded-card border border-line-strong bg-surface p-0 text-ink shadow-[0_24px_48px_-12px_rgb(15_22_48/0.35)]",
+        "m-auto w-[calc(100%-2rem)] max-w-lg rounded-card bg-surface p-0 text-ink shadow-[0_24px_48px_-12px_rgb(4_20_47/0.35)]",
         className,
       )}
     >
@@ -52,7 +52,7 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
             {title}
           </h2>
           {description && (
-            <p id={descriptionId} className="text-sm text-ink-muted">
+            <p id={descriptionId} className="text-ink-muted">
               {description}
             </p>
           )}

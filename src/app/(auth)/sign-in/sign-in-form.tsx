@@ -44,11 +44,11 @@ export function SignInForm({ next }: { next: string }) {
         {(control) => <Input {...control} name="password" type="password" autoComplete="current-password" />}
       </Field>
       {error && (
-        <p role="alert" className="rounded-control bg-danger-soft px-3 py-2 text-sm font-medium text-danger">
+        <p role="alert" className="rounded-control bg-danger-soft px-3 py-2 font-semibold text-danger">
           {error}
         </p>
       )}
-      <Button type="submit" loading={pending} className="w-full">
+      <Button type="submit" variant="secondary" loading={pending} className="w-full">
         Sign in
       </Button>
     </form>

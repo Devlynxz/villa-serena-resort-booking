@@ -11,8 +11,7 @@ export function BusinessBrand({ mark, className }: { mark: BrandMark; className?
       <img
         src={mark.src}
         alt={mark.name}
-        // A white chip in dark mode so a dark logo never vanishes into the background.
-        className={cn("h-10 w-auto max-w-[11rem] object-contain dark:rounded-control dark:bg-white dark:px-1.5 dark:py-1 sm:h-11 sm:max-w-[15rem]", className)}
+        className={cn("h-10 w-auto max-w-[10.5rem] object-contain object-left sm:h-12 sm:max-w-[15rem]", className)}
       />
     );
   }
@@ -20,9 +19,9 @@ export function BusinessBrand({ mark, className }: { mark: BrandMark; className?
     <span className={cn("flex min-w-0 items-center gap-2.5", className)}>
       {mark.kind === "icon" && (
         // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded icon
-        <img src={mark.src} alt="" width={32} height={32} className="size-8 shrink-0 rounded-lg" />
+        <img src={mark.src} alt="" width={40} height={40} className="size-10 shrink-0 rounded-lg" />
       )}
-      <span className="line-clamp-2 font-heading text-xl leading-tight">{mark.name}</span>
+      <span className="line-clamp-2 text-xl leading-tight font-bold tracking-tight">{mark.name}</span>
     </span>
   );
 }

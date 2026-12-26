@@ -124,6 +124,11 @@ export const availabilityQuerySchema = z
     path: ["to"],
   });
 
+/** The same range, for a group size: what each date costs. */
+export const dayPricesQuerySchema = availabilityQuerySchema.safeExtend({
+  guests: z.coerce.number().int().min(1).max(10_000),
+});
+
 // ─── Admin ───────────────────────────────────────────────────────────────────
 
 export const resourceInputSchema = z.object({

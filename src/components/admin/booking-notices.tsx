@@ -49,9 +49,9 @@ export function BookingNotices({ since }: { since: string }) {
   }, [router]);
 
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-20 z-40 grid justify-items-end gap-2 lg:right-6 lg:bottom-6 lg:left-auto">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-20 z-40 grid justify-items-end gap-2 md:right-6 md:bottom-6 md:left-auto">
       {notices.map((n) => (
-        <div key={n.id} className="anim-rise pointer-events-auto w-full max-w-sm rounded-card bg-leaf p-4 text-white shadow-[0_12px_32px_rgb(23_56_47/0.25)] dark:border dark:border-line">
+        <div key={n.id} className="anim-rise pointer-events-auto w-full max-w-sm rounded-card on-navy bg-navy p-4 text-white shadow-[0_12px_32px_rgb(4_20_47/0.3)]">
           <p className="font-semibold">{n.title}</p>
           <p>{n.detail}</p>
           <p className="mt-1 flex gap-5 font-semibold">

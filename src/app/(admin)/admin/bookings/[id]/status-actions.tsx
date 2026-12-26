@@ -33,7 +33,7 @@ export function StatusActions({
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
         {actions.map(({ to }) => (
-          <Button key={to} variant={COPY[to]?.danger ? "danger" : "secondary"} onClick={() => setOpen(to)}>
+          <Button key={to} variant="secondary" onClick={() => setOpen(to)}>
             {COPY[to]?.button ?? to}
           </Button>
         ))}

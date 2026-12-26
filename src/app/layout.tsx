@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Young_Serif } from "next/font/google";
+import { Figtree, Yellowtail } from "next/font/google";
 import { headers } from "next/headers";
 import { DemoBanner } from "@/components/demo-banner";
 import { siteIcons } from "@/lib/brand-assets";
@@ -9,10 +9,9 @@ import { demoRobots } from "@/server/demo";
 import { reservaConfig } from "@reserva/config";
 import "./globals.css";
 
-// Archivo for everything you read; its width axis narrows times and prices (.num in
-// globals.css). Young Serif for headlines only.
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
-const youngSerif = Young_Serif({ subsets: ["latin"], weight: "400", variable: "--font-young-serif", display: "swap" });
+// Figtree for everything you read; Yellowtail for the one script line on the front page.
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
+const yellowtail = Yellowtail({ subsets: ["latin"], weight: "400", variable: "--font-yellowtail", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettingsOrNull();
@@ -32,12 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1630" },
-  ],
-};
+export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Set by src/proxy.ts. Reading headers makes every page dynamic, which the CSP nonce requires.
@@ -46,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const brand = brandCssVars(settings?.brandColor ?? reservaConfig.brand.color, reservaConfig.brand.color);
 
   return (
-    <html lang="en" className={`${archivo.variable} ${youngSerif.variable}`}>
+    <html lang="en" className={`${figtree.variable} ${yellowtail.variable}`}>
       <head>
         <style nonce={nonce}>{`:root{${brand}}`}</style>
       </head>

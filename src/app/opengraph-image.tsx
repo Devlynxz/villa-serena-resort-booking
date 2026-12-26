@@ -44,7 +44,7 @@ export default async function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: "#17382f",
+          background: "#03163a",
           color: "#ffffff",
           fontFamily: "sans-serif",
         }}
@@ -70,9 +70,9 @@ export default async function OpenGraphImage() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ display: "flex", fontSize: 84, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2 }}>{name}</div>
-          <div style={{ display: "flex", fontSize: 38, color: "#cfe3dd" }}>{line}</div>
+          <div style={{ display: "flex", fontSize: 38, color: "#d3deef" }}>{line}</div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28, color: "#cfe3dd" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28, color: "#d3deef" }}>
           <div style={{ display: "flex", width: 44, height: 4, background: brand, borderRadius: 2 }} />
           See open dates and pay your deposit in minutes
         </div>

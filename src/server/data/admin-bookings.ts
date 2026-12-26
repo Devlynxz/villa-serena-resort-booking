@@ -286,12 +286,15 @@ export type CalendarBooking = {
   offeringName: string;
 };
 
-/** Bookings that hold or held time (not cancelled/expired) and blocks overlapping [from, to). */
-export async function calendarItems(from: Date, to: Date, resourceId?: string) {
+/** Bookings that hold or held time (not cancelled, expired, or a hold that ran out) and blocks overlapping [from, to). */
+export async function calendarItems(from: Date, to: Date, { resourceId, now = new Date() }: { resourceId?: string; now?: Date } = {}) {
   const [bookings, blocks] = await Promise.all([
     db.booking.findMany({
       where: {
-        status: { in: ["PENDING_PAYMENT", "CONFIRMED", "COMPLETED", "NO_SHOW"] },
+        OR: [
+          { status: { in: ["CONFIRMED", "COMPLETED", "NO_SHOW"] } },
+          { status: "PENDING_PAYMENT", OR: [{ holdExpiresAt: null }, { holdExpiresAt: { gt: now } }] },
+        ],
         startAt: { lt: to },
         endAt: { gt: from },
         ...(resourceId ? { resourceId } : {}),

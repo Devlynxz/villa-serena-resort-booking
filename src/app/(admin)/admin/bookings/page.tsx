@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SOURCE_LABEL, STATUS_LABEL, StatusBadge } from "@/components/admin/status-badge";
-import { Input, Select, buttonStyles } from "@/components/ui";
+import { Input, Select, buttonStyles, cn } from "@/components/ui";
 import { BOOKING_SOURCES, BOOKING_STATUSES, type BookingSource, type BookingStatus } from "@/lib/booking-status";
 import { isValidLocalDate } from "@/lib/dates";
 import { listBookings } from "@/server/data/admin-bookings";
@@ -11,6 +11,8 @@ import { adminFormat } from "../_shared/format";
 export const metadata: Metadata = { title: "Bookings", robots: { index: false } };
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
+/** Shared by the heading and the rows; stacked on phones. */
+const COLUMNS = "md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_11.5rem_6rem_7rem] md:gap-x-4";
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 
 export default async function BookingsPage({ searchParams }: { searchParams: Search }) {
@@ -39,7 +41,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[2.125rem] md:text-[2.75rem]">Bookings</h1>
+          <h1>Bookings</h1>
           <p className="text-ink-muted">
             {result.total} {result.total === 1 ? "booking" : "bookings"}
             {filtered && (
@@ -82,15 +84,15 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
           <summary className="inline-flex min-h-10 cursor-pointer items-center font-semibold text-brand-ink underline underline-offset-4">Dates and how they booked</summary>
           <div className="mt-2 grid gap-3 sm:grid-cols-3">
             <label className="space-y-1">
-              <span className="text-sm font-semibold">Arriving from</span>
+              <span className="font-semibold">Arriving from</span>
               <Input type="date" name="from" defaultValue={from} />
             </label>
             <label className="space-y-1">
-              <span className="text-sm font-semibold">Arriving until</span>
+              <span className="font-semibold">Arriving until</span>
               <Input type="date" name="to" defaultValue={to} />
             </label>
             <label className="space-y-1">
-              <span className="text-sm font-semibold">How they booked</span>
+              <span className="font-semibold">How they booked</span>
               <Select name="source" defaultValue={source ?? ""}>
                 <option value="">Any way</option>
                 {BOOKING_SOURCES.map((s) => (
@@ -109,38 +111,40 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
           {filtered ? "No bookings match. Try a different name or code." : "No bookings yet. They show here as soon as someone books."}
         </p>
       ) : (
-        <ul className="border-b border-line">
-          {result.rows.map((b) => (
-            <li key={b.id}>
-              <Link
-                href={`/admin/bookings/${b.id}`}
-                className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-t border-line py-3.5 hover:bg-surface-muted md:grid-cols-[7.5rem_minmax(0,1.2fr)_minmax(0,1.3fr)_8rem_10.5rem] md:items-center md:px-2"
-              >
-                <span className="num order-2 text-right md:order-none md:text-left">
-                  {b.referenceCode}
-                  <span className="block font-sans text-sm font-normal text-ink-muted">{SOURCE_LABEL[b.source]}</span>
-                </span>
-                <span className="order-1 min-w-0 md:order-none">
-                  <b className="block truncate">{b.customerName}</b>
-                  <span className="block truncate text-sm text-ink-muted">{b.customerEmail}</span>
-                </span>
-                <span className="order-3 min-w-0 md:order-none">
-                  {b.offeringName}, {f.when(b.startAt)}
-                  <span className="block text-sm text-ink-muted">
-                    {b.resourceName}, {b.guestCount} {b.guestCount === 1 ? "guest" : "guests"}
+        <div>
+          <div className={cn(COLUMNS, "hidden border-b-[1.5px] border-ink pb-2 text-[0.9375rem] font-semibold text-ink-muted md:grid")} aria-hidden="true">
+            <span>Guest</span>
+            <span>Stay</span>
+            <span>Status</span>
+            <span>Booked by</span>
+            <span className="text-right">Paid</span>
+          </div>
+          <ul>
+            {result.rows.map((b) => (
+              <li key={b.id} className="border-b border-line">
+                <Link href={`/admin/bookings/${b.id}`} className={cn(COLUMNS, "group grid gap-y-1 py-3.5 leading-snug hover:bg-shallow")}>
+                  <span className="min-w-0">
+                    <b className="block truncate underline underline-offset-4 group-hover:decoration-2">{b.customerName}</b>
+                    <span className="text-[0.9375rem] text-ink-muted">{b.referenceCode}</span>
                   </span>
-                </span>
-                <span className="order-4 text-right">
-                  {f.money(b.amountPaid, b.currency)}
-                  <span className="block text-sm text-ink-muted">of {f.money(b.totalAmount, b.currency)}</span>
-                </span>
-                <span className="order-5 md:order-none">
-                  <StatusBadge status={b.status} />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  <span className="min-w-0">
+                    {f.date(b.startAt)}, {b.offeringName}
+                    <span className="block text-[0.9375rem] text-ink-muted">
+                      {b.resourceName}, {b.guestCount} {b.guestCount === 1 ? "guest" : "guests"}
+                    </span>
+                  </span>
+                  <span>
+                    <StatusBadge status={b.status} />
+                  </span>
+                  <span className="hidden md:block">{SOURCE_LABEL[b.source]}</span>
+                  <span className="md:text-right">
+                    <b>{f.moneyShort(b.amountPaid, b.currency)}</b> <span className="text-[0.9375rem] text-ink-muted md:block">of {f.moneyShort(b.totalAmount, b.currency)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {result.pages > 1 && (

@@ -72,13 +72,12 @@ export async function loadHours(resourceIds: readonly string[]): Promise<HoursRo
 
 const toLocalDate = (value: Date): LocalDate => value.toISOString().slice(0, 10);
 
-/** Overrides that could apply to this offering on `date` (resource matching happens in lib/pricing). */
-export async function loadOverrides(offeringId: string, date: LocalDate): Promise<PricingOverride[]> {
-  const day = new Date(`${date}T00:00:00Z`);
+/** Overrides that could apply to this offering from `from` to `to` (exact matching happens in lib/pricing). */
+export async function loadOverrides(offeringId: string, from: LocalDate, to: LocalDate = from): Promise<PricingOverride[]> {
   const rows = await db.pricingOverride.findMany({
     where: {
-      startDate: { lte: day },
-      endDate: { gte: day },
+      startDate: { lte: new Date(`${to}T00:00:00Z`) },
+      endDate: { gte: new Date(`${from}T00:00:00Z`) },
       OR: [{ offeringId: null }, { offeringId }],
     },
   });

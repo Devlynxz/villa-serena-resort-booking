@@ -1,37 +1,65 @@
 import Link from "next/link";
 import { BusinessBrand } from "@/components/brand/business-brand";
 import { PoweredByReserva } from "@/components/brand/reserva-logo";
-import { buttonStyles } from "@/components/ui";
-import { brandMark, isBrandAssetUrl } from "@/lib/brand-assets";
+import { SiteNav, type SiteLink } from "@/components/site-nav";
+import { Icon, type IconName, buttonStyles } from "@/components/ui";
+import { brandMark } from "@/lib/brand-assets";
 import { mapLink } from "@/lib/contact";
 import { isDemo } from "@/server/demo";
-import { getSettingsOrNull } from "@/server/data/settings";
+import { type BusinessSettings, getSettingsOrNull } from "@/server/data/settings";
+import { env } from "@/server/env";
 import { reservaConfig } from "@reserva/config";
+
+const LINKS: SiteLink[] = [
+  { href: "/", label: "Home" },
+  { href: "/#places", label: "Places" },
+  { href: "/#stays", label: "Stays and prices" },
+  { href: "/#good", label: "Good to know" },
+  { href: "/lookup", label: "My booking" },
+];
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettingsOrNull();
   const name = settings?.businessName ?? reservaConfig.brand.name;
-  const mark = brandMark({ businessName: name, logoUrl: settings?.logoUrl ?? null, iconUrl: settings?.iconUrl ?? null });
-  const footerLink = "underline-offset-4 hover:text-white hover:underline";
+  const iconUrl = settings?.iconUrl ?? null;
+  const phone = settings?.contactPhone;
+  const tel = `tel:${phone?.replace(/[^\d+]/g, "")}`;
+  const email = settings?.contactEmail;
+  const footerLink = "inline-flex min-h-10 items-center gap-2.5 text-[#d3deef] underline-offset-4 hover:text-white hover:underline";
 
   return (
-    <div className="group/page flex min-h-dvh flex-col">
-      <header>
-        <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-4 px-5 md:px-8">
-          <Link href="/" className="flex min-w-0 items-center">
-            <BusinessBrand mark={mark} />
+    <div className="flex min-h-dvh flex-col">
+      {(phone || email || settings?.address) && (
+        <div className="on-navy bg-navy text-[0.9375rem] text-white">
+          <div className="wrap flex min-h-11 items-center gap-8">
+            {phone && (
+              <a href={tel} className="inline-flex min-h-11 items-center gap-2.5 whitespace-nowrap hover:underline">
+                <Icon name="phone" className="size-5" /> {phone}
+              </a>
+            )}
+            {email && (
+              <a href={`mailto:${email}`} className="hidden min-h-11 items-center gap-2.5 whitespace-nowrap hover:underline sm:inline-flex">
+                <Icon name="mail" className="size-5" /> {email}
+              </a>
+            )}
+            {settings?.address && (
+              <span className="ml-auto hidden items-center gap-2.5 lg:inline-flex">
+                <Icon name="pin" className="size-5 shrink-0" /> {settings.address}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      <header className="relative z-20 bg-surface">
+        <div className="wrap flex min-h-[4.5rem] items-center gap-3 lg:min-h-[5.25rem] lg:gap-6">
+          <Link href="/" className="mr-auto flex min-w-0 items-center">
+            <BusinessBrand mark={brandMark({ businessName: name, logoUrl: settings?.logoUrl ?? null, iconUrl })} />
           </Link>
-          <nav aria-label="Main" className="flex shrink-0 items-center gap-5 text-[0.9375rem] font-semibold">
-            <Link href="/lookup" className="py-2 underline underline-offset-4 decoration-line-strong hover:decoration-current">
-              Find my booking
-            </Link>
-            {/* Wrapped: the sticky bar covers phones, and a class on the button can't beat its own inline-flex. */}
-            <span className="hidden md:block">
-              <Link href="/book" className={buttonStyles()}>
-                Book now
-              </Link>
-            </span>
-          </nav>
+          <SiteNav links={LINKS} />
+          <Link href="/#dates" className={buttonStyles({ className: "max-sm:px-4" })}>
+            Book now <Icon name="calendar" className="size-5 max-sm:hidden" />
+          </Link>
         </div>
       </header>
 
@@ -39,58 +67,116 @@ export default async function PublicLayout({ children }: { children: React.React
         {children}
       </div>
 
-      <footer className="mt-16 bg-leaf text-leaf-muted">
-        {/* Room for a pinned action bar, only while the page shows one, so the footer is never
-            covered: "mobile" bars stop at md, "narrow" ones at lg. */}
-        <div className="mx-auto grid max-w-6xl gap-6 px-5 pt-10 pb-10 group-has-[[data-action-bar]]/page:pb-28 md:grid-cols-[1.4fr_1fr_1fr] md:gap-10 md:px-8 md:pt-12 md:group-has-[[data-action-bar=mobile]]/page:pb-12 lg:group-has-[[data-action-bar=narrow]]/page:pb-12">
-          <div className="space-y-1">
+      {settings && <Trust settings={settings} />}
+
+      <footer className="on-navy bg-navy text-[#d3deef]">
+        <div className="wrap grid gap-x-10 gap-y-7 py-11 sm:grid-cols-2 lg:grid-cols-[1.3fr_1.3fr_0.9fr_1.2fr]">
+          <div>
             {/* The icon, not the logo: logos are drawn for light backgrounds. */}
-            {isBrandAssetUrl(settings?.iconUrl) && (
-              // eslint-disable-next-line @next/next/no-img-element -- owner-uploaded or demo icon
-              <img src={settings.iconUrl} alt="" width={56} height={56} loading="lazy" className="mb-3 size-14 rounded-xl" />
-            )}
-            <p className="font-heading text-[1.75rem] text-white">{name}</p>
-            {settings?.tagline && <p>{settings.tagline}</p>}
+            <BusinessBrand mark={brandMark({ businessName: name, logoUrl: null, iconUrl })} className="text-white" />
+            {settings?.tagline && <p className="mt-4 max-w-xs">{settings.tagline}</p>}
+            {(settings?.showPoweredBy ?? true) && <PoweredByReserva className="mt-4" />}
           </div>
-          {settings?.address ? (
-            <div className="space-y-1">
-              <p>{settings.address}</p>
-              {/* A demo's address is made up: a map would show somebody else's business. */}
-              {!isDemo() && (
-                <p>
-                  <a href={mapLink(settings.address, settings.mapUrl)} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline underline-offset-4">
-                    Open in Google Maps
-                  </a>
-                </p>
+          <div>
+            <h2 className="mb-2 text-[1.0625rem] text-white">Contact</h2>
+            <ul>
+              {settings?.address && (
+                <li>
+                  {/* A demo's address is made up: a map would show somebody else's business. */}
+                  {isDemo() ? (
+                    <span className={footerLink.replace(/hover:\S+/g, "")}>
+                      <Icon name="pin" className="size-5 shrink-0" /> {settings.address}
+                    </span>
+                  ) : (
+                    <a href={mapLink(settings.address, settings.mapUrl)} target="_blank" rel="noopener noreferrer" className={footerLink}>
+                      <Icon name="pin" className="size-5 shrink-0" /> {settings.address}
+                      <span className="sr-only"> (opens Google Maps)</span>
+                    </a>
+                  )}
+                </li>
               )}
+              {phone && (
+                <li>
+                  <a href={tel} className={footerLink}>
+                    <Icon name="phone" className="size-5 shrink-0" /> {phone}
+                  </a>
+                </li>
+              )}
+              {email && (
+                <li>
+                  <a href={`mailto:${email}`} className={footerLink}>
+                    <Icon name="mail" className="size-5 shrink-0" /> {email}
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+          <nav aria-label="Footer">
+            <h2 className="mb-2 text-[1.0625rem] text-white">Pages</h2>
+            <ul>
+              {LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={footerLink}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          {phone && (
+            <div>
+              <h2 className="mb-2 text-[1.0625rem] text-white">Talk to us</h2>
+              <p>Questions about a date or a big group? Call the front desk.</p>
+              <a href={tel} className="mt-3.5 inline-flex min-h-12 items-center gap-2.5 rounded-control bg-[#0f7a3d] px-5 font-bold text-white hover:bg-[#0b6030]">
+                <Icon name="phone" className="size-5" /> Call us
+              </a>
             </div>
-          ) : (
-            <span className="hidden md:block" />
           )}
-          <div className="space-y-1">
-            {settings?.contactPhone && (
-              <p>
-                <a href={`tel:${settings.contactPhone.replace(/[^\d+]/g, "")}`} className={footerLink}>
-                  {settings.contactPhone}
-                </a>
-              </p>
-            )}
-            {settings?.contactEmail && (
-              <p>
-                <a href={`mailto:${settings.contactEmail}`} className={footerLink}>
-                  {settings.contactEmail}
-                </a>
-              </p>
-            )}
-            <p>
-              <Link href="/sign-in" className={footerLink}>
-                Staff sign in
-              </Link>
-            </p>
-            {(settings?.showPoweredBy ?? true) && <PoweredByReserva className="pt-2" />}
+        </div>
+        <div className="border-t border-white/15 text-[0.9375rem]">
+          <div className="wrap flex min-h-14 flex-wrap items-center justify-between gap-x-4">
+            <span>
+              © {new Date().getFullYear()} {name}
+            </span>
+            <Link href="/sign-in" className={footerLink}>
+              Staff sign in
+            </Link>
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+const PAY_WITH = { paymongo: "GCash, Maya or card.", stripe: "By card.", none: null } as const;
+
+/** Four facts that are true of every business on this system, from its own settings. */
+function Trust({ settings }: { settings: BusinessSettings }) {
+  const percent = Number(settings.depositPercent);
+  const payWith = PAY_WITH[env().PAYMENT_PROVIDER];
+  const facts: { icon: IconName; title: string; text: string }[] = [
+    { icon: "calendar", title: "Real open dates", text: "You only see dates that are really free." },
+    percent >= 100
+      ? { icon: "tag", title: "Pay once", text: "Nothing more to pay when you arrive." }
+      : { icon: "tag", title: percent === 50 ? "Half now, half later" : `${percent}% now, the rest later`, text: "Pay the rest when you arrive." },
+    payWith ? { icon: "lock", title: "Pay online", text: payWith } : { icon: "phone", title: "Pay us directly", text: "We confirm once your deposit arrives." },
+    { icon: "ticket", title: "One booking code", text: "Open your booking any time with it." },
+  ];
+  return (
+    <div className="bg-navy-2 text-white">
+      <ul className="wrap grid gap-6 py-7 sm:grid-cols-2 lg:grid-cols-4">
+        {facts.map((f) => (
+          <li key={f.title} className="flex items-center gap-4 text-[0.9375rem] leading-snug">
+            <span className="flex size-13 shrink-0 items-center justify-center rounded-full bg-brand text-brand-contrast">
+              <Icon name={f.icon} className="size-6" />
+            </span>
+            <p>
+              <b className="block text-[1.0625rem]">{f.title}</b>
+              {f.text}
+            </p>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

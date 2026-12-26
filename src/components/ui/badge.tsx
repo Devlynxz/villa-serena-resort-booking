@@ -4,12 +4,12 @@ import { cn } from "./cn";
 export type BadgeTone = "neutral" | "brand" | "success" | "warning" | "danger" | "info";
 
 const tones: Record<BadgeTone, string> = {
-  neutral: "bg-surface-muted text-ink-muted border-line",
-  brand: "bg-brand-soft text-brand-ink border-transparent",
-  success: "bg-success-soft text-success border-transparent",
-  warning: "bg-warning-soft text-warning border-transparent",
-  danger: "bg-danger-soft text-danger border-transparent",
-  info: "bg-info-soft text-info border-transparent",
+  neutral: "bg-surface-muted text-[#43566f]",
+  brand: "bg-water text-brand-ink",
+  success: "bg-success-soft text-success",
+  warning: "bg-sun text-ink",
+  danger: "bg-danger-soft text-danger",
+  info: "bg-surface text-ink shadow-[inset_0_0_0_1.5px_var(--line-strong)]",
 };
 
 /** Status label. Color is never the only signal: the text always says the status. */
@@ -23,7 +23,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[0.8125rem] font-semibold whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[0.9375rem] font-bold whitespace-nowrap",
         tones[tone],
         className,
       )}

@@ -32,7 +32,7 @@ export const resort: SeedPresetDefinition = {
   settings: {
     businessName: "Villa Serena Private Resort",
     tagline: "Your own pool, your own time.",
-    brandColor: "#2e7d6b",
+    brandColor: "#0b4bb0",
     currency: "PHP",
     timezone: "Asia/Manila",
     depositPercent: "50",
@@ -51,8 +51,13 @@ export const resort: SeedPresetDefinition = {
       "A 50% deposit confirms your booking; the balance is paid on arrival. Cancel at least 7 days before check-in to move your deposit to another date.",
     content: {
       hero: {
-        headline: "A private pool for your group, from sunrise to the next morning.",
-        subhead: "Day tours, overnight stays and 22-hour packages in Pansol. See open dates and book in minutes.",
+        headline: "Your own pool, your own time",
+        accent: "in Pansol, Laguna",
+        subhead: "A private resort for your family and friends. Come for the day, the night, or 22 hours.",
+      },
+      about: {
+        heading: "The place is yours alone, from arrival to checkout",
+        text: "We take one group at a time in each place, so you never share the pool with strangers. Swim, grill, sing all afternoon, then sleep in air-conditioned rooms if you're staying the night.",
       },
       amenities: ["Heated pool", "Videoke room", "Air-conditioned rooms", "Grill area", "Free parking", "Wi-Fi"],
       faq: [

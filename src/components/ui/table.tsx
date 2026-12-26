@@ -13,15 +13,15 @@ export function Table({ label, className, children }: { label: string; className
       role="region"
       aria-label={label}
       tabIndex={0}
-      className={cn("relative overflow-x-auto rounded-card border border-line bg-surface", className)}
+      className={cn("relative overflow-x-auto bg-surface", className)}
     >
-      <table className="w-full min-w-[36rem] border-collapse text-left text-sm">{children}</table>
+      <table className="w-full min-w-[36rem] border-collapse text-left">{children}</table>
     </div>
   );
 }
 
 export function THead(props: HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className="border-b border-line-strong" {...props} />;
+  return <thead className="border-b-[1.5px] border-ink" {...props} />;
 }
 
 export function TBody(props: HTMLAttributes<HTMLTableSectionElement>) {
@@ -29,11 +29,11 @@ export function TBody(props: HTMLAttributes<HTMLTableSectionElement>) {
 }
 
 export function Tr({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) {
-  return <tr className={cn("transition-colors hover:bg-surface-muted/60", className)} {...props} />;
+  return <tr className={cn("transition-colors hover:bg-shallow", className)} {...props} />;
 }
 
 export function Th({ className, scope = "col", ...props }: ThHTMLAttributes<HTMLTableCellElement>) {
-  return <th scope={scope} className={cn("px-4 pt-3.5 pb-2.5 text-[0.8125rem] font-semibold text-ink-muted", className)} {...props} />;
+  return <th scope={scope} className={cn("px-3 py-2.5 text-[0.9375rem] font-semibold text-ink-muted first:pl-0 last:pr-0", className)} {...props} />;
 }
 
 /** Use `numeric` for money, times and counts: right-aligned, tabular figures. */
@@ -42,7 +42,7 @@ export function Td({
   className,
   ...props
 }: TdHTMLAttributes<HTMLTableCellElement> & { numeric?: boolean }) {
-  return <td className={cn("px-4 py-3 text-ink", numeric && "text-right tabular-nums", className)} {...props} />;
+  return <td className={cn("px-3 py-3.5 align-top leading-snug first:pl-0 last:pr-0", numeric && "text-right tabular-nums", className)} {...props} />;
 }
 
 /** Full-width row for "no bookings yet" style messages. */

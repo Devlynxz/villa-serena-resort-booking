@@ -76,7 +76,8 @@ export type SeedPresetDefinition = {
     /** The small "Powered by Reserva" line. Shown unless false. */
     showPoweredBy?: boolean;
     content: {
-      hero: { headline: string; subhead: string };
+      hero: { headline: string; subhead: string; accent?: string };
+      about?: { heading: string; text: string };
       amenities: string[];
       faq: Array<{ question: string; answer: string }>;
     };

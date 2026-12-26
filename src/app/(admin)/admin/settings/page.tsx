@@ -22,7 +22,7 @@ export default async function SettingsPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-[2.125rem] md:text-[2.75rem]">Settings</h1>
+        <h1>Settings</h1>
         <p className="text-ink-muted">Changes apply to the website right away.</p>
       </div>
       <Card>
@@ -34,7 +34,7 @@ export default async function SettingsPage() {
                 // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded logo of unknown size
                 <img src={s.logoUrl} alt="Current logo" className="h-12 w-auto rounded border border-line bg-surface p-1" />
               ) : (
-                <p className="text-sm text-ink-muted">The saved logo isn&apos;t in this site&apos;s storage, so it isn&apos;t shown. Remove it and upload it again.</p>
+                <p className="text-[0.9375rem] text-ink-muted">The saved logo isn&apos;t in this site&apos;s storage, so it isn&apos;t shown. Remove it and upload it again.</p>
               )}
               <ActionButton action={removeLogoAction} label="Remove logo" />
             </div>
@@ -42,18 +42,18 @@ export default async function SettingsPage() {
           {blobEnabled() ? (
             <ActionForm action={uploadLogoAction} submitLabel="Upload logo" submitVariant="secondary" resetOnSuccess>
               <label className="block space-y-1.5">
-                <span className="text-sm font-semibold">Image file</span>
+                <span className="text-[0.9375rem] font-semibold">Image file</span>
                 <input
                   type="file"
                   name="logo"
                   accept="image/png,image/jpeg,image/webp"
                   required
-                  className="block w-full text-sm file:mr-3 file:h-10 file:rounded-control file:border file:border-line-strong file:bg-surface file:px-3 file:font-semibold"
+                  className="block w-full text-[0.9375rem] file:mr-3 file:h-10 file:rounded-control file:border file:border-line-strong file:bg-surface file:px-3 file:font-semibold"
                 />
               </label>
             </ActionForm>
           ) : (
-            <p className="text-sm text-ink-muted">To upload a logo, connect a Vercel Blob store to this project (Storage → Blob). It sets BLOB_READ_WRITE_TOKEN.</p>
+            <p className="text-[0.9375rem] text-ink-muted">To upload a logo, connect a Vercel Blob store to this project (Storage → Blob). It sets BLOB_READ_WRITE_TOKEN.</p>
           )}
         </CardBody>
       </Card>
@@ -77,7 +77,7 @@ export default async function SettingsPage() {
                 // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded icon
                 <img src={s.iconUrl} alt="Current app icon" width={48} height={48} className="size-12 rounded-control border border-line bg-surface" />
               ) : (
-                <p className="text-sm text-ink-muted">The saved icon isn&apos;t in this site&apos;s storage, so it isn&apos;t shown. Remove it and upload it again.</p>
+                <p className="text-[0.9375rem] text-ink-muted">The saved icon isn&apos;t in this site&apos;s storage, so it isn&apos;t shown. Remove it and upload it again.</p>
               )}
               <ActionButton action={removeIconAction} label="Remove icon" />
             </div>
@@ -85,18 +85,18 @@ export default async function SettingsPage() {
           {blobEnabled() ? (
             <ActionForm action={uploadIconAction} submitLabel="Upload icon" submitVariant="secondary" resetOnSuccess>
               <label className="block space-y-1.5">
-                <span className="text-sm font-semibold">Image file</span>
+                <span className="text-[0.9375rem] font-semibold">Image file</span>
                 <input
                   type="file"
                   name="icon"
                   accept="image/png"
                   required
-                  className="block w-full text-sm file:mr-3 file:h-10 file:rounded-control file:border file:border-line-strong file:bg-surface file:px-3 file:font-semibold"
+                  className="block w-full text-[0.9375rem] file:mr-3 file:h-10 file:rounded-control file:border file:border-line-strong file:bg-surface file:px-3 file:font-semibold"
                 />
               </label>
             </ActionForm>
           ) : (
-            <p className="text-sm text-ink-muted">To upload an icon, connect a Vercel Blob store to this project (Storage → Blob). It sets BLOB_READ_WRITE_TOKEN.</p>
+            <p className="text-[0.9375rem] text-ink-muted">To upload an icon, connect a Vercel Blob store to this project (Storage → Blob). It sets BLOB_READ_WRITE_TOKEN.</p>
           )}
         </CardBody>
       </Card>
@@ -107,7 +107,7 @@ export default async function SettingsPage() {
           <CardBody className="grid gap-4 sm:grid-cols-2">
             <AdminField name="businessName" label="Business name" required defaultValue={s.businessName} />
             <AdminField name="tagline" label="Tagline" defaultValue={s.tagline} />
-            <AdminField name="brandColor" label="Brand color" required defaultValue={s.brandColor} placeholder="#2e7d6b" hint="A hex color. Text on it switches between white and dark automatically." />
+            <AdminField name="brandColor" label="Brand color" required defaultValue={s.brandColor} placeholder="#0b4bb0" hint="A hex color. Text on it switches between white and dark automatically." />
             <AdminField name="contactPhone" label="Phone" type="tel" defaultValue={s.contactPhone} />
             <AdminField name="contactEmail" label="Email" type="email" defaultValue={s.contactEmail} hint="Customers' replies to booking emails go here." />
             <AdminField name="address" label="Address" defaultValue={s.address} className="sm:col-span-2" />
@@ -148,7 +148,10 @@ export default async function SettingsPage() {
           <CardHeader title="Website" />
           <CardBody className="space-y-4">
             <AdminField name="headline" label="Headline" defaultValue={s.content.hero?.headline} />
+            <AdminField name="accent" label="Second line" defaultValue={s.content.hero?.accent} hint="Set in script under the headline, e.g. where you are. Leave empty to skip it." />
             <AdminField name="subhead" label="Intro" type="textarea" rows={2} defaultValue={s.content.hero?.subhead} />
+            <AdminField name="aboutHeading" label="About, title" defaultValue={s.content.about?.heading} />
+            <AdminField name="aboutText" label="About, text" type="textarea" rows={3} defaultValue={s.content.about?.text} hint="Shown only when there's a title." />
             <AdminField name="amenities" label="What's included" type="textarea" rows={5} defaultValue={s.content.amenities.join("\n")} hint="One per line." />
             <AdminField
               name="faq"

@@ -1,267 +1,239 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { DayChart, type DayStay } from "@/components/booking/day-chart";
-import { Icon, Photo, buttonStyles } from "@/components/ui";
+import { Planner } from "@/components/booking/planner";
+import { Icon, type IconName, Photo, buttonStyles } from "@/components/ui";
 import { amenityIcon } from "@/lib/amenity-icon";
-import { type LocalDate, addDays, localDateOf } from "@/lib/dates";
-import { dayMarks, dayPosition, splitStays, windowMinutes } from "@/lib/day-chart";
-import { formatLocalDate, formatWeekdays } from "@/lib/display";
+import { formatWeekdays } from "@/lib/display";
+import { formatMoney, money } from "@/lib/money";
 import { offeringCopy } from "@/lib/offering-copy";
 import { coverPhoto, isPhotoUrl } from "@/lib/photos";
-import { getPublicAvailability } from "@/server/data/availability";
 import { type PublicOffering, listPublicOfferings } from "@/server/data/public";
 import { type BusinessSettings, getSettingsOrNull } from "@/server/data/settings";
 import { env } from "@/server/env";
 import { reservaConfig } from "@reserva/config";
+import { type FlowParams, flowOfferings, flowSelection, flowSettings, offeringPhoto } from "./book/flow";
 
 const LOCALE = reservaConfig.locale;
 const ALL_WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
 
-/** The next few dates each offering can really be booked: real availability, up front. */
-async function nextOpenDates(offerings: PublicOffering[], settings: BusinessSettings): Promise<Map<string, LocalDate[]>> {
-  const today: LocalDate = localDateOf(new Date(), settings.timezone);
-  const to = addDays(today, Math.min(settings.maxAdvanceDays, 30));
-  const entries = await Promise.all(
-    offerings.map(async ({ slug }) => {
-      const availability = await getPublicAvailability({ offeringSlug: slug, from: today, to });
-      const dates = new Set(availability?.options.map((o) => localDateOf(o.startAt, settings.timezone)));
-      return [slug, [...dates].sort().slice(0, 3)] as const;
-    }),
-  );
-  return new Map(entries);
-}
-
-const photoOf = (o: PublicOffering) => (isPhotoUrl(o.photoUrl) ? o.photoUrl : coverPhoto(o.resources.flatMap((r) => r.photos)));
-
-function toDayStay(o: PublicOffering, dates: LocalDate[], settings: BusinessSettings): DayStay {
-  const copy = offeringCopy(o, settings.currency, LOCALE);
-  const weekdays = ALL_WEEKDAYS.filter((d) => !settings.weekendDays.includes(d));
-  // The database guarantees WINDOW offerings have both times.
-  const window = { startMinute: o.startMinute!, endMinute: o.endMinute!, endsNextDay: o.endsNextDay };
-  return {
-    slug: o.slug,
-    name: o.name,
-    schedule: copy.schedule,
-    description: o.description,
-    guests: copy.guests,
-    photo: photoOf(o),
-    position: dayPosition(window.startMinute, windowMinutes(window)),
-    price: copy.price,
-    prices: copy.weekendPrice
-      ? [
-          { days: formatWeekdays(weekdays, LOCALE), price: copy.price },
-          { days: formatWeekdays(settings.weekendDays, LOCALE), price: copy.weekendPrice },
-        ]
-      : [{ days: "Every day", price: copy.price }],
-    nextDates: dates.map((date) => ({ date, label: formatLocalDate(date, LOCALE, "short") })),
-  };
-}
-
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<FlowParams> }) {
   const settings = await getSettingsOrNull();
   if (!settings) return <SetupNeeded />;
 
-  const offerings = await listPublicOfferings();
-  const openDates = await nextOpenDates(offerings, settings);
+  const [offerings, params] = await Promise.all([listPublicOfferings(), searchParams]);
   const { content } = settings;
-  const headline = content.hero?.headline ?? settings.tagline ?? settings.businessName;
-  const subhead = content.hero?.subhead ?? reservaConfig.brand.description;
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const heroPhoto = isPhotoUrl(settings.heroImageUrl) ? settings.heroImageUrl : null;
-  const { stays, others } = splitStays(offerings);
   const places = uniqueResources(offerings);
-  const placesAreStaff = places.length > 0 && places.every((r) => r.type === "STAFF");
-  const included = new Set(stays.map((o) => o.includedGuests));
-  const sameGroup = included.size === 1 && [...included][0]! > 1 ? [...included][0] : null;
+  const staffed = places.length > 0 && places.every((r) => r.type === "STAFF");
+  const flow = flowSettings(settings);
+  const choices = flowOfferings(offerings, settings);
+  // "See open dates" links carry the stay or place in the address and land on the calendar.
+  const initial = flowSelection(choices, params, flow.today);
 
   return (
     <main>
       <JsonLd settings={settings} nonce={nonce} />
 
-      {heroPhoto && <Photo src={heroPhoto} alt={settings.businessName} priority className="h-[34vh] max-h-72 min-h-48 w-full md:h-[42vh] md:max-h-[27rem]" />}
-
-      <div className="mx-auto grid max-w-6xl gap-4 px-5 pt-7 pb-12 md:grid-cols-[1fr_auto] md:items-end md:gap-x-12 md:px-8 md:pt-10 md:pb-14">
-        <h1 className="text-[2.125rem] md:col-span-2 md:text-[3.5rem]">{headline}</h1>
-        <p className="max-w-xl text-lg text-ink-muted">{subhead}</p>
-        <Link href="/book" className={buttonStyles({ size: "lg", className: "justify-self-start" })}>
-          Book now
-        </Link>
-      </div>
-
-      {offerings.length === 0 && (
-        <p className="mx-auto max-w-6xl px-5 text-ink-muted md:px-8">Nothing is open for booking right now. Contact us and we&apos;ll help you directly.</p>
-      )}
-
-      {stays.length > 0 && (
-        <section aria-labelledby="day-title">
-          <div className="mx-auto mb-5 max-w-6xl px-5 md:px-8">
-            <h2 id="day-title" className="text-3xl md:text-[2.5rem]">
-              Which part of the day is yours?
-            </h2>
-            <p className="mt-1 text-ink-muted">
-              Tap a stay to see it.{sameGroup ? ` Prices are for up to ${sameGroup} guests.` : ""}
-            </p>
+      <section className="on-navy relative isolate flex min-h-[37.5rem] items-end overflow-hidden bg-navy-2 text-white md:min-h-[min(38.75rem,76vh)] md:items-center">
+        {heroPhoto && <Photo src={heroPhoto} alt="" priority className="absolute inset-0 -z-20 bg-navy-2" imgClassName="object-[58%_50%] md:object-[50%_82%]" />}
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,color-mix(in_oklab,var(--navy-2)_96%,transparent),color-mix(in_oklab,var(--navy-2)_85%,transparent)_45%,transparent_85%)] md:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--navy-2)_95%,transparent),color-mix(in_oklab,var(--navy-2)_85%,transparent)_30%,color-mix(in_oklab,var(--navy-2)_50%,transparent)_50%,transparent_74%)]" />
+        <div className="wrap pt-36 pb-10 md:py-16">
+          <p className="text-lg">Welcome to {settings.businessName}</p>
+          <h1 className="mt-2 max-w-[13em] text-[2.25rem] leading-[1.12] uppercase md:text-[clamp(2.25rem,4.5vw,3.75rem)]">
+            {content.hero?.headline ?? settings.tagline ?? settings.businessName}
+            {content.hero?.accent && <span className="block font-script text-[1.12em] leading-tight font-normal tracking-normal text-script normal-case">{content.hero.accent}</span>}
+          </h1>
+          <div className="mt-3.5 mb-4 h-0.5 w-14 bg-script" />
+          <p className="max-w-[25rem] text-lg">{content.hero?.subhead ?? reservaConfig.brand.description}</p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <Link href="#dates" className={buttonStyles()}>
+              Book now <Icon name="arrowRight" className="size-5" />
+            </Link>
+            {places.length > 0 && (
+              <Link href="#places" className="inline-flex min-h-12 items-center gap-3 font-semibold hover:underline">
+                <span className="flex size-[2.9rem] items-center justify-center rounded-full border-2 border-white">
+                  <Icon name={staffed ? "users" : "pin"} className="size-5" />
+                </span>
+                {staffed ? "Meet the team" : "See the places"}
+              </Link>
+            )}
           </div>
-          <DayChart
-            stays={stays.map((o) => toDayStay(o, openDates.get(o.slug) ?? [], settings))}
-            marks={dayMarks(LOCALE)}
-            timeZone={settings.timezone}
-            locale={LOCALE}
-          />
-        </section>
-      )}
+        </div>
+      </section>
 
-      {others.length > 0 && (
-        <section aria-labelledby="offerings-title" className={`mx-auto max-w-6xl px-5 md:px-8 ${stays.length > 0 ? "pt-14" : ""}`}>
-          <h2 id="offerings-title" className={stays.length > 0 ? "sr-only" : "mb-5 text-3xl md:text-[2.5rem]"}>
-            {stays.length > 0 ? "Also here" : "Services and prices"}
-          </h2>
-          <ul className="border-t border-line">
-            {others.map((o) => (
-              <OfferingRow key={o.slug} offering={o} currency={settings.currency} next={openDates.get(o.slug)?.[0] ?? null} photo={photoOf(o)} />
-            ))}
-          </ul>
-        </section>
-      )}
+      {(content.about || content.amenities.length > 0) && <About settings={settings} photo={offerings.map(offeringPhoto).find(Boolean) ?? null} />}
 
-      {places.some((r) => r.photos.some(isPhotoUrl)) && (
-        <section aria-labelledby="places-title" className="mx-auto max-w-6xl px-5 pt-16 md:px-8">
-          <h2 id="places-title" className="text-3xl md:text-[2.5rem]">
-            {placesAreStaff ? "The team" : "The places"}
-          </h2>
-          {/* Three places: the main one large, the others stacked beside it. */}
-          <ul className={`mt-6 grid gap-8 ${places.length === 3 && !placesAreStaff ? "md:grid-cols-[1.7fr_1fr]" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
-            {places.map((place, i) => {
-              const lead = i === 0 && places.length === 3 && !placesAreStaff;
+      {places.length > 0 && (
+        <Band id="places" kicker={staffed ? "Our team" : "Our places"} title={staffed ? "Choose who you'd like" : "Choose the place that fits your group"}>
+          <ul className="grid gap-4 md:grid-cols-3 lg:gap-7">
+            {places.map((place) => {
+              const cheapest = offerings.filter((o) => o.resources.some((r) => r.id === place.id)).sort((a, b) => money(a.basePrice).cmp(money(b.basePrice)))[0]!;
               return (
-                <li key={place.id} className={lead ? "flex flex-col md:row-span-2" : undefined}>
+                <li key={place.id} className="flex flex-col overflow-hidden rounded-card border border-line bg-surface">
                   <Photo
                     src={coverPhoto(place.photos)}
                     alt=""
-                    className={`w-full rounded-card ${lead ? "aspect-[3/2] md:aspect-auto md:min-h-0 md:flex-1 md:basis-96" : "aspect-[3/2]"}`}
+                    className="h-[13rem] w-full shrink-0"
                     fallback={
-                      <span className="flex aspect-[3/2] w-full items-center justify-center rounded-card bg-surface-muted text-ink-muted">
-                        <Icon name={place.type === "STAFF" ? "users" : "door"} className="size-8" />
+                      <span className="flex h-[13rem] items-center justify-center bg-surface-muted text-ink-muted">
+                        <Icon name={staffed ? "users" : "door"} className="size-8" />
                       </span>
                     }
                   />
-                  <h3 className="mt-3 text-[1.375rem]">{place.name}</h3>
-                  {place.capacity !== null && place.type === "SPACE" && <p>Up to {place.capacity} people</p>}
-                  {place.description && <p className="text-ink-muted">{place.description}</p>}
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="text-xl">{place.name}</h3>
+                    {place.capacity !== null && place.type === "SPACE" && (
+                      <p className="mt-2 flex items-center gap-2 text-[0.9375rem] text-ink-muted">
+                        <Icon name="users" className="size-5 text-bright" /> Up to {place.capacity} guests
+                      </p>
+                    )}
+                    {place.description && <p className="mt-2 text-ink-muted">{place.description}</p>}
+                    <p className="mt-auto pt-4 pb-4">
+                      from <b className="text-2xl text-brand-ink">{formatMoney(cheapest.basePrice, settings.currency, LOCALE, { wholeUnits: true })}</b> for {cheapest.name}
+                    </p>
+                    <Link href={`/?offering=${cheapest.slug}&resource=${place.id}#dates`} className={buttonStyles({ variant: "outline", size: "sm" })}>
+                      See open dates<span className="sr-only"> for {place.name}</span>
+                    </Link>
+                  </div>
                 </li>
               );
             })}
           </ul>
-        </section>
+        </Band>
       )}
 
-      {offerings.length > 0 && <HowItWorks settings={settings} hasStays={stays.length > 0} />}
+      {offerings.length > 0 && (
+        <Band id="stays" pale kicker={staffed ? "Services and prices" : "Stays and prices"} title={staffed ? "What we do" : "Stay for the day, the night, or both"}>
+          <ul className="grid gap-6 lg:grid-cols-2 lg:gap-7">
+            {offerings.map((o) => (
+              <Stay key={o.slug} offering={o} settings={settings} />
+            ))}
+          </ul>
+        </Band>
+      )}
 
-      <div className="mx-auto grid max-w-6xl gap-14 px-5 pt-16 md:grid-cols-2 md:gap-20 md:px-8">
-        {content.amenities.length > 0 && (
-          <section aria-labelledby="amenities-title">
-            <h2 id="amenities-title" className="text-3xl">
-              What&apos;s included
-            </h2>
-            <ul className="mt-4 grid border-b border-line sm:grid-cols-2 sm:gap-x-8">
-              {content.amenities.map((item) => (
-                <li key={item} className="flex items-center gap-3 border-t border-line py-3">
-                  <Icon name={amenityIcon(item)} className="size-5 shrink-0 text-brand-ink" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
+      <section id="dates" className="wrap scroll-mt-4 py-12 max-sm:px-2 md:py-[4.75rem]" aria-label="Open dates">
+        {choices.length > 0 ? (
+          <Planner key={JSON.stringify(initial)} offerings={choices} settings={flow} initial={initial} />
+        ) : (
+          <p className="text-ink-muted">Nothing is open for booking right now. Contact us and we&apos;ll help you directly.</p>
         )}
-        {(content.faq.length > 0 || settings.policies) && (
-          <section aria-labelledby="faq-title">
-            <h2 id="faq-title" className="text-3xl">
-              Questions
-            </h2>
-            <div className="mt-4 divide-y divide-line border-y border-line">
-              {[...content.faq, ...(settings.policies ? [{ question: "What is the booking policy?", answer: settings.policies }] : [])].map(({ question, answer }) => (
-                <details key={question} className="group py-3.5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
-                    {question}
-                    <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-ink-muted transition-transform group-open:rotate-45" aria-hidden="true">
-                      <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-                    </svg>
-                  </summary>
-                  <p className="mt-2 text-ink-muted">{answer}</p>
-                </details>
-              ))}
+      </section>
+
+      <Band id="good" kicker="Good to know" title="Before you book" className="pt-0 md:pt-0">
+        <dl className="mx-auto grid max-w-5xl gap-x-14 gap-y-7 md:grid-cols-2">
+          {[{ question: "How do I pay?", answer: howToPay(settings) }, ...content.faq, ...(settings.policies ? [{ question: "What is the booking policy?", answer: settings.policies }] : [])].map(({ question, answer }) => (
+            <div key={question}>
+              <dt className="text-lg font-bold">{question}</dt>
+              <dd className="mt-1 text-ink-muted">{answer}</dd>
             </div>
-          </section>
-        )}
-      </div>
-
-      {/* Phones: keep the main action in reach. The footer leaves room for it (data-action-bar). */}
-      <div data-action-bar="mobile" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface p-3 md:hidden">
-        <Link href="/book" className={buttonStyles({ size: "lg", className: "w-full" })}>
-          Book now
-        </Link>
-      </div>
+          ))}
+        </dl>
+      </Band>
     </main>
   );
 }
 
-function OfferingRow({ offering, currency, next, photo }: { offering: PublicOffering; currency: string; next: LocalDate | null; photo: string | null }) {
-  const copy = offeringCopy(offering, currency, LOCALE);
+const PAY_WITH = { paymongo: "with GCash, Maya or card", stripe: "by card", none: "to us directly" } as const;
+
+function howToPay(settings: BusinessSettings): string {
+  const percent = Number(settings.depositPercent);
+  const now = percent >= 100 ? "in full" : percent === 50 ? "half" : `${percent}%`;
+  const rest = percent >= 100 ? "Show your booking code when you arrive." : "Bring the rest when you arrive and show your booking code.";
+  return `Pay ${now} ${PAY_WITH[env().PAYMENT_PROVIDER]} to confirm your booking. ${rest}`;
+}
+
+function Band({ id, kicker, title, pale = false, className = "", children }: { id: string; kicker: string; title: string; pale?: boolean; className?: string; children: React.ReactNode }) {
   return (
-    <li className="grid gap-x-6 gap-y-3 border-b border-line py-5 sm:grid-cols-[1fr_auto] sm:items-center md:gap-x-10">
-      <div className="flex items-start gap-4 sm:items-center">
-        {photo && <Photo src={photo} alt="" className="aspect-[4/3] w-24 shrink-0 rounded-control sm:w-32" />}
-        <div className="min-w-0">
-          <h3 className="text-[1.375rem]">{offering.name}</h3>
-          <p>{copy.schedule}</p>
-          <p className="text-ink-muted">{[offering.description, copy.guests].filter(Boolean).join(" ")}</p>
-          <p className="text-ink-muted">{next ? `Next open: ${formatLocalDate(next, LOCALE, "short")}` : "Fully booked for the next few weeks"}</p>
+    <section id={id} aria-labelledby={`${id}-title`} className={`py-12 md:py-[4.75rem] ${pale ? "bg-shallow" : ""} ${className}`}>
+      <div className="wrap">
+        <div className="mb-8 text-center">
+          <p className="font-bold text-brand-ink">{kicker}</p>
+          <h2 id={`${id}-title`}>{title}</h2>
+          <svg viewBox="0 0 44 20" className="mx-auto mt-2 h-5 w-11 text-bright" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <path d="M4 6q4.5-6 9 0t9 0 9 0 9 0M4 15q4.5-6 9 0t9 0 9 0 9 0" />
+          </svg>
         </div>
+        {children}
       </div>
-      <div className="flex items-center justify-between gap-6 sm:justify-end">
-        <p className="sm:text-right">
-          <span className="num block text-2xl">{copy.price}</span>
-          {copy.weekendPrice && <span className="block text-ink-muted">Weekends {copy.weekendPrice}</span>}
-        </p>
-        <Link href={`/book?offering=${offering.slug}`} className={buttonStyles({ variant: "secondary" })} aria-label={`Book ${offering.name}`}>
-          Book
-        </Link>
-      </div>
-    </li>
+    </section>
   );
 }
 
-const PAY_WITH = { paymongo: "GCash, Maya or card. ", stripe: "Pay by card. ", none: "" } as const;
-
-function HowItWorks({ settings, hasStays }: { settings: BusinessSettings; hasStays: boolean }) {
-  const percent = Number(settings.depositPercent);
-  const steps = [
-    { title: hasStays ? "Pick a stay and a date" : "Pick a service and a time", text: `You only see ${hasStays ? "dates" : "times"} that are really open.` },
-    {
-      title: percent >= 100 ? "Pay to confirm it" : percent === 50 ? "Pay half to hold it" : `Pay ${percent}% to hold it`,
-      text: `${PAY_WITH[env().PAYMENT_PROVIDER]}We keep your booking for ${settings.holdMinutes} minutes while you pay.`,
-    },
-    { title: "Show your code", text: percent >= 100 ? "Give your booking code when you arrive." : "Give your booking code when you arrive, and pay the rest then." },
-  ];
+function About({ settings, photo }: { settings: BusinessSettings; photo: string | null }) {
+  const { about, amenities } = settings.content;
   return (
-    <section aria-labelledby="how-title" className="mx-auto max-w-6xl px-5 pt-16 md:px-8">
-      <h2 id="how-title" className="text-3xl md:text-[2.5rem]">
-        How booking works
-      </h2>
-      <ol className="mt-6 grid gap-6 md:grid-cols-3 md:gap-10">
-        {steps.map((step, i) => (
-          <li key={step.title} className="flex gap-4 border-t border-line pt-4">
-            <span className="num text-2xl text-brand-ink" aria-hidden="true">
-              {i + 1}
-            </span>
-            <div>
-              <p className="font-semibold">{step.title}</p>
-              <p className="text-ink-muted">{step.text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+    <section aria-labelledby="about-title" className="bg-shallow py-12 md:py-[4.75rem]">
+      <div className={`wrap grid items-center gap-8 lg:gap-14 ${photo ? "lg:grid-cols-2" : ""}`}>
+        <div>
+          <p className="font-bold text-brand-ink">About us</p>
+          <h2 id="about-title" className="mt-1.5 mb-4">
+            {about?.heading ?? "What's included"}
+          </h2>
+          {about?.text && <p>{about.text}</p>}
+          {amenities.length > 0 && (
+            <ul aria-label="Included" className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
+              {amenities.map((item) => (
+                <li key={item} className="flex items-center gap-3 leading-tight font-bold">
+                  <Icon name={amenityIcon(item)} className="size-8 shrink-0 text-bright" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {photo && <Photo src={photo} alt="" className="h-60 w-full rounded-[0.875rem] lg:h-[23rem]" />}
+      </div>
     </section>
+  );
+}
+
+/** Sun, moon or a full clock: what part of the day the stay fills. Big groups are events. */
+function stayIcon(o: PublicOffering): IconName {
+  if (o.mode === "SLOT") return "clock";
+  if (o.includedGuests >= 50) return "music";
+  if (!o.endsNextDay) return "sun";
+  return o.startMinute! < 17 * 60 ? "clock" : "moon";
+}
+
+function Stay({ offering, settings }: { offering: PublicOffering; settings: BusinessSettings }) {
+  const copy = offeringCopy(offering, settings.currency, LOCALE);
+  const weekdays = ALL_WEEKDAYS.filter((d) => !settings.weekendDays.includes(d));
+  const prices = copy.weekendPrice
+    ? [
+        { days: formatWeekdays(weekdays, LOCALE), price: copy.price },
+        { days: formatWeekdays(settings.weekendDays, LOCALE), price: copy.weekendPrice },
+      ]
+    : [{ days: "Every day", price: copy.price }];
+  return (
+    <li className="grid grid-cols-[7.5rem_1fr] overflow-hidden rounded-card bg-surface sm:grid-cols-[13rem_1fr]">
+      <div className="relative bg-surface-muted">
+        <Photo src={offeringPhoto(offering)} alt="" className="absolute inset-0" />
+        <span className="absolute bottom-2.5 left-2.5 flex size-11 items-center justify-center rounded-full bg-brand text-brand-contrast sm:bottom-3.5 sm:left-3.5 sm:size-[3.4rem]">
+          <Icon name={stayIcon(offering)} className="size-6 sm:size-7" />
+        </span>
+      </div>
+      <div className="p-4 sm:p-5">
+        <h3 className="text-xl">{offering.name}</h3>
+        <p>{copy.schedule}</p>
+        <dl className="mt-3 mb-1.5 grid gap-x-4 gap-y-0.5 sm:grid-cols-[auto_1fr]">
+          {prices.map((p) => (
+            <div key={p.days} className="contents">
+              <dt className="text-ink-muted">{p.days}</dt>
+              <dd className="font-bold text-brand-ink">{p.price}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="text-ink-muted">
+          {offering.includedGuests > 1 && `For ${offering.includedGuests} guests. `}
+          {copy.guests}
+        </p>
+        <Link href={`/?offering=${offering.slug}#dates`} className="link text-brand-ink">
+          See open dates<span className="sr-only"> for {offering.name}</span>
+        </Link>
+      </div>
+    </li>
   );
 }
 
@@ -291,8 +263,8 @@ function JsonLd({ settings, nonce }: { settings: BusinessSettings; nonce?: strin
 
 function SetupNeeded() {
   return (
-    <main className="mx-auto flex min-h-[60dvh] max-w-md flex-col justify-center gap-3 px-4">
-      <h1 className="text-3xl">This site isn&apos;t set up yet</h1>
+    <main className="mx-auto flex min-h-[60dvh] max-w-md flex-col justify-center gap-3 px-5">
+      <h1>This site isn&apos;t set up yet</h1>
       <p className="text-ink-muted">
         The business settings are missing. If you run this site, apply the migrations and run the seed, then reload.
       </p>

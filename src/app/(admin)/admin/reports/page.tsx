@@ -8,7 +8,7 @@ import { monthReport } from "@/server/data/reports";
 import { requireArea } from "@/server/session";
 import { adminFormat } from "../_shared/format";
 
-export const metadata: Metadata = { title: "Reports", robots: { index: false } };
+export const metadata: Metadata = { title: "Money", robots: { index: false } };
 
 type Search = Promise<{ month?: string | string[] }>;
 
@@ -29,7 +29,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[2.125rem] md:text-[2.75rem]">{formatMonth(month, f.locale)}</h1>
+          <h1>{formatMonth(month, f.locale)}</h1>
           <p className="text-ink-muted">Bookings that start this month, and money received during it.</p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
@@ -48,28 +48,36 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
         </div>
       </div>
 
-      <p className="max-w-prose text-lg">
-        Collected <b>{f.moneyShort(report.collected.total)}</b> in {report.collected.count} {report.collected.count === 1 ? "payment" : "payments"}. Bookings arriving this month are worth{" "}
-        <b>{f.moneyShort(report.booked)}</b>, and places were booked for <b>{Math.round(report.occupancy.rate * 100)}%</b> of the time they were open.
-      </p>
+      <dl className="flex flex-wrap gap-x-16 gap-y-5">
+        {[
+          [`Received, in ${report.collected.count} ${report.collected.count === 1 ? "payment" : "payments"}`, f.moneyShort(report.collected.total)],
+          ["Worth of bookings", f.moneyShort(report.booked)],
+          ["Time booked", `${Math.round(report.occupancy.rate * 100)}%`],
+        ].map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd className="num text-[2rem] leading-tight">{value}</dd>
+          </div>
+        ))}
+      </dl>
 
       <section aria-labelledby="days-title">
-        <h2 id="days-title" className="text-[1.75rem]">
+        <h2 id="days-title">
           Money received each day
         </h2>
         {report.collected.byDay.length === 0 ? (
           <p className="mt-4 border-y border-line py-3.5 text-ink-muted">No payments this month.</p>
         ) : (
           <>
-            <div className="mt-6 flex h-48 items-stretch gap-0.5 border-b border-line-strong" aria-hidden="true">
+            <div className="mt-8 flex h-44 items-stretch gap-0.5 border-b-[1.5px] border-ink md:h-56 md:gap-1" aria-hidden="true">
               {days.map((day) => {
                 const amount = paidOn.get(day);
                 return (
                   <div key={day} className="group relative flex min-w-0 flex-1 items-end justify-center hover:bg-surface-muted">
-                    {amount && <i className="block w-full max-w-6 rounded-t bg-brand" style={{ height: `${(Number(amount) / most) * 100}%` }} />}
+                    {amount && <i className="block w-full rounded-t-[3px] bg-brand" style={{ height: `${(Number(amount) / most) * 100}%` }} />}
                     <span
                       className={cn(
-                        "pointer-events-none absolute -top-6 z-1 hidden rounded bg-leaf px-2 py-0.5 text-sm whitespace-nowrap text-white group-hover:block",
+                        "pointer-events-none absolute -top-6 z-1 hidden rounded bg-navy px-2 py-0.5 text-sm whitespace-nowrap text-white group-hover:block",
                         Number(day.slice(8)) <= 5 ? "left-0" : Number(day.slice(8)) > days.length - 5 && "right-0",
                       )}
                     >
@@ -100,8 +108,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
 
       <div className="grid gap-x-14 gap-y-10 pt-4 lg:grid-cols-2">
         <section aria-labelledby="packages-title">
-          <h2 id="packages-title" className="mb-4 text-[1.75rem]">
-            Booked by package
+          <h2 id="packages-title" className="mb-4">
+            By stay
           </h2>
           {report.offerings.length === 0 && <p className="border-y border-line py-3.5 text-ink-muted">No confirmed bookings this month.</p>}
           <ul className="space-y-4">
@@ -111,7 +119,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
           </ul>
         </section>
         <section aria-labelledby="places-title">
-          <h2 id="places-title" className="mb-4 text-[1.75rem]">
+          <h2 id="places-title" className="mb-4">
             Days with an arrival
           </h2>
           {report.daysInUse.length === 0 && <p className="border-y border-line py-3.5 text-ink-muted">No arrivals this month.</p>}
@@ -122,7 +130,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
           </ul>
         </section>
         <section aria-labelledby="methods-title">
-          <h2 id="methods-title" className="mb-2 text-[1.75rem]">
+          <h2 id="methods-title" className="mb-2">
             How they paid
           </h2>
           {report.collected.byMethod.length === 0 ? (
@@ -136,7 +144,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Sear
           )}
         </section>
         <section aria-labelledby="bookings-title">
-          <h2 id="bookings-title" className="mb-2 text-[1.75rem]">
+          <h2 id="bookings-title" className="mb-2">
             All {report.totalBookings} bookings
           </h2>
           <dl>
@@ -169,12 +177,12 @@ function Line({ label, value }: { label: string; value: string }) {
 function Bar({ label, detail, share }: { label: string; detail: string; share: number }) {
   return (
     <li>
-      <div className="mb-1.5 flex flex-wrap justify-between gap-x-4">
+      <div className="mb-1 flex flex-wrap justify-between gap-x-4">
         <b>{label}</b>
         <span>{detail}</span>
       </div>
       <div className="meter" aria-hidden="true">
-        <i className="anim-grow" style={cssVars({ v: share })} />
+        <i style={cssVars({ v: share })} />
       </div>
     </li>
   );
