@@ -1,4 +1,4 @@
-// Seeds a demo business: `SEED_PRESET=resort|court|salon npm run db:seed`.
+// Seeds the resort: `npm run db:seed`.
 //
 // WIPES the database first. Refuses to run with NODE_ENV=production unless
 // SEED_ALLOW_RESET=true. Seeded logins use SEED_ADMIN_PASSWORD / SEED_STAFF_PASSWORD
@@ -23,14 +23,12 @@ import { windowSpan } from "@/lib/windows";
 import { deriveAccessToken, hashAccessToken } from "../src/server/tokens";
 import type { PrismaClient } from "../src/generated/prisma/client";
 import { createPrismaClient } from "../src/server/data/client";
-import { court } from "./seeds/court";
 import { resort } from "./seeds/resort";
-import { salon } from "./seeds/salon";
 import type { SeedOffering, SeedPresetDefinition } from "./seeds/types";
 
 config({ quiet: true });
 
-const PRESETS: Record<string, SeedPresetDefinition> = { resort, court, salon };
+const PRESETS: Record<string, SeedPresetDefinition> = { resort };
 // Real clients seed with SEED_SAMPLE_BOOKINGS=false: catalog and accounts, no sample bookings.
 const TARGET_BOOKINGS = process.env.SEED_SAMPLE_BOOKINGS === "false" ? 0 : 15;
 const DAY_RANGE = { from: -20, to: 40 }; // ~60 days around today

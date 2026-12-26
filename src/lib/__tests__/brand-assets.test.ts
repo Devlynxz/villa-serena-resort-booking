@@ -29,7 +29,7 @@ describe("isBrandAssetUrl", () => {
   it("accepts stored assets and a demo preset's own logo and icon", () => {
     expect(isBrandAssetUrl(BLOB)).toBe(true);
     expect(isBrandAssetUrl("/demo/resort/logo.png")).toBe(true);
-    expect(isBrandAssetUrl("/demo/salon/icon.png")).toBe(true);
+    expect(isBrandAssetUrl("/demo/resort/icon.png")).toBe(true);
   });
 
   it.each([
@@ -90,7 +90,7 @@ describe("siteIcons", () => {
   });
 
   it("uses a demo preset's icon", () => {
-    expect(siteIcons("/demo/court/icon.png").apple).toEqual({ url: "/demo/court/icon.png", sizes: "512x512" });
+    expect(siteIcons("/demo/resort/icon.png").apple).toEqual({ url: "/demo/resort/icon.png", sizes: "512x512" });
   });
 
   it("ignores an icon URL that isn't a stored asset", () => {

@@ -3,15 +3,13 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { isBrandAssetUrl } from "@/lib/brand-assets";
 import { isPhotoUrl } from "@/lib/photos";
-import { court } from "../../../prisma/seeds/court";
 import { resort } from "../../../prisma/seeds/resort";
-import { salon } from "../../../prisma/seeds/salon";
 import type { SeedPresetDefinition } from "../../../prisma/seeds/types";
 
-// Every demo preset ships its own photos in public/demo/. A typo in a seed path would
+// The resort sample ships its own photos in public/demo/. A typo in a seed path would
 // otherwise only show up as a blank frame on a client's demo site.
 
-const presets: Record<string, SeedPresetDefinition> = { resort, court, salon };
+const presets: Record<string, SeedPresetDefinition> = { resort };
 const publicDir = fileURLToPath(new URL("../../../public", import.meta.url));
 
 function photosOf(preset: SeedPresetDefinition): string[] {

@@ -3,9 +3,9 @@
 // Precedence: the Settings row in the database is the runtime source of truth and is
 // editable by an ADMIN. This file covers what must exist before there's a database
 // (metadata fallbacks, the seed) and things that are code-level decisions.
-// New client = edit this file + env + `SEED_PRESET=… npm run db:seed`.
+// New client = edit this file + env + `npm run db:seed`.
 
-export type SeedPreset = "resort" | "court" | "salon";
+export type SeedPreset = "resort";
 
 export const reservaConfig = {
   brand: {

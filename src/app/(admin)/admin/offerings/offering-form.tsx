@@ -49,7 +49,7 @@ export function OfferingForm({
           {(
             [
               ["WINDOW", "Fixed time", "Same hours every time, e.g. Day Tour 8 AM to 5 PM, Overnight 7 PM to 7 AM."],
-              ["SLOT", "Time slots", "A set length within opening hours, e.g. a 60-minute court or a 45-minute haircut."],
+              ["SLOT", "Time slots", "A set length within opening hours, e.g. a 60-minute massage."],
             ] as const
           ).map(([value, label, hint]) => (
             <label key={value} className="flex cursor-pointer items-start gap-3 rounded-control border border-line p-3 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">

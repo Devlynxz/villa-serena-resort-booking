@@ -15,7 +15,7 @@ export function ResourceForm({ action, resource }: { action: (s: FormState, f: F
           type="select"
           defaultValue={resource?.type ?? "SPACE"}
           options={[
-            { value: "SPACE", label: "Place (villa, court, room…)" },
+            { value: "SPACE", label: "Place (villa, cottage, hall…)" },
             { value: "STAFF", label: "Staff member (stylist, therapist…)" },
           ]}
         />

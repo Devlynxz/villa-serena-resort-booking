@@ -13,8 +13,6 @@ function seed(preset: string) {
 describeDb("seed presets", () => {
   it.each([
     ["resort", 3, ["Day Tour", "Overnight", "22 Hours", "Hall Event"]],
-    ["court", 4, ["Court rental (1 hour)"]],
-    ["salon", 3, ["Haircut", "Hair color", "Blow-dry & style", "Hair spa", "Keratin treatment"]],
   ] as const)("%s: resources, offerings, one admin + one staff, ~15 bookings", async (preset, resourceCount, offeringNames) => {
     seed(preset);
 

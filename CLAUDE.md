@@ -1,11 +1,13 @@
-# Reserva — Booking engine for small businesses
+# Reserva — the Villa Serena resort booking system
+
+> **Resort only.** The court and salon version was split into its own project, `../reserva-court-salon`, on 2026-12-26. Don't add court or salon samples here; copy shared fixes across by hand.
 
 "Booked, paid, confirmed." Customers see real availability, pick a service or package, pay a deposit, and get instant confirmation. Owners run everything from an admin dashboard.
 
-One engine, two booking modes, so it fits many clients:
+Two booking modes:
 
 - **WINDOW mode:** fixed time windows per package. For resorts, private pools, event halls, villas (Day Tour 08:00–17:00, Overnight 19:00–07:00 +1 day, 22 Hours 14:00–12:00 +1 day).
-- **SLOT mode:** duration-based slots on a grid inside business hours. For courts, salons, clinics, studios, tours (e.g. 60-min court, 45-min haircut with a chosen staff member).
+- **SLOT mode:** duration-based slots on a grid inside business hours. Still supported by the engine; the resort doesn't use it.
 
 It's a **single-tenant template**: each client gets their own Vercel project and Neon database, branded through config and seed data. It's also a portfolio flagship, so code quality, security, and UI polish matter equally.
 
@@ -70,7 +72,7 @@ src/lib/                 money, dates, intervals, availability, windows, slots, 
 src/server/              data/, actions/, payments/, email/, inngest/, session.ts
 src/proxy.ts             CSP nonce + cheap /admin redirect (authz is enforced in layouts/actions/data, never only here)
 src/generated/prisma/    generated client (gitignored)
-prisma/                  schema.prisma, migrations/, seed.ts (presets: resort, court, salon)
+prisma/                  schema.prisma, migrations/, seed.ts (sample: resort)
 prisma.config.ts · reserva.config.ts
 ```
 
@@ -92,7 +94,7 @@ Out of scope for v1: provider refunds, rescheduling, multi-resource bookings, ad
 
 ## Commands
 
-`npm run dev` · `build` · `test` · `typecheck` · `lint` · `db:migrate` · `db:deploy` · `db:seed` (`SEED_PRESET=resort|court|salon`, wipes the DB)
+`npm run dev` · `build` · `test` · `typecheck` · `lint` · `db:migrate` · `db:deploy` · `db:seed` (loads the resort, wipes the DB)
 
 Payments, email and jobs setup (webhook registration, local testing): `docs/PAYMENTS.md`. Deploying (every env var, step-by-step checklist): `docs/DEPLOY.md`; Vercel runs `vercel-build` (migrate deploy on production only).
 
