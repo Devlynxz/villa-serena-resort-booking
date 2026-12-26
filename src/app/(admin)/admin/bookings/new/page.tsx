@@ -12,36 +12,37 @@ import { adminFormat } from "../../_shared/format";
 
 export const metadata: Metadata = { title: "Add a booking", robots: { index: false } };
 
-type Search = Promise<{ offering?: string | string[]; date?: string | string[] }>;
+type Search = Promise<{ offering?: string | string[]; date?: string | string[]; place?: string | string[] }>;
 
 // Walk-ins and bookings taken over Messenger/phone. Same createBooking as the website,
 // so the same rules apply (no double booking, blocks, buffers, grid); staff just aren't
 // bound by the online lead time or booking horizon.
-// "Still open" on the calendar links here with ?offering= and ?date= already chosen.
+// Open stays on the calendar link here with ?offering=, ?date= and ?place= already chosen.
 export default async function NewBookingPage({ searchParams }: { searchParams: Search }) {
   await requireArea("bookings");
   const [params, offerings, f] = await Promise.all([searchParams, listPublicOfferings(), adminFormat()]);
   const chosen = offerings.find((o) => o.id === params.offering);
   const date = typeof params.date === "string" && isValidLocalDate(params.date) ? params.date : localDateOf(new Date(), f.tz);
   const resources = [...new Map((chosen ? [chosen] : offerings).flatMap((o) => o.resources).map((r) => [r.id, r])).values()];
+  const place = resources.find((r) => r.id === params.place)?.id ?? "any";
   const hasSlots = offerings.some((o) => o.mode === "SLOT");
 
   return (
     <div className="max-w-5xl">
-      <h1 className="text-[2.125rem] md:text-[2.75rem]">Add a booking</h1>
-      <p className="mt-1.5 mb-8 max-w-prose text-lg">
+      <h1>Add a booking</h1>
+      <p className="mt-1.5 mb-8 max-w-prose text-ink-muted">
         For walk-ins, calls and messages. It follows the same rules as the website, so it can&apos;t be double-booked.{" "}
         <Link href="/admin/calendar" className="font-semibold text-brand-ink underline underline-offset-4">
           See what&apos;s open
         </Link>
       </p>
-      <ActionForm key={`${chosen?.id}-${date}`} action={createManualBookingAction} submitLabel="Save booking" className="space-y-6">
+      <ActionForm key={`${chosen?.id}-${date}-${place}`} action={createManualBookingAction} submitLabel="Save booking" className="space-y-6">
         <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
           <fieldset className="min-w-0 space-y-4">
-            <legend className="mb-4 font-heading text-[1.375rem]">The stay</legend>
+            <legend className="mb-4 text-[1.375rem] font-bold">The stay</legend>
             <AdminField
               name="offeringId"
-              label="Package"
+              label="Stay"
               type="select"
               required
               defaultValue={chosen?.id ?? offerings[0]?.id}
@@ -49,7 +50,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: S
             />
             <div className="grid gap-4 sm:grid-cols-2">
               <AdminField name="date" label="Arrival date" type="date" required defaultValue={date} />
-              <AdminField name="guestCount" label="Guests" type="number" required min={1} defaultValue={1} />
+              <AdminField name="guestCount" label="Guests" type="number" required min={1} defaultValue={chosen?.includedGuests ?? 1} />
             </div>
             {hasSlots && <AdminField name="startTime" label="Start time" type="time" hint="For time slots only. Packages use their fixed time." />}
             <AdminField
@@ -57,14 +58,14 @@ export default async function NewBookingPage({ searchParams }: { searchParams: S
               label="Place"
               required
               type="select"
-              defaultValue="any"
+              defaultValue={place}
               hint="Must be one the package is offered at."
               options={[{ value: "any", label: "First available" }, ...resources.map((r) => ({ value: r.id, label: r.name }))]}
             />
             <AdminField name="customerNotes" label="Guest's request" type="textarea" rows={2} />
           </fieldset>
           <fieldset className="min-w-0 space-y-4">
-            <legend className="mb-4 font-heading text-[1.375rem]">The guest</legend>
+            <legend className="mb-4 text-[1.375rem] font-bold">The guest</legend>
             {isDemo() && <DemoNote>This is a demo. Please make up a guest. Other visitors can see what you enter until the nightly reset.</DemoNote>}
             <AdminField
               name="source"

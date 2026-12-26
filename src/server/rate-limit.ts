@@ -14,6 +14,7 @@ export const RATE_LIMITS = {
   lookupPerReference: { limit: 10, windowSec: 60 * 60 },
   /** Availability reads per IP. */
   availability: { limit: 120, windowSec: 60 },
+  dayPrices: { limit: 120, windowSec: 60 },
 } as const;
 
 export type RateLimitName = keyof typeof RATE_LIMITS;

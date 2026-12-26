@@ -25,11 +25,11 @@ export function LookupForm() {
         {(c) => <Input {...c} name="email" type="email" autoComplete="email" inputMode="email" />}
       </Field>
       {state.error && (
-        <p role="alert" className="rounded-control bg-danger-soft px-3 py-2 text-sm font-medium text-danger">
+        <p role="alert" className="rounded-control bg-danger-soft px-3 py-2 font-semibold text-danger">
           {state.error}
         </p>
       )}
-      <Button type="submit" loading={pending} className="w-full">
+      <Button type="submit" loading={pending} className="max-sm:w-full">
         Find booking
       </Button>
     </form>

@@ -21,11 +21,9 @@ export function ReservaLogo({ height, label, className, onDark = false }: { heig
       </span>
     );
   }
-  // The name sits on the wrapper: whichever copy the theme hides, it's announced once.
   return (
     <span role={label ? "img" : undefined} aria-label={label} className={cn("inline-flex shrink-0", className)}>
-      <Image src={LOCKUP.light} alt="" width={width} height={height} className="dark:hidden" />
-      <Image src={LOCKUP.dark} alt="" width={width} height={height} className="hidden dark:block" />
+      <Image src={LOCKUP.light} alt="" width={width} height={height} />
     </span>
   );
 }
@@ -37,7 +35,7 @@ export function PoweredByReserva({ className, onDark = true }: { className?: str
       href="https://github.com/Devlynxz/villa-serena-resort-booking"
       target="_blank"
       rel="noopener noreferrer"
-      className={cn("inline-flex items-center gap-1.5 text-sm", onDark ? "text-leaf-muted hover:text-white" : "text-ink-muted hover:text-ink", className)}
+      className={cn("inline-flex items-center gap-1.5 text-sm", onDark ? "text-[#d3deef] hover:text-white" : "text-ink-muted hover:text-ink", className)}
     >
       Powered by
       <ReservaLogo height={20} label="Reserva" onDark={onDark} />

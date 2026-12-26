@@ -93,6 +93,15 @@ const PATHS = {
   ),
   arrowRight: <path d="M4.5 12h15M13.5 6l6 6-6 6" />,
 
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  sun: (
+    <>
+      <path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+      <path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" />
+    </>
+  ),
+  moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />,
+
   // Amenities (see lib/amenity-icon.ts)
   wifi: (
     <>

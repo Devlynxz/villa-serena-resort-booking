@@ -146,7 +146,7 @@ export function AdminCheckboxGroup({
       {hint && <p className="mt-1 text-sm text-ink-muted">{hint}</p>}
       <div className={cn("mt-2 grid gap-2", columns === 2 && "sm:grid-cols-2", columns === 4 && "grid-cols-2 sm:grid-cols-4", columns === 7 && "grid-cols-4 sm:grid-cols-7")}>
         {options.map((o) => (
-          <label key={o.value} className="flex min-h-11 items-center gap-2 rounded-control border border-line px-3 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
+          <label key={o.value} className="flex min-h-11 items-center gap-2 rounded-control border border-line px-3 has-[:checked]:border-brand has-[:checked]:bg-shallow">
             <input type="checkbox" name={name} value={o.value} defaultChecked={defaultValues.includes(o.value)} className="size-4 accent-[var(--brand)]" />
             <span className="text-sm font-medium">{o.label}</span>
           </label>

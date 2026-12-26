@@ -15,6 +15,9 @@ const extra = z.object({
   mapUrl: z.url("Enter a full link starting with https://").optional(),
   headline: z.string().trim().max(160).optional(),
   subhead: z.string().trim().max(300).optional(),
+  accent: z.string().trim().max(60).optional(),
+  aboutHeading: z.string().trim().max(120).optional(),
+  aboutText: z.string().trim().max(800).optional(),
   amenities: z.string().max(2000).optional(),
   faq: z.string().max(8000).optional(),
 });
@@ -45,12 +48,13 @@ export async function saveSettingsAction(_prev: FormState, formData: FormData): 
     return { error: message, fieldErrors: { currency: message } };
   }
 
-  const { headline, subhead, amenities, faq, mapUrl } = more.data;
+  const { headline, subhead, accent, aboutHeading, aboutText, amenities, faq, mapUrl } = more.data;
   await updateSettings({
     ...parsed.data,
     mapUrl,
     content: {
-      ...(headline ? { hero: { headline, subhead: subhead ?? "" } } : {}),
+      ...(headline ? { hero: { headline, subhead: subhead ?? "", ...(accent ? { accent } : {}) } } : {}),
+      ...(aboutHeading ? { about: { heading: aboutHeading, text: aboutText ?? "" } } : {}),
       amenities: (amenities ?? "")
         .split(/\r?\n/)
         .map((line) => line.trim())

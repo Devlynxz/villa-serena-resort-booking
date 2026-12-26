@@ -15,11 +15,10 @@ export default async function LookupPage() {
   const [settings, offerings] = await Promise.all([getSettings(), listPublicOfferings()]);
   const photo = coverPhoto(offerings.flatMap((o) => [...(o.photoUrl ? [o.photoUrl] : []), ...o.resources.flatMap((r) => r.photos)]));
   return (
-    <main className="mx-auto grid max-w-6xl gap-8 px-5 pt-8 md:grid-cols-[19rem_1fr] md:items-start md:gap-16 md:px-8 md:pt-12">
-      {photo && <Photo src={photo} alt="" className="arch hidden w-full md:block" />}
+    <main className="wrap grid gap-x-16 gap-y-10 pt-8 pb-16 md:grid-cols-[1fr_23rem] md:items-start md:pt-10">
       <div className="max-w-md">
-        <h1 className="text-[2.125rem] md:text-5xl">Find my booking</h1>
-        <p className="mt-2 mb-6 text-lg text-ink-muted">Use the code from your booking page and the email you booked with.</p>
+        <h1>Find your booking</h1>
+        <p className="mt-3 mb-7 text-ink-muted">Use the code from your booking page and the email you booked with.</p>
         <LookupForm />
         {settings.contactPhone && (
           <p className="mt-6">
@@ -31,6 +30,7 @@ export default async function LookupPage() {
           </p>
         )}
       </div>
+      {photo && <Photo src={photo} alt="" className="hidden h-[26rem] w-full rounded-lg md:block" />}
     </main>
   );
 }

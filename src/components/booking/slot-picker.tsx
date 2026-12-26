@@ -104,7 +104,7 @@ export function SlotPicker({
                 className={cn(
                   "flex min-h-16 flex-col items-center justify-center rounded-control border text-xs transition-colors",
                   loading && "animate-pulse border-transparent bg-surface-muted text-ink-muted",
-                  !loading && open && !selected && "border-line-strong bg-surface text-ink hover:border-brand hover:bg-brand-soft",
+                  !loading && open && !selected && "border-line-strong bg-surface text-ink hover:border-brand hover:bg-water",
                   !loading && !open && "border-transparent text-ink-muted line-through decoration-1",
                   selected && "border-brand bg-brand text-brand-contrast",
                 )}

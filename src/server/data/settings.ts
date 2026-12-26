@@ -6,7 +6,8 @@ import { SettingsMissingError } from "./errors";
 // Landing-page copy stored as JSON on Settings. Parsed leniently: a malformed field
 // falls back to empty rather than breaking the home page.
 const contentSchema = z.object({
-  hero: z.object({ headline: z.string(), subhead: z.string() }).optional().catch(undefined),
+  hero: z.object({ headline: z.string(), subhead: z.string(), accent: z.string().optional() }).optional().catch(undefined),
+  about: z.object({ heading: z.string(), text: z.string() }).optional().catch(undefined),
   amenities: z.array(z.string()).catch([]).default([]),
   faq: z.array(z.object({ question: z.string(), answer: z.string() })).catch([]).default([]),
 });

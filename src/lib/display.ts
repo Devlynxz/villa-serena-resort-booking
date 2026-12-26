@@ -47,14 +47,6 @@ export function formatMinuteOfDay(minute: number, locale: string): string {
   return formatClock(new Date(Date.UTC(2000, 0, 1, Math.floor(m / 60), m % 60)), "UTC", locale);
 }
 
-/** Minute of day → "7 PM", or "Noon" / "Midnight": labels along a day chart. */
-export function formatHour(minute: number, locale: string): string {
-  const m = minute % MINUTES_PER_DAY;
-  if (m === 0) return "Midnight";
-  if (m === 720) return "Noon";
-  return formatter(locale, { timeZone: "UTC", hour: "numeric" }).format(new Date(Date.UTC(2000, 0, 1, Math.floor(m / 60))));
-}
-
 /** [5, 6] → "Friday and Saturday", [0, 1, 2, 3, 4] → "Sunday to Thursday", [1, 3] → "Monday and Wednesday". */
 export function formatWeekdays(weekdays: readonly number[], locale: string): string {
   // Jan 2, 2000 was a Sunday.

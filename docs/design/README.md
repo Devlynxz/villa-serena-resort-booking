@@ -1,14 +1,21 @@
-# Villa Serena design prototype
+# Villa Serena designs
 
-[villa-serena-prototype.html](villa-serena-prototype.html) shows every screen of the resort's booking system. Open it in a browser; it needs no server. The two fonts load from Google, so without internet it still works but the lettering looks plainer. "All screens" in the top bar lists everything.
+Each file shows every screen of the resort's booking system. Open it in a browser; it needs no server. Fonts load from Google, so without internet the lettering looks plainer.
 
-It is a design, not the running system. All data is made up, and changes are gone when the page reloads.
+- [villa-serena-redesign.html](villa-serena-redesign.html) is the current look, and the one the app is built from: navy and pool blue, a photo at the top, a price on every date, and booking in two steps.
+- [villa-serena-prototype.html](villa-serena-prototype.html) is the first look, kept for reference.
 
-These parts are designed but not built in the app yet:
+They are designs, not the running system. All data is made up, and changes are gone when the page reloads.
+
+Where the app differs from the current design:
+
+- The strip above the footer says "One booking code" where the design promises no corkage fee, which not every resort can.
+- Place cards show how many guests fit, because the number of rooms isn't recorded.
+- Staff add a booking with a form instead of the guests' calendar. Choosing an open half day on the staff calendar fills it in.
+
+These parts of the first prototype aren't built yet:
 
 - guests asking to move or cancel
 - forgot password, and email invitations for staff
 - sending a booking link again
 - separate pages for prices, places, directions and house rules
-
-Edit this copy. The one in `.playwright-mcp/` is ignored by Git.

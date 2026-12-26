@@ -10,24 +10,25 @@ export function DemoSignIn() {
   const error = ownerState.error ?? staffState.error;
 
   return (
-    <div className="space-y-3 rounded-control border border-info/40 bg-info-soft p-4">
-      <p className="text-sm">
-        <span className="font-semibold">This is a demo.</span> Look around the admin without an account:
+    <div className="space-y-3 rounded-control bg-sun-soft p-4">
+      <p>
+        <b className="block">This is a demo</b>
+        Look around without an account.
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
         <form action={asOwner}>
-          <Button type="submit" className="w-full" loading={ownerPending} disabled={staffPending}>
+          <Button type="submit" size="sm" className="w-full" loading={ownerPending} disabled={staffPending}>
             Try it as the owner
           </Button>
         </form>
         <form action={asStaff}>
-          <Button type="submit" variant="secondary" className="w-full" loading={staffPending} disabled={ownerPending}>
+          <Button type="submit" size="sm" variant="secondary" className="w-full" loading={staffPending} disabled={ownerPending}>
             Try it as staff
           </Button>
         </form>
       </div>
       {error && (
-        <p role="alert" className="text-sm font-medium text-danger">
+        <p role="alert" className="font-semibold text-danger">
           {error}
         </p>
       )}

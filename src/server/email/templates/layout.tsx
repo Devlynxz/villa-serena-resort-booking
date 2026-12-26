@@ -13,7 +13,7 @@ export type EmailBrand = {
   logoUrl: string | null;
 };
 
-export const text = { color: "#17382f", fontSize: "15px", lineHeight: "24px", margin: "0 0 12px" } as const;
+export const text = { color: "#0b1f3f", fontSize: "15px", lineHeight: "24px", margin: "0 0 12px" } as const;
 export const muted = { ...text, color: "#4c665e", fontSize: "14px" } as const;
 
 export function EmailLayout({ brand, preview, children }: { brand: EmailBrand; preview: string; children: ReactNode }) {

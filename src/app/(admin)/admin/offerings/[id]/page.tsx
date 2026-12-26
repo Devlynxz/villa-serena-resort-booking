@@ -28,7 +28,7 @@ export default async function EditOfferingPage({ params }: { params: Promise<{ i
       <Link href="/admin/offerings" className="text-sm font-semibold text-ink-muted hover:text-ink">
         Packages
       </Link>
-      <h1 className="text-[2.125rem] md:text-[2.75rem]">{offering.name}</h1>
+      <h1>{offering.name}</h1>
       <Card>
         <CardHeader title="Photo" description="Shown with this package on the website and in the booking steps." />
         <CardBody>

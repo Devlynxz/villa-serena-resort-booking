@@ -27,18 +27,18 @@ export function Field({ label, hint, error, required, className, children }: Fie
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-semibold text-ink">
+      <label htmlFor={id} className="font-bold text-ink">
         {label}
         {!required && <span className="font-normal text-ink-muted"> (optional)</span>}
       </label>
       {children({ id, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined, required })}
       {hint && (
-        <p id={hintId} className="text-sm text-ink-muted">
+        <p id={hintId} className="text-[0.9375rem] text-ink-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-sm font-medium text-danger">
+        <p id={errorId} className="text-[0.9375rem] font-semibold text-danger">
           {error}
         </p>
       )}
@@ -47,14 +47,14 @@ export function Field({ label, hint, error, required, className, children }: Fie
 }
 
 const control =
-  "w-full rounded-control border border-line-strong bg-surface px-3 text-base text-ink " +
-  "placeholder:text-ink-muted/70 transition-colors hover:border-ink-muted " +
+  "w-full rounded-control border-[1.5px] border-line-strong bg-surface px-3 text-[1.0625rem] text-ink " +
+  "placeholder:text-ink-muted/80 transition-colors hover:border-ink-muted " +
   "focus-visible:border-brand focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand " +
   "aria-invalid:border-danger disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70";
 
-// text-base (16px) on controls stops iOS Safari zooming the page on focus.
+// 16px or more on controls stops iOS Safari zooming the page on focus.
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(control, "h-11", className)} {...props} />;
+  return <input className={cn(control, "h-12", className)} {...props} />;
 }
 
 export function Textarea({ className, rows = 4, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -64,7 +64,7 @@ export function Textarea({ className, rows = 4, ...props }: TextareaHTMLAttribut
 export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <span className="relative block">
-      <select className={cn(control, "h-11 appearance-none pr-10", className)} {...props}>
+      <select className={cn(control, "h-12 appearance-none pr-10", className)} {...props}>
         {children}
       </select>
       <svg

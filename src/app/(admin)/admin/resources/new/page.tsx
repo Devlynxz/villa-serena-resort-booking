@@ -14,7 +14,7 @@ export default async function NewResourcePage() {
       <Link href="/admin/resources" className="text-sm font-semibold text-ink-muted hover:text-ink">
         Places
       </Link>
-      <h1 className="text-[2.125rem] md:text-[2.75rem]">Add a place</h1>
+      <h1>Add a place</h1>
       <Card>
         <CardBody>
           <ResourceForm action={saveResourceAction.bind(null, null)} />
