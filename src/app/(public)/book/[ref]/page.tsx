@@ -126,7 +126,15 @@ function Ticket({
                   Thanks! We&apos;re confirming your payment. This page updates by itself.
                 </p>
               )}
-              {paymentsEnabled ? (
+              {paymentsEnabled && returnedFromCheckout ? (
+                // No pay button here: someone who just paid shouldn't be invited to pay again.
+                <Link
+                  href={`/book/${booking.referenceCode}${token ? `?t=${encodeURIComponent(token)}` : ""}`}
+                  className="inline-block font-semibold underline underline-offset-4"
+                >
+                  I didn&apos;t finish paying
+                </Link>
+              ) : paymentsEnabled ? (
                 <>
                   {isDemo() && <DemoNote>{DEMO_PAYMENT_NOTE}</DemoNote>}
                   <PayDepositButton reference={booking.referenceCode} token={token} label={`Pay ${fmt(booking.depositAmount)}`} />

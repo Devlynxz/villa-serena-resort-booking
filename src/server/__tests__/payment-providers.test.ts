@@ -121,6 +121,23 @@ describe("PayMongo checkout", () => {
     expect(attributes).toMatchObject({ reference_number: "RSV-7K3Q9", success_url: checkoutRequest.successUrl, cancel_url: checkoutRequest.cancelUrl });
   });
 
+  it("lets PayMongo email a receipt, except from a demo site", async () => {
+    const fetchMock = vi.fn(async () => Response.json({ data: { id: "cs_new", attributes: { checkout_url: "https://checkout.paymongo.com/cs_new" } } }));
+    const provider = new PayMongoProvider("sk_test_key", PM_SECRET, fetchMock as unknown as typeof fetch);
+    const receipt = async (demo: string) => {
+      vi.stubEnv("DEMO_MODE", demo);
+      await provider.createCheckout(checkoutRequest);
+      const [, init] = fetchMock.mock.lastCall as unknown as [string, RequestInit];
+      return JSON.parse(init.body as string).data.attributes.send_email_receipt;
+    };
+    try {
+      expect(await receipt("false")).toBe(true);
+      expect(await receipt("true")).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("refuses non-PHP amounts and surfaces API errors", async () => {
     const failing = vi.fn(async () => new Response("{\"errors\":[]}", { status: 401 }));
     const provider = new PayMongoProvider("sk_test_key", PM_SECRET, failing as unknown as typeof fetch);

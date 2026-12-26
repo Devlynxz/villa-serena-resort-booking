@@ -90,12 +90,8 @@ npx tsx --env-file=.env.production.local prisma/seed.ts
 Use **test** keys first. Full details and local testing: [PAYMENTS.md](PAYMENTS.md).
 
 **PayMongo** (PHP businesses):
-- [ ] Register the webhook:
-  ```bash
-  curl -X POST https://api.paymongo.com/v1/webhooks -u "sk_test_…:" -H "Content-Type: application/json" \
-    -d '{"data":{"attributes":{"url":"https://villa-serena.vercel.app/api/webhooks/paymongo","events":["checkout_session.payment.paid"]}}}'
-  ```
-- [ ] Set `PAYMENT_PROVIDER=paymongo`, `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET` (the `secret_key` from the response). Business currency must be PHP.
+- [ ] In the PayMongo dashboard, in test mode: **Developers → Webhooks → Add endpoint** `https://villa-serena.vercel.app/api/webhooks/paymongo`, event `checkout_session.payment.paid`. Copy the secret key it shows.
+- [ ] Set `PAYMENT_PROVIDER=paymongo`, `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET` (the endpoint's secret key) together, then redeploy. Business currency must be PHP.
 
 **Stripe** (other currencies):
 - [ ] Dashboard → Developers → Webhooks → **Add endpoint** `https://villa-serena.vercel.app/api/webhooks/stripe`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
