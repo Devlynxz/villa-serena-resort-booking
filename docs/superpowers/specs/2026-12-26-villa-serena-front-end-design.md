@@ -170,7 +170,7 @@ One resort needs one set of photos: inland, green, with pools, and one matching 
 - [ ] Nothing on the public site looks like a station board.
 - [ ] Works at 375px, 768px and 1280px, light and dark, with no sideways scrolling.
 - [ ] axe finds no problems, and booking works with a keyboard alone.
-- [ ] The court and salon samples still work.
+- The court and salon samples moved to `../reserva-court-salon` on 2026-12-26, so they are no longer checked here.
 - [ ] No booking or pricing rule changes except the guest limit. All tests pass.
 
 ## 9. Not doing

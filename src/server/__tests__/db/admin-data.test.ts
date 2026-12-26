@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PaymentAmountError, onlineBookingEvents, recordManualPayment } from "@/server/data/admin-bookings";
 import { CatalogError, addHours, getOffering, saveOffering } from "@/server/data/admin-catalog";
 import { createBooking, sweepExpiredHolds, transitionBooking } from "@/server/data/bookings";
-import { monthBounds, monthReport, todayData } from "@/server/data/reports";
+import { groupsToday, monthBounds, monthReport, todayData } from "@/server/data/reports";
 import { getSettings, setIconUrl, updateSettings } from "@/server/data/settings";
+import { demoGroups } from "@/server/demo-groups";
 import { TeamError, createTeamMember, setTeamMemberDisabled, setTeamMemberRole } from "@/server/data/team";
 import {
   NOW,
@@ -92,9 +93,42 @@ describeDb("admin data", () => {
         total: "1500.00",
         count: 2,
         byMethod: [{ method: "gcash", count: 2, total: "1500.00" }],
+        byDay: [{ date: "2030-04-01", total: "1500.00" }],
       });
+      // The lapsed hold used no day and doesn't count as a sale.
+      expect(report.daysInUse).toEqual([{ name: "Court 1", days: 1 }]);
+      expect(report.bySource).toEqual({ ONLINE: 1 });
       // One hour booked out of 8 open hours a day × 30 days on one court.
       expect(report.occupancy).toEqual({ bookedMinutes: 60, bookableMinutes: 8 * 60 * 30, rate: 60 / (8 * 60 * 30) });
+    });
+
+    it("puts money on the business's own day, not the UTC one", async () => {
+      const b = await book(9, "WALK_IN");
+      await recordManualPayment({ bookingId: b.id, amount: "300", method: "cash", confirm: false, actorId: ownerId });
+      await db.payment.updateMany({ data: { createdAt: at("2030-04-10", "00:30") } }); // still April 9 in UTC
+      expect((await monthReport("2030-04", await getSettings())).collected.byDay).toEqual([{ date: "2030-04-10", total: "300.00" }]);
+    });
+
+    it("counts groups on site and arriving, ignoring unpaid holds and other days", async () => {
+      await book(9, "WALK_IN");
+      await book(11, "WALK_IN");
+      await book(13); // waiting for a deposit
+      const tz = (await getSettings()).timezone;
+      expect(await groupsToday(at("2030-04-06", "08:00"), tz)).toEqual({ here: 0, toArrive: 2 });
+      expect(await groupsToday(at("2030-04-06", "09:30"), tz)).toEqual({ here: 1, toArrive: 1 });
+      expect(await groupsToday(at("2030-04-05", "09:30"), tz)).toEqual({ here: 0, toArrive: 0 });
+    });
+
+    describe("on the public sign-in page", () => {
+      afterEach(() => vi.unstubAllEnvs());
+      it("says how many groups are there on a demo, and nothing on a real site", async () => {
+        await book(9, "WALK_IN");
+        const now = at("2030-04-06", "09:30");
+        vi.stubEnv("DEMO_MODE", "true");
+        expect(await demoGroups(now, "Asia/Manila")).toEqual({ here: 1, toArrive: 0 });
+        vi.stubEnv("DEMO_MODE", "");
+        expect(await demoGroups(now, "Asia/Manila")).toBeNull();
+      });
     });
 
     it("adds up what's still owed today and lists who hasn't paid a deposit", async () => {

@@ -17,8 +17,8 @@ const DAILY: NavItem[] = [
 ];
 const SETUP: NavItem[] = [
   { href: "/admin/reports", label: "Reports", area: "reports" },
-  { href: "/admin/resources", label: "Places and staff", area: "resources" },
-  { href: "/admin/offerings", label: "Packages and services", area: "offerings" },
+  { href: "/admin/resources", label: "Places", area: "resources" },
+  { href: "/admin/offerings", label: "Packages", area: "offerings" },
   { href: "/admin/hours", label: "Opening hours", area: "hours" },
   { href: "/admin/pricing", label: "Special rates", area: "pricing" },
   { href: "/admin/blocked", label: "Blocked dates", area: "blocked" },
@@ -38,7 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="pb-24 lg:grid lg:min-h-dvh lg:grid-cols-[14rem_minmax(0,1fr)] lg:pb-0">
       <div className="border-line px-5 md:px-8 lg:border-r lg:px-4 lg:py-5">
         <div className="lg:sticky lg:top-5">
-          <div className="flex min-h-16 items-center justify-between gap-4 lg:mb-5 lg:block">
+          <header className="flex min-h-16 items-center justify-between gap-4 lg:mb-5 lg:block">
             <Link href="/admin" className="flex min-w-0 items-center">
               <BusinessBrand
                 mark={brandMark({
@@ -59,7 +59,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 <SignOutButton />
               </p>
             </div>
-          </div>
+          </header>
           <AdminNav daily={visible(DAILY)} setup={visible(SETUP)} />
         </div>
       </div>

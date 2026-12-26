@@ -10,7 +10,7 @@ import { getResource } from "@/server/data/admin-catalog";
 import { requireArea } from "@/server/session";
 import { ResourceForm } from "../resource-form";
 
-export const metadata: Metadata = { title: "Edit place or staff", robots: { index: false } };
+export const metadata: Metadata = { title: "Edit place", robots: { index: false } };
 
 export default async function EditResourcePage({ params }: { params: Promise<{ id: string }> }) {
   await requireArea("resources");
@@ -20,7 +20,7 @@ export default async function EditResourcePage({ params }: { params: Promise<{ i
   return (
     <div className="max-w-3xl space-y-5">
       <Link href="/admin/resources" className="text-sm font-semibold text-ink-muted hover:text-ink">
-        Places &amp; staff
+        Places
       </Link>
       <h1 className="text-[2.125rem] md:text-[2.75rem]">{resource.name}</h1>
       <Card>

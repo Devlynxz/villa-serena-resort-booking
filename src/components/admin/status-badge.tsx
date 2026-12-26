@@ -27,4 +27,10 @@ export function StatusBadge({ status }: { status: BookingStatus }) {
   );
 }
 
+const METHOD_LABEL: Record<string, string> = { cash: "Cash", bank_transfer: "Bank transfer", gcash: "GCash", maya: "Maya", paymaya: "Maya", card: "Card", other: "Other" };
+/** Providers send their own method names; unknown ones are shown as they come. */
+export const methodLabel = (method: string) => METHOD_LABEL[method] ?? method.replaceAll("_", " ");
+
+export const PROVIDER_LABEL = { PAYMONGO: "PayMongo", STRIPE: "Stripe", MANUAL: "At the desk" } as const;
+
 export const SOURCE_LABEL = { ONLINE: "Online", WALK_IN: "Walk-in", MESSAGE: "Message" } as const;

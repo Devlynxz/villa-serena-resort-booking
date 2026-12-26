@@ -68,7 +68,7 @@ export default async function PricingPage() {
               <AdminField name="startDate" label="From" type="date" required />
               <AdminField name="endDate" label="To (inclusive)" type="date" required />
               <AdminField name="offeringId" label="Package" type="select" options={[{ value: "", label: "All packages" }, ...offerings.map((o) => ({ value: o.id, label: o.name }))]} />
-              <AdminField name="resourceId" label="Place or staff" type="select" options={[{ value: "", label: "Everywhere" }, ...resources.map((r) => ({ value: r.id, label: r.name }))]} />
+              <AdminField name="resourceId" label="Place" type="select" options={[{ value: "", label: "Everywhere" }, ...resources.map((r) => ({ value: r.id, label: r.name }))]} />
               <AdminField
                 name="rule"
                 label="Rate"

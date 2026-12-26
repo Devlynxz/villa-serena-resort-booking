@@ -1,5 +1,7 @@
 # Villa Serena: the resort booking system
 
+> **Changed later on 2026-12-26:** the court and salon samples were moved to their own project, `../reserva-court-salon`. Where this document says they stay in the code, that no longer applies.
+
 **Status:** approved 2026-12-26
 **Date:** 2026-12-26
 

@@ -31,19 +31,26 @@ async function monthOccupancy(first: LocalDate, last: LocalDate, timeZone: strin
   return occupancy({ from: first, to: last, timeZone, resourceIds, hours, spans });
 }
 
-async function collected(from: Date, to: Date, currency: string) {
+async function collected(from: Date, to: Date, { timezone, currency }: { timezone: string; currency: string }) {
   const payments = await db.payment.findMany({
     where: { status: "SUCCEEDED", createdAt: { gte: from, lt: to } },
-    select: { amount: true, method: true, provider: true },
+    select: { amount: true, method: true, createdAt: true },
   });
   const byMethod = new Map<string, string[]>();
-  for (const p of payments) byMethod.set(p.method, [...(byMethod.get(p.method) ?? []), p.amount.toString()]);
+  const byDay = new Map<LocalDate, string[]>();
+  for (const p of payments) {
+    byMethod.set(p.method, [...(byMethod.get(p.method) ?? []), p.amount.toString()]);
+    const day = localDateOf(p.createdAt, timezone);
+    byDay.set(day, [...(byDay.get(day) ?? []), p.amount.toString()]);
+  }
   return {
     total: toAmountString(sum(payments.map((p) => p.amount.toString())), currency),
     count: payments.length,
     byMethod: [...byMethod.entries()]
       .map(([method, amounts]) => ({ method, count: amounts.length, total: toAmountString(sum(amounts), currency) }))
       .sort((a, b) => a.method.localeCompare(b.method)),
+    /** Only days when money came in. */
+    byDay: [...byDay.entries()].map(([date, amounts]) => ({ date, total: toAmountString(sum(amounts), currency) })).sort((a, b) => a.date.localeCompare(b.date)),
   };
 }
 
@@ -159,6 +166,16 @@ export async function todayData(now: Date, settings: { timezone: string; currenc
   };
 }
 
+/** How many groups are on site and how many still arrive today. Counts only: the demo's sign-in page shows them. */
+export async function groupsToday(now: Date, timeZone: string): Promise<{ here: number; toArrive: number }> {
+  const tomorrow = zonedToUtc(addDays(localDateOf(now, timeZone), 1), 0, timeZone);
+  const [here, toArrive] = await Promise.all([
+    db.booking.count({ where: { status: "CONFIRMED", startAt: { lte: now }, endAt: { gt: now } } }),
+    db.booking.count({ where: { status: "CONFIRMED", startAt: { gt: now, lt: tomorrow } } }),
+  ]);
+  return { here, toArrive };
+}
+
 export async function monthReport(month: string, settings: { timezone: string; currency: string }) {
   const tz = settings.timezone;
   const { first, last } = monthBounds(month);
@@ -168,19 +185,25 @@ export async function monthReport(month: string, settings: { timezone: string; c
   const [bookings, received, occupancyResult] = await Promise.all([
     db.booking.findMany({
       where: { startAt: { gte: from, lt: to } },
-      select: { status: true, totalAmount: true, offering: { select: { name: true } } },
+      select: { status: true, source: true, startAt: true, totalAmount: true, offering: { select: { name: true } }, resource: { select: { name: true } } },
     }),
-    collected(from, to, settings.currency),
+    collected(from, to, settings),
     monthOccupancy(first, last, tz),
   ]);
 
   const byStatus = new Map<string, number>();
   const byOffering = new Map<string, { count: number; amounts: string[] }>();
+  const byPlace = new Map<string, Set<LocalDate>>();
+  const bySource = new Map<string, number>();
   for (const b of bookings) {
     byStatus.set(b.status, (byStatus.get(b.status) ?? 0) + 1);
+    if (b.status === "CONFIRMED" || b.status === "COMPLETED") {
+      byPlace.set(b.resource.name, (byPlace.get(b.resource.name) ?? new Set()).add(localDateOf(b.startAt, tz)));
+    }
     if (b.status === "CONFIRMED" || b.status === "COMPLETED" || b.status === "NO_SHOW") {
       const entry = byOffering.get(b.offering.name) ?? { count: 0, amounts: [] };
       entry.count++;
+      bySource.set(b.source, (bySource.get(b.source) ?? 0) + 1);
       entry.amounts.push(b.totalAmount.toString());
       byOffering.set(b.offering.name, entry);
     }
@@ -195,6 +218,10 @@ export async function monthReport(month: string, settings: { timezone: string; c
     last,
     totalBookings: bookings.length,
     byStatus: Object.fromEntries(byStatus),
+    /** Bookings that count toward the package totals, by where they came from. */
+    bySource: Object.fromEntries(bySource),
+    /** Days with at least one arrival, per place that had any. */
+    daysInUse: [...byPlace.entries()].map(([name, days]) => ({ name, days: days.size })).sort((a, b) => b.days - a.days || a.name.localeCompare(b.name)),
     offerings,
     booked: toAmountString(sum(offerings.map((o) => o.booked)), settings.currency),
     collected: received,

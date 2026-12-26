@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SOURCE_LABEL, STATUS_LABEL, StatusBadge } from "@/components/admin/status-badge";
-import { Input, Select, Table, TableEmpty, TBody, Td, Th, THead, Tr, buttonStyles } from "@/components/ui";
+import { Input, Select, buttonStyles } from "@/components/ui";
 import { BOOKING_SOURCES, BOOKING_STATUSES, type BookingSource, type BookingStatus } from "@/lib/booking-status";
 import { isValidLocalDate } from "@/lib/dates";
 import { listBookings } from "@/server/data/admin-bookings";
@@ -26,6 +26,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
   const q = one(params.q)?.slice(0, 100);
   const page = Math.max(1, Number(one(params.page)) || 1);
 
+  const filtered = Boolean(status || source || from || to || q);
   const result = await listBookings({ status, source, from, to, q, page }, f.tz);
   const pageHref = (p: number) => {
     const next = new URLSearchParams();
@@ -41,99 +42,106 @@ export default async function BookingsPage({ searchParams }: { searchParams: Sea
           <h1 className="text-[2.125rem] md:text-[2.75rem]">Bookings</h1>
           <p className="text-ink-muted">
             {result.total} {result.total === 1 ? "booking" : "bookings"}
+            {filtered && (
+              <>
+                {" found. "}
+                <Link href="/admin/bookings" className="font-semibold text-brand-ink underline underline-offset-4">
+                  Show all
+                </Link>
+              </>
+            )}
           </p>
         </div>
         <Link href="/admin/bookings/new" className={buttonStyles()}>
-          New booking
+          Add a booking
         </Link>
       </div>
 
-      <form className="grid gap-3 rounded-card border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-6" role="search">
-        <label className="space-y-1 lg:col-span-2">
-          <span className="text-sm font-semibold">Search</span>
-          <Input name="q" defaultValue={q} placeholder="Reference, name, email or phone" />
-        </label>
-        <label className="space-y-1">
-          <span className="text-sm font-semibold">Status</span>
-          <Select name="status" defaultValue={status ?? ""}>
-            <option value="">Any</option>
-            {BOOKING_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABEL[s]}
-              </option>
-            ))}
-          </Select>
-        </label>
-        <label className="space-y-1">
-          <span className="text-sm font-semibold">Source</span>
-          <Select name="source" defaultValue={source ?? ""}>
-            <option value="">Any</option>
-            {BOOKING_SOURCES.map((s) => (
-              <option key={s} value={s}>
-                {SOURCE_LABEL[s]}
-              </option>
-            ))}
-          </Select>
-        </label>
-        <label className="space-y-1">
-          <span className="text-sm font-semibold">From</span>
-          <Input type="date" name="from" defaultValue={from} />
-        </label>
-        <label className="space-y-1">
-          <span className="text-sm font-semibold">To</span>
-          <Input type="date" name="to" defaultValue={to} />
-        </label>
-        <div className="flex gap-2 sm:col-span-2 lg:col-span-6">
+      <form role="search" className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem_auto]">
+          <label>
+            <span className="sr-only">Search bookings</span>
+            <Input type="search" name="q" defaultValue={q} placeholder="Name, code, email or phone" />
+          </label>
+          <label>
+            <span className="sr-only">Status</span>
+            <Select name="status" defaultValue={status ?? ""}>
+              <option value="">Every status</option>
+              {BOOKING_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {STATUS_LABEL[s]}
+                </option>
+              ))}
+            </Select>
+          </label>
           <button type="submit" className={buttonStyles({ variant: "secondary" })}>
-            Filter
+            Search
           </button>
-          <Link href="/admin/bookings" className={buttonStyles({ variant: "ghost" })}>
-            Clear
-          </Link>
         </div>
+        <details open={Boolean(source || from || to)}>
+          <summary className="inline-flex min-h-10 cursor-pointer items-center font-semibold text-brand-ink underline underline-offset-4">Dates and how they booked</summary>
+          <div className="mt-2 grid gap-3 sm:grid-cols-3">
+            <label className="space-y-1">
+              <span className="text-sm font-semibold">Arriving from</span>
+              <Input type="date" name="from" defaultValue={from} />
+            </label>
+            <label className="space-y-1">
+              <span className="text-sm font-semibold">Arriving until</span>
+              <Input type="date" name="to" defaultValue={to} />
+            </label>
+            <label className="space-y-1">
+              <span className="text-sm font-semibold">How they booked</span>
+              <Select name="source" defaultValue={source ?? ""}>
+                <option value="">Any way</option>
+                {BOOKING_SOURCES.map((s) => (
+                  <option key={s} value={s}>
+                    {SOURCE_LABEL[s]}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          </div>
+        </details>
       </form>
 
-      <Table label="Bookings">
-        <THead>
-          <tr>
-            <Th>Reference</Th>
-            <Th>When</Th>
-            <Th>Customer</Th>
-            <Th>Package</Th>
-            <Th>Status</Th>
-            <Th className="text-right">Paid / total</Th>
-          </tr>
-        </THead>
-        <TBody>
-          {result.rows.length === 0 && <TableEmpty colSpan={6}>No bookings match these filters.</TableEmpty>}
+      {result.rows.length === 0 ? (
+        <p className="border-y border-line py-6">
+          {filtered ? "No bookings match. Try a different name or code." : "No bookings yet. They show here as soon as someone books."}
+        </p>
+      ) : (
+        <ul className="border-b border-line">
           {result.rows.map((b) => (
-            <Tr key={b.id}>
-              <Td>
-                <Link href={`/admin/bookings/${b.id}`} className="font-semibold tabular-nums underline-offset-4 hover:underline">
+            <li key={b.id}>
+              <Link
+                href={`/admin/bookings/${b.id}`}
+                className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-t border-line py-3.5 hover:bg-surface-muted md:grid-cols-[7.5rem_minmax(0,1.2fr)_minmax(0,1.3fr)_8rem_10.5rem] md:items-center md:px-2"
+              >
+                <span className="num order-2 text-right md:order-none md:text-left">
                   {b.referenceCode}
-                </Link>
-                <span className="block text-xs text-ink-muted">{SOURCE_LABEL[b.source]}</span>
-              </Td>
-              <Td className="tabular-nums">{f.when(b.startAt)}</Td>
-              <Td>
-                {b.customerName}
-                <span className="block text-xs text-ink-muted">{b.customerEmail}</span>
-              </Td>
-              <Td>
-                {b.offeringName}
-                <span className="block text-xs text-ink-muted">{b.resourceName}</span>
-              </Td>
-              <Td>
-                <StatusBadge status={b.status} />
-              </Td>
-              <Td numeric>
-                {f.money(b.amountPaid, b.currency)}
-                <span className="block text-xs text-ink-muted">of {f.money(b.totalAmount, b.currency)}</span>
-              </Td>
-            </Tr>
+                  <span className="block font-sans text-sm font-normal text-ink-muted">{SOURCE_LABEL[b.source]}</span>
+                </span>
+                <span className="order-1 min-w-0 md:order-none">
+                  <b className="block truncate">{b.customerName}</b>
+                  <span className="block truncate text-sm text-ink-muted">{b.customerEmail}</span>
+                </span>
+                <span className="order-3 min-w-0 md:order-none">
+                  {b.offeringName}, {f.when(b.startAt)}
+                  <span className="block text-sm text-ink-muted">
+                    {b.resourceName}, {b.guestCount} {b.guestCount === 1 ? "guest" : "guests"}
+                  </span>
+                </span>
+                <span className="order-4 text-right">
+                  {f.money(b.amountPaid, b.currency)}
+                  <span className="block text-sm text-ink-muted">of {f.money(b.totalAmount, b.currency)}</span>
+                </span>
+                <span className="order-5 md:order-none">
+                  <StatusBadge status={b.status} />
+                </span>
+              </Link>
+            </li>
           ))}
-        </TBody>
-      </Table>
+        </ul>
+      )}
 
       {result.pages > 1 && (
         <nav aria-label="Pages" className="flex items-center justify-between gap-3">

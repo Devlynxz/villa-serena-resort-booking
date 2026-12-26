@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge, type BadgeTone, Photo, buttonStyles, cssVars } from "@/components/ui";
-import { localMinuteOf } from "@/lib/dates";
-import { dayMarks, dayPosition } from "@/lib/day-chart";
+import { DayStrip } from "@/components/day-strip";
+import { Badge, type BadgeTone, Photo, buttonStyles } from "@/components/ui";
 import { formatClock, formatLongDate } from "@/lib/display";
 import { formatMoney, money } from "@/lib/money";
 import { normalizeReferenceCode } from "@/lib/reference-code";
@@ -136,7 +135,7 @@ function Ticket({
           </div>
         )}
 
-        {booking.offeringMode === "WINDOW" && <DayStrip booking={booking} timeZone={tz} />}
+        {booking.offeringMode === "WINDOW" && <DayStrip startAt={booking.startAt} endAt={booking.endAt} label={booking.offeringName} timeZone={tz} locale={LOCALE} className="mt-6" />}
 
         <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 [&>dd]:break-words [&>dt]:text-ink-muted">
           <dt>{booking.offeringMode === "WINDOW" ? "Stay" : "Service"}</dt>
@@ -184,28 +183,6 @@ function Ticket({
         </p>
       </article>
     </main>
-  );
-}
-
-/** The stay on its day, from the same chart as the home page. The dates and times are also in the list below. */
-function DayStrip({ booking, timeZone }: { booking: CustomerBookingView; timeZone: string }) {
-  const minutes = (booking.endAt.getTime() - booking.startAt.getTime()) / 60_000;
-  const { start, end } = dayPosition(localMinuteOf(booking.startAt, timeZone), minutes);
-  return (
-    <div className="mt-6" aria-hidden="true">
-      <div className="sky day-strip">
-        <b className="anim-grow" style={cssVars({ s: start, e: end })}>
-          {booking.offeringName}
-        </b>
-      </div>
-      <div className="day-labels">
-        {dayMarks(LOCALE).map((m) => (
-          <span key={m.at} style={cssVars({ s: m.at })}>
-            {m.label}
-          </span>
-        ))}
-      </div>
-    </div>
   );
 }
 

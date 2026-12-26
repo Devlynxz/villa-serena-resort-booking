@@ -16,7 +16,7 @@ const OfferingForm = dynamic(() => import("../offering-form").then((m) => m.Offe
   loading: () => <div className="h-96 animate-pulse rounded-card bg-surface-muted" />,
 });
 
-export const metadata: Metadata = { title: "Edit package or service", robots: { index: false } };
+export const metadata: Metadata = { title: "Edit package", robots: { index: false } };
 
 export default async function EditOfferingPage({ params }: { params: Promise<{ id: string }> }) {
   await requireArea("offerings");
@@ -26,7 +26,7 @@ export default async function EditOfferingPage({ params }: { params: Promise<{ i
   return (
     <div className="max-w-3xl space-y-5">
       <Link href="/admin/offerings" className="text-sm font-semibold text-ink-muted hover:text-ink">
-        Packages &amp; services
+        Packages
       </Link>
       <h1 className="text-[2.125rem] md:text-[2.75rem]">{offering.name}</h1>
       <Card>

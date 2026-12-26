@@ -30,17 +30,17 @@ export function ReservaLogo({ height, label, className, onDark = false }: { heig
   );
 }
 
-/** Sits in the dark footer, in both themes. */
-export function PoweredByReserva({ className }: { className?: string }) {
+/** Made for the dark footer; pass `onDark={false}` on a page or card. */
+export function PoweredByReserva({ className, onDark = true }: { className?: string; onDark?: boolean }) {
   return (
     <a
       href="https://github.com/Devlynxz/reserva"
       target="_blank"
       rel="noopener noreferrer"
-      className={cn("inline-flex items-center gap-1.5 text-sm text-leaf-muted hover:text-white", className)}
+      className={cn("inline-flex items-center gap-1.5 text-sm", onDark ? "text-leaf-muted hover:text-white" : "text-ink-muted hover:text-ink", className)}
     >
       Powered by
-      <ReservaLogo height={20} label="Reserva" onDark />
+      <ReservaLogo height={20} label="Reserva" onDark={onDark} />
     </a>
   );
 }

@@ -1,6 +1,6 @@
 import { beforeEach, expect, it } from "vitest";
 import { addMinutes } from "@/lib/dates";
-import { getPublicAvailability } from "@/server/data/availability";
+import { getPublicAvailability, openCounts } from "@/server/data/availability";
 import { createBlockedPeriod } from "@/server/data/blocked-periods";
 import { createBooking } from "@/server/data/bookings";
 import {
@@ -71,5 +71,36 @@ describeDb("getPublicAvailability", () => {
 
   it("returns null for an unknown or inactive offering", async () => {
     expect(await getPublicAvailability({ offeringSlug: "nope", from: "2030-04-06", to: "2030-04-06" }, { now: NOW })).toBeNull();
+  });
+});
+
+describeDb("openCounts", () => {
+  beforeEach(async () => {
+    await resetDb();
+    await seedSettings();
+  });
+
+  it("counts the places each package can still be sold at, as staff may sell them", async () => {
+    const villa = await createResource({ name: "Villa", sortOrder: 1 });
+    const cottage = await createResource({ name: "Cottage", sortOrder: 2 });
+    const both = [villa.id, cottage.id];
+    const day = await createWindowOffering({ resourceIds: both, startMinute: 8 * 60, endMinute: 17 * 60, slug: "day" });
+    const long = await createWindowOffering({ resourceIds: both, startMinute: 14 * 60, endMinute: 12 * 60, slug: "long" });
+    await createBooking(
+      { offering: { id: long.id }, resourceId: villa.id, date: "2030-04-02", guestCount: 4, customer: customer(), source: "WALK_IN" },
+      { now: NOW },
+    );
+    await createBlockedPeriod({ resourceId: cottage.id, startAt: at("2030-04-04", "00:00"), endAt: at("2030-04-05", "00:00") }, { now: NOW });
+
+    const counts = async (now: Date, from = "2030-04-01", to = "2030-04-04") =>
+      Object.fromEntries((await openCounts(from, to, { now })).map((o) => [o.offeringId, o.days.map((d) => d.open)]));
+
+    const morning = await counts(at("2030-04-01", "07:55"));
+    expect(morning[day.id]).toEqual([2, 1, 1, 1]); // 2 Apr overlaps the arrival, 3 Apr the departure, 4 Apr the block
+    expect(morning[long.id]).toEqual([2, 1, 1, 1]);
+    // Once a stay has started it can't be sold, but five minutes before it still could be.
+    expect((await counts(at("2030-04-01", "08:01")))[day.id]![0]).toBeNull();
+    // Staff aren't held to the website's booking horizon.
+    expect((await counts(NOW, "2032-04-01", "2032-04-01"))[day.id]).toEqual([2]);
   });
 });

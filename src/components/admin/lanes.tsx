@@ -69,17 +69,23 @@ export function LaneChart({
         const i = row.get(b.resourceId);
         if (!at || i === undefined) return null;
         const guests = `${b.guestCount} ${b.guestCount === 1 ? "guest" : "guests"}`;
+        // Too narrow for a name: say how many are coming, and leave the rest to the title and screen readers.
+        const narrow = at.end - at.start < (compact ? 0.1 : 0.25);
+        const full = `${b.customerName}, ${b.offeringName}, ${guests}. ${STATUS_LABEL[b.status]}`;
         return (
           <li key={b.id}>
             <Link
               href={`/admin/bookings/${b.id}`}
               className="lane-bar"
               data-state={barState(b, now)}
-              title={`${b.customerName}, ${b.offeringName}, ${guests}. ${STATUS_LABEL[b.status]}`}
+              title={full}
               style={cssVars({ i, s: at.start, e: at.end })}
             >
-              <b>{compact ? b.customerName.split(" ")[0] : b.customerName}</b>
-              {compact ? guests : `${b.offeringName}, ${guests}`}
+              <span className="sr-only">{full}</span>
+              <b aria-hidden="true">{compact ? (narrow ? b.guestCount : b.customerName.split(" ")[0]) : b.customerName}</b>
+              <span aria-hidden="true" className="block truncate">
+                {narrow ? (compact ? "pax" : `${b.guestCount} pax`) : compact ? guests : `${b.offeringName}, ${guests}`}
+              </span>
             </Link>
           </li>
         );
@@ -94,7 +100,7 @@ export function LaneChart({
 /** Wide charts scroll sideways inside their own frame, never the page. */
 export function ChartScroll({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="-mx-5 overflow-x-auto px-5 md:-mx-8 md:px-8 lg:mx-0 lg:px-0">
+    <div role="region" aria-label={label} tabIndex={0} className="relative -mx-5 overflow-x-auto px-5 md:-mx-8 md:px-8 lg:mx-0 lg:px-0">
       {children}
     </div>
   );

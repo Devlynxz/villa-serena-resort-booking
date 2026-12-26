@@ -15,14 +15,14 @@ export default async function OfferingsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[2.125rem] md:text-[2.75rem]">Packages &amp; services</h1>
+          <h1 className="text-[2.125rem] md:text-[2.75rem]">Packages</h1>
           <p className="max-w-prose text-ink-muted">What customers choose when they book, with its timing and price.</p>
         </div>
         <Link href="/admin/offerings/new" className={buttonStyles()}>
           Add
         </Link>
       </div>
-      <Table label="Packages and services">
+      <Table label="Packages">
         <THead>
           <tr>
             <Th>Name</Th>
@@ -33,7 +33,7 @@ export default async function OfferingsPage() {
           </tr>
         </THead>
         <TBody>
-          {offerings.length === 0 && <TableEmpty colSpan={5}>Nothing yet. Add a package or service.</TableEmpty>}
+          {offerings.length === 0 && <TableEmpty colSpan={5}>Nothing yet. Add a package.</TableEmpty>}
           {offerings.map((o) => (
             <Tr key={o.id}>
               <Td>

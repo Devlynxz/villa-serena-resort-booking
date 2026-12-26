@@ -13,14 +13,14 @@ export default async function ResourcesPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[2.125rem] md:text-[2.75rem]">Places &amp; staff</h1>
+          <h1 className="text-[2.125rem] md:text-[2.75rem]">Places</h1>
           <p className="max-w-prose text-ink-muted">What customers book: a villa, a cottage, a hall, or a person. Each can take one booking at a time.</p>
         </div>
         <Link href="/admin/resources/new" className={buttonStyles()}>
           Add
         </Link>
       </div>
-      <Table label="Places and staff">
+      <Table label="Places">
         <THead>
           <tr>
             <Th>Name</Th>
@@ -31,7 +31,7 @@ export default async function ResourcesPage() {
           </tr>
         </THead>
         <TBody>
-          {resources.length === 0 && <TableEmpty colSpan={5}>Nothing yet. Add the first place or staff member.</TableEmpty>}
+          {resources.length === 0 && <TableEmpty colSpan={5}>Nothing yet. Add the first place.</TableEmpty>}
           {resources.map((r) => (
             <Tr key={r.id}>
               <Td>

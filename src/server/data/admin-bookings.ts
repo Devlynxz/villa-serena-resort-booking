@@ -135,6 +135,7 @@ export async function getBookingDetail(id: string) {
     endAt: b.endAt,
     holdExpiresAt: b.holdExpiresAt,
     offeringName: b.offering.name,
+    offeringMode: b.offering.mode,
     resourceName: b.resource.name,
     resourceType: b.resource.type,
     customerName: b.customerName,
