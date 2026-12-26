@@ -1,6 +1,6 @@
 # Reserva — Phase 0 plan
 
-Status: proposal for review. No code yet. Everything here is subject to the "Changes to CLAUDE.md" section at the bottom — accept or reject those first, then Phase 1 starts.
+Status: proposal for review. No code yet. Everything here is subject to the "Changes to the project rules" section at the bottom — accept or reject those first, then Phase 1 starts.
 
 Quality bar: KitaFlux — pure tested `lib/`, one data-access layer (`server/data/*`), one state machine, `Decimal` money with `ROUND_HALF_UP`, concurrency-safe writes proven by a 20-way race test, per-request CSP nonce in `src/proxy.ts`, DB suites auto-skip without `DATABASE_URL`, README that explains *why*.
 
@@ -687,7 +687,7 @@ Data layer: `transitionBooking(tx, id, to, actor, note)` is the **only** code th
 
 ---
 
-## 7. Folder layout (additions to CLAUDE.md in bold)
+## 7. Folder layout (additions to the project rules in bold)
 
 ```
 src/app/(public)/ (auth)/ (admin)/admin/ api/
@@ -710,7 +710,7 @@ reserva.config.ts
 
 ---
 
-## 8. Changes I'd make to CLAUDE.md
+## 8. Changes I'd make to the project rules
 
 Ordered by impact. The first five are correctness or security issues. The rest are refinements.
 
@@ -736,7 +736,7 @@ Ordered by impact. The first five are correctness or security issues. The rest a
 
 11. **Config vs Settings precedence.** State it explicitly: `Settings` (DB) is the runtime source of truth and ADMIN edits it. `reserva.config.ts` holds build-time things (fonts, OG fallback, preset, feature flags) and **seeds** `Settings`.
 
-12. **Prisma 7 / Neon specifics** (for CLAUDE.md's Stack section). URLs move out of `schema.prisma` into `prisma.config.ts`. The Neon Marketplace integration sets `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct). Use the latter for migrations. The generated client goes to `src/generated/prisma` (gitignored).
+12. **Prisma 7 / Neon specifics** (for the Stack section). URLs move out of `schema.prisma` into `prisma.config.ts`. The Neon Marketplace integration sets `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct). Use the latter for migrations. The generated client goes to `src/generated/prisma` (gitignored).
 
 13. **Timezone library.** Add `@date-fns/tz` (+ `date-fns`) for zone conversion. Native Temporal isn't something to rely on across Vercel runtimes yet.
 

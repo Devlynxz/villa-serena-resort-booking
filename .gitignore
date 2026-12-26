@@ -27,10 +27,5 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
-# local Claude Code state (keep shared project settings)
-.claude/*
-!.claude/settings.json
-!.claude/launch.json
-
 # Playwright MCP scratch output
 .playwright-mcp/
