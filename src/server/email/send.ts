@@ -12,9 +12,14 @@ let client: Resend | null = null;
  * Send one email via Resend. Without RESEND_API_KEY it's a logged no-op, so local dev and
  * clients without email set up keep working. Never throws: callers are booking flows and
  * webhooks, which must not fail because an email didn't go out.
+ * A demo site never sends: its form tells visitors so, and strangers type the addresses.
  */
 export async function sendEmail(message: { to: string; subject: string; react: ReactElement; replyTo?: string }): Promise<SendResult> {
-  const { RESEND_API_KEY, EMAIL_FROM } = env();
+  const { RESEND_API_KEY, EMAIL_FROM, DEMO_MODE } = env();
+  if (DEMO_MODE) {
+    console.info(`[email skipped: demo site] "${message.subject}"`);
+    return { status: "skipped" };
+  }
   if (!RESEND_API_KEY || !EMAIL_FROM) {
     console.info(`[email skipped: RESEND_API_KEY not set] "${message.subject}"`);
     return { status: "skipped" };

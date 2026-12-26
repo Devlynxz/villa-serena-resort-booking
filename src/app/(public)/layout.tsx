@@ -2,8 +2,9 @@ import Link from "next/link";
 import { BusinessBrand } from "@/components/brand/business-brand";
 import { PoweredByReserva } from "@/components/brand/reserva-logo";
 import { buttonStyles } from "@/components/ui";
-import { brandMark } from "@/lib/brand-assets";
+import { brandMark, isBrandAssetUrl } from "@/lib/brand-assets";
 import { mapLink } from "@/lib/contact";
+import { isDemo } from "@/server/demo";
 import { getSettingsOrNull } from "@/server/data/settings";
 import { reservaConfig } from "@reserva/config";
 
@@ -43,17 +44,25 @@ export default async function PublicLayout({ children }: { children: React.React
             covered: "mobile" bars stop at md, "narrow" ones at lg. */}
         <div className="mx-auto grid max-w-6xl gap-6 px-5 pt-10 pb-10 group-has-[[data-action-bar]]/page:pb-28 md:grid-cols-[1.4fr_1fr_1fr] md:gap-10 md:px-8 md:pt-12 md:group-has-[[data-action-bar=mobile]]/page:pb-12 lg:group-has-[[data-action-bar=narrow]]/page:pb-12">
           <div className="space-y-1">
+            {/* The icon, not the logo: logos are drawn for light backgrounds. */}
+            {isBrandAssetUrl(settings?.iconUrl) && (
+              // eslint-disable-next-line @next/next/no-img-element -- owner-uploaded or demo icon
+              <img src={settings.iconUrl} alt="" width={56} height={56} loading="lazy" className="mb-3 size-14 rounded-xl" />
+            )}
             <p className="font-heading text-[1.75rem] text-white">{name}</p>
             {settings?.tagline && <p>{settings.tagline}</p>}
           </div>
           {settings?.address ? (
             <div className="space-y-1">
               <p>{settings.address}</p>
-              <p>
-                <a href={mapLink(settings.address, settings.mapUrl)} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline underline-offset-4">
-                  Open in Google Maps
-                </a>
-              </p>
+              {/* A demo's address is made up: a map would show somebody else's business. */}
+              {!isDemo() && (
+                <p>
+                  <a href={mapLink(settings.address, settings.mapUrl)} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline underline-offset-4">
+                    Open in Google Maps
+                  </a>
+                </p>
+              )}
             </div>
           ) : (
             <span className="hidden md:block" />

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm, AdminCheckbox, AdminField } from "@/components/admin/action-form";
+import { DemoNote } from "@/components/demo-note";
 import { isValidLocalDate, localDateOf } from "@/lib/dates";
 import { describeSchedule } from "@/lib/display";
 import { createManualBookingAction } from "@/server/actions/admin/bookings";
 import { listPublicOfferings } from "@/server/data/public";
+import { isDemo } from "@/server/demo";
 import { requireArea } from "@/server/session";
 import { adminFormat } from "../../_shared/format";
 
@@ -63,6 +65,7 @@ export default async function NewBookingPage({ searchParams }: { searchParams: S
           </fieldset>
           <fieldset className="min-w-0 space-y-4">
             <legend className="mb-4 font-heading text-[1.375rem]">The guest</legend>
+            {isDemo() && <DemoNote>This is a demo. Please make up a guest. Other visitors can see what you enter until the nightly reset.</DemoNote>}
             <AdminField
               name="source"
               label="How did they book?"

@@ -177,7 +177,7 @@ The full step-by-step checklist — every environment variable, webhooks, Innges
 
 Preview deployments use their own URL for sign-in, email links and checkout returns, so testing a preview never sends anyone to production.
 
-**Demo deployments** set `DEMO_MODE=true`: a banner on every page and "Try it as the owner / as staff" buttons on the sign-in page, with settings and team changes locked. Never enable it on a real client's site — anyone could sign in as the owner.
+**Demo deployments** set `DEMO_MODE=true`: a banner on every page and "Try it as the owner / as staff" buttons on the sign-in page, with settings and team changes locked. Never enable it on a real client's site — anyone could sign in as the owner. The sample data is put back every night; setup is in [docs/DEMO.md](docs/DEMO.md).
 
 ## Launching for a new client
 

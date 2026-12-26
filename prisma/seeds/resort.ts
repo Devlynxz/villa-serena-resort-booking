@@ -41,11 +41,12 @@ export const resort: SeedPresetDefinition = {
     leadTimeMin: 120,
     maxAdvanceDays: 180,
     contactEmail: "hello@villaserena.example",
-    contactPhone: "+63 917 555 0142",
+    contactPhone: "+63 900 000 0000",
     address: "Purok 3, Brgy. Pansol, Calamba, Laguna",
     heroImageUrl: "/demo/resort/hero.jpg",
     logoUrl: "/demo/resort/logo.png",
     iconUrl: "/demo/resort/icon.png",
+    showPoweredBy: false,
     policies:
       "A 50% deposit confirms your booking; the balance is paid on arrival. Cancel at least 7 days before check-in to move your deposit to another date.",
     content: {
@@ -138,6 +139,14 @@ export const resort: SeedPresetDefinition = {
     return [{ label: "Holy Week", startDate: holyWeek.start, endDate: holyWeek.end, multiplier: "1.5" }];
   },
   blocks: [{ resourceKey: "kubo-cottage", dayOffset: 12, reason: "Pool resurfacing" }],
+  // Guests leaving this morning, here today and arriving tonight. The villa stays open tonight.
+  stays: [
+    { offeringKey: "overnight", resourceKey: "kubo-cottage", dayOffset: -1, booked: "deposit-paid" },
+    { offeringKey: "day-tour", resourceKey: "main-pool-villa", dayOffset: 0, booked: "deposit-paid" },
+    { offeringKey: "overnight", resourceKey: "kubo-cottage", dayOffset: 0, booked: "deposit-paid" },
+    { offeringKey: "hall-event", resourceKey: "function-hall", dayOffset: 1, booked: "deposit-paid" },
+    { offeringKey: "overnight", resourceKey: "main-pool-villa", dayOffset: 2, booked: "waiting-for-deposit" },
+  ],
   users: {
     admin: { name: "Carmela Reyes", email: "owner@villaserena.example" },
     staff: { name: "Jun Dela Cruz", email: "frontdesk@villaserena.example" },

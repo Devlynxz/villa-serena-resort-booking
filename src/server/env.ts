@@ -65,6 +65,12 @@ const envSchema = z
       need("STRIPE_SECRET_KEY", "PAYMENT_PROVIDER=stripe");
       need("STRIPE_WEBHOOK_SECRET", "PAYMENT_PROVIDER=stripe");
     }
+    // The demo banner promises that no real money is taken.
+    if (env.DEMO_MODE) {
+      for (const key of ["PAYMONGO_SECRET_KEY", "STRIPE_SECRET_KEY"] as const) {
+        if (env[key]?.includes("_live_")) ctx.addIssue({ code: "custom", path: [key], message: "must be a test key when DEMO_MODE=true" });
+      }
+    }
     if (env.RESEND_API_KEY) need("EMAIL_FROM", "RESEND_API_KEY is set");
   });
 

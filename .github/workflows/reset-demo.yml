@@ -1,0 +1,36 @@
+# Puts the Villa Serena demo back every night: wipes the demo database and seeds it again.
+# It lives here, not in the app, so no client's site ever contains code that can erase data.
+# SEED_DEMO_ONLY makes the seed refuse any database that isn't the demo. Setup: docs/DEMO.md
+name: Reset demo
+
+on:
+  schedule:
+    - cron: "17 19 * * *" # 3:17 AM in Manila
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reset-demo
+
+jobs:
+  reset:
+    if: github.repository == 'Devlynxz/reserva'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SEED_PRESET: resort
+      SEED_DEMO_ONLY: "true"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # One transaction: if it fails, the demo keeps yesterday's data. Try once more for a blip.
+      - run: npx tsx prisma/seed.ts || (sleep 30 && npx tsx prisma/seed.ts)
+        env:
+          DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DEMO_DATABASE_URL }}

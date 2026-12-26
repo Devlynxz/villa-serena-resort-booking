@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { DEMO_PAYMENT_NOTE, DemoNote } from "@/components/demo-note";
 import { Button, Field, Icon, Input, Photo, Textarea, cn } from "@/components/ui";
 import { fitsGuests } from "@/lib/capacity";
 import { addDays, formatTime, localDateOf, localMinuteOf, parseTime } from "@/lib/dates";
@@ -191,6 +192,11 @@ export function BookingFlow({ offerings, settings, initial }: { offerings: FlowO
             ? `We'll hold this for ${settings.holdMinutes} minutes while you pay. The booking is confirmed once the payment goes through.`
             : `We'll hold this for ${settings.holdMinutes} minutes. ${settings.businessName} confirms it once your deposit is recorded.`}
         </p>
+        {settings.demo && settings.paymentsEnabled && (
+          <div className="mt-4">
+            <DemoNote>{DEMO_PAYMENT_NOTE}</DemoNote>
+          </div>
+        )}
         {failed && (
           <div role="alert" className="mt-4 space-y-3 rounded-control bg-danger-soft p-4">
             <p className="font-semibold text-danger">{failed.message}</p>
@@ -609,7 +615,7 @@ function DetailsStep({ details, errors, demo, onChange }: { details: Details; er
   const set = (key: keyof Details) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange({ ...details, [key]: e.target.value });
   return (
     <div className="max-w-2xl space-y-5">
-      {demo && <p className="rounded-control bg-sun-soft px-4 py-3">This is a demo. Please don&apos;t use your real name, email or phone.</p>}
+      {demo && <DemoNote>This is a demo. Please don&apos;t use your real name, email or phone. Other visitors can see what you enter until the nightly reset.</DemoNote>}
       <Field label="Full name" required error={errors.name}>
         {(c) => <Input {...c} value={details.name} onChange={set("name")} autoComplete={demo ? "off" : "name"} />}
       </Field>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DayStrip } from "@/components/day-strip";
+import { DEMO_PAYMENT_NOTE, DemoNote } from "@/components/demo-note";
 import { Badge, type BadgeTone, Photo, buttonStyles } from "@/components/ui";
 import { formatClock, formatLongDate } from "@/lib/display";
 import { formatMoney, money } from "@/lib/money";
@@ -8,6 +9,7 @@ import { normalizeReferenceCode } from "@/lib/reference-code";
 import { type CustomerBookingView, findCustomerBooking } from "@/server/data/public";
 import { type BusinessSettings, getSettings } from "@/server/data/settings";
 import { canViewBooking } from "@/server/booking-access";
+import { isDemo } from "@/server/demo";
 import { env } from "@/server/env";
 import { reservaConfig } from "@reserva/config";
 import { HoldCountdown } from "./hold-countdown";
@@ -126,7 +128,18 @@ function Ticket({
               </p>
             )}
             {paymentsEnabled ? (
-              <PayDepositButton reference={booking.referenceCode} token={token} label={`Pay ${fmt(booking.depositAmount)}`} />
+              <>
+                {isDemo() && <DemoNote>{DEMO_PAYMENT_NOTE}</DemoNote>}
+                <PayDepositButton reference={booking.referenceCode} token={token} label={`Pay ${fmt(booking.depositAmount)}`} />
+              </>
+            ) : isDemo() ? (
+              <DemoNote>
+                This is a demo, so there&apos;s nothing to pay. To see what happens next, open the{" "}
+                <Link href="/admin/bookings" className="font-semibold underline underline-offset-4">
+                  staff side
+                </Link>{" "}
+                and record the deposit on this booking.
+              </DemoNote>
             ) : (
               <p className="rounded-control bg-sun-soft px-4 py-3">
                 {contact ? `Contact ${settings.businessName} at ${contact} to pay the ${fmt(booking.depositAmount)} deposit and confirm.` : `${settings.businessName} will tell you how to pay the ${fmt(booking.depositAmount)} deposit.`}
