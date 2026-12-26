@@ -1,6 +1,6 @@
 # Villa Serena: the resort booking system
 
-**Status:** draft, waiting for approval
+**Status:** approved 2026-12-26
 **Date:** 2026-12-26
 
 Items marked **(my call)** were filled in while writing. Change any of them before approving.
