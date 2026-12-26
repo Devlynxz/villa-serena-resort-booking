@@ -18,6 +18,8 @@ export const court: SeedPresetDefinition = {
     contactPhone: "+63 918 555 0199",
     address: "Unit 2, Greenfield Sports Complex, Pasig City",
     heroImageUrl: "/demo/court/hero.jpg",
+    logoUrl: "/demo/court/logo.png",
+    iconUrl: "/demo/court/icon.png",
     policies: "Courts are paid in full when booked. Reschedule up to 24 hours ahead by messaging us. Non-marking shoes only.",
     content: {
       hero: { headline: "Four indoor courts, open 6 AM to 10 PM.", subhead: "Pick a court and an hour. Paddles and balls available to rent." },

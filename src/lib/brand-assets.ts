@@ -4,6 +4,10 @@
 // image host the CSP allows and the only place uploads go, and it means the server never
 // fetches an arbitrary URL (OG image, emails).
 
+// The demo presets ship their own logo and icon as static files (public/demo/<preset>/), so a
+// fresh demo looks like a real business before anyone uploads anything. Same-origin only.
+const DEMO_BRAND = /^\/demo\/[a-z0-9-]+\/(?:logo|icon)\.png$/;
+
 const BLOB_HOST = /^[a-z0-9-]+\.public\.blob\.vercel-storage\.com$/i;
 
 export function isStoredAssetUrl(url: string | null | undefined): url is string {
@@ -16,6 +20,13 @@ export function isStoredAssetUrl(url: string | null | undefined): url is string 
   }
 }
 
+/** A logo or icon the site may show: one on our Blob store, or a demo preset's own file.
+ * Emails and the OG image stay Blob-only (isStoredAssetUrl): they need absolute URLs. */
+export function isBrandAssetUrl(url: string | null | undefined): url is string {
+  if (!url) return false;
+  return DEMO_BRAND.test(url) || isStoredAssetUrl(url);
+}
+
 export type BrandMark =
   | { kind: "logo"; src: string; name: string }
   | { kind: "icon"; src: string; name: string }
@@ -24,8 +35,8 @@ export type BrandMark =
 /** What the header shows for the business: its logo, else its icon and name, else its name. */
 export function brandMark(brand: { businessName: string; logoUrl: string | null; iconUrl: string | null }): BrandMark {
   const name = brand.businessName;
-  if (isStoredAssetUrl(brand.logoUrl)) return { kind: "logo", src: brand.logoUrl, name };
-  if (isStoredAssetUrl(brand.iconUrl)) return { kind: "icon", src: brand.iconUrl, name };
+  if (isBrandAssetUrl(brand.logoUrl)) return { kind: "logo", src: brand.logoUrl, name };
+  if (isBrandAssetUrl(brand.iconUrl)) return { kind: "icon", src: brand.iconUrl, name };
   return { kind: "name", name };
 }
 
@@ -39,7 +50,7 @@ const KIT = "/brand/icons";
 
 /** Favicon, Apple touch icon and manifest icons for the business. */
 export function siteIcons(iconUrl: string | null): SiteIcons {
-  if (isStoredAssetUrl(iconUrl)) {
+  if (isBrandAssetUrl(iconUrl)) {
     // One 512 × 512 PNG (enforced at upload); browsers scale it. Not "maskable": an
     // owner's icon isn't designed with the safe zone that purpose requires.
     return {

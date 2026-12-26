@@ -44,6 +44,8 @@ export const resort: SeedPresetDefinition = {
     contactPhone: "+63 917 555 0142",
     address: "Purok 3, Brgy. Pansol, Calamba, Laguna",
     heroImageUrl: "/demo/resort/hero.jpg",
+    logoUrl: "/demo/resort/logo.png",
+    iconUrl: "/demo/resort/icon.png",
     policies:
       "A 50% deposit confirms your booking; the balance is paid on arrival. Cancel at least 7 days before check-in to move your deposit to another date.",
     content: {

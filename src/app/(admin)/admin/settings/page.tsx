@@ -3,7 +3,7 @@ import { ActionButton } from "@/components/admin/action-button";
 import { PhotoField } from "@/components/admin/photo-field";
 import { ActionForm, AdminCheckbox, AdminCheckboxGroup, AdminField } from "@/components/admin/action-form";
 import { Card, CardBody, CardHeader } from "@/components/ui";
-import { isStoredAssetUrl } from "@/lib/brand-assets";
+import { isBrandAssetUrl } from "@/lib/brand-assets";
 import { removeIconAction, removeLogoAction, saveSettingsAction, uploadIconAction, uploadLogoAction } from "@/server/actions/admin/settings";
 import { removeHeroPhotoAction, uploadHeroPhotoAction } from "@/server/actions/admin/photos";
 import { blobEnabled } from "@/server/blob";
@@ -30,7 +30,7 @@ export default async function SettingsPage() {
         <CardBody className="space-y-4">
           {s.logoUrl && (
             <div className="flex flex-wrap items-center gap-4">
-              {isStoredAssetUrl(s.logoUrl) ? (
+              {isBrandAssetUrl(s.logoUrl) ? (
                 // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded logo of unknown size
                 <img src={s.logoUrl} alt="Current logo" className="h-12 w-auto rounded border border-line bg-surface p-1" />
               ) : (
@@ -73,7 +73,7 @@ export default async function SettingsPage() {
         <CardBody className="space-y-4">
           {s.iconUrl && (
             <div className="flex flex-wrap items-center gap-4">
-              {isStoredAssetUrl(s.iconUrl) ? (
+              {isBrandAssetUrl(s.iconUrl) ? (
                 // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded icon
                 <img src={s.iconUrl} alt="Current app icon" width={48} height={48} className="size-12 rounded-control border border-line bg-surface" />
               ) : (

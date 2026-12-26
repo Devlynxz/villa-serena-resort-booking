@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { isBrandAssetUrl } from "@/lib/brand-assets";
 import { isPhotoUrl } from "@/lib/photos";
 import { court } from "../../../prisma/seeds/court";
 import { resort } from "../../../prisma/seeds/resort";
@@ -33,6 +34,18 @@ describe.each(Object.entries(presets))("%s preset photos", (name, preset) => {
       expect(isPhotoUrl(photo), photo).toBe(true);
       expect(photo.startsWith(`/demo/${name}/`), photo).toBe(true);
       expect(existsSync(`${publicDir}${photo}`), photo).toBe(true);
+    }
+  });
+});
+
+describe.each(Object.entries(presets))("%s preset brand", (name, preset) => {
+  it("has its own logo and app icon, as files that exist", () => {
+    const { logoUrl, iconUrl } = preset.settings;
+    expect(logoUrl).toBe(`/demo/${name}/logo.png`);
+    expect(iconUrl).toBe(`/demo/${name}/icon.png`);
+    for (const url of [logoUrl, iconUrl]) {
+      expect(isBrandAssetUrl(url), url).toBe(true);
+      expect(existsSync(`${publicDir}${url}`), url).toBe(true);
     }
   });
 });

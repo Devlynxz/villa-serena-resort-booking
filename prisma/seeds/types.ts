@@ -64,6 +64,9 @@ export type SeedPresetDefinition = {
     policies: string;
     /** Landing page hero photo, a file in public/demo/<preset>/. */
     heroImageUrl?: string;
+    /** The business's logo and 512 × 512 app icon, public/demo/<preset>/logo.png and icon.png. */
+    logoUrl?: string;
+    iconUrl?: string;
     content: {
       hero: { headline: string; subhead: string };
       amenities: string[];

@@ -12,7 +12,7 @@ export function BusinessBrand({ mark, className }: { mark: BrandMark; className?
         src={mark.src}
         alt={mark.name}
         // A white chip in dark mode so a dark logo never vanishes into the background.
-        className={cn("h-8 w-auto max-w-[11rem] object-contain dark:rounded-md dark:bg-white dark:px-1.5 dark:py-1 sm:max-w-[14rem]", className)}
+        className={cn("h-10 w-auto max-w-[11rem] object-contain dark:rounded-control dark:bg-white dark:px-1.5 dark:py-1 sm:h-11 sm:max-w-[15rem]", className)}
       />
     );
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandMark, isStoredAssetUrl, siteIcons } from "../brand-assets";
+import { brandMark, isBrandAssetUrl, isStoredAssetUrl, siteIcons } from "../brand-assets";
 
 const BLOB = "https://abc123.public.blob.vercel-storage.com/logos/logo-1a2b.png";
 const ICON = "https://abc123.public.blob.vercel-storage.com/icons/icon-3c4d.png";
@@ -22,6 +22,32 @@ describe("isStoredAssetUrl", () => {
     "javascript:alert(1)",
   ])("refuses %s", (url) => {
     expect(isStoredAssetUrl(url)).toBe(false);
+  });
+});
+
+describe("isBrandAssetUrl", () => {
+  it("accepts stored assets and a demo preset's own logo and icon", () => {
+    expect(isBrandAssetUrl(BLOB)).toBe(true);
+    expect(isBrandAssetUrl("/demo/resort/logo.png")).toBe(true);
+    expect(isBrandAssetUrl("/demo/salon/icon.png")).toBe(true);
+  });
+
+  it.each([
+    null,
+    "",
+    "/demo/resort/hero.jpg",
+    "/demo/resort/logo.svg",
+    "/demo/../secret/logo.png",
+    "//evil.example/demo/x/logo.png",
+    "/demo/Resort/logo.png",
+    "/demo/resort/logo.png?x=1",
+    "https://evil.example/demo/resort/logo.png",
+  ])("refuses %s", (url) => {
+    expect(isBrandAssetUrl(url)).toBe(false);
+  });
+
+  it("keeps demo files out of the Blob-only check used by emails and the OG image", () => {
+    expect(isStoredAssetUrl("/demo/resort/logo.png")).toBe(false);
   });
 });
 
@@ -61,6 +87,10 @@ describe("siteIcons", () => {
     expect(icons.icon).toEqual([{ url: ICON, sizes: "512x512", type: "image/png" }]);
     expect(icons.apple).toEqual({ url: ICON, sizes: "512x512" });
     expect(icons.manifest).toEqual([{ src: ICON, sizes: "512x512", type: "image/png" }]);
+  });
+
+  it("uses a demo preset's icon", () => {
+    expect(siteIcons("/demo/court/icon.png").apple).toEqual({ url: "/demo/court/icon.png", sizes: "512x512" });
   });
 
   it("ignores an icon URL that isn't a stored asset", () => {

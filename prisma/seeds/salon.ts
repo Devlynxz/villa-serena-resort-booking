@@ -18,6 +18,8 @@ export const salon: SeedPresetDefinition = {
     contactPhone: "+63 919 555 0123",
     address: "2F Maginhawa Arcade, Teachers Village, Quezon City",
     heroImageUrl: "/demo/salon/hero.jpg",
+    logoUrl: "/demo/salon/logo.png",
+    iconUrl: "/demo/salon/icon.png",
     policies: "A 30% deposit holds your appointment. Arrive 5 minutes early; we hold your slot for 15 minutes.",
     content: {
       hero: { headline: "Choose your stylist, pick a time, done.", subhead: "Cuts, color and treatments, Tuesday to Sunday." },
