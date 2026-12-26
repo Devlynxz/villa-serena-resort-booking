@@ -1,6 +1,6 @@
 # Villa Serena: front-end design plan
 
-**Status:** direction approved 2026-12-26; mockup waiting for approval
+**Status:** direction approved 2026-12-26; clickable prototype waiting for approval
 **Date:** 2026-12-26
 **Goes with:** `2026-12-26-resort-booking-system-design.md`
 
@@ -130,9 +130,19 @@ Laptop                                       Phone
 - **Find my booking:** the form beside a photo, with what to do if the code is lost.
 - **Loading, empty and error states:** the same look, saying what happened and what to do next.
 
-### Admin
+### Staff side
 
-The layout stays. It picks up the new colors, so signing in doesn't feel like a different product.
+Asked for on 2026-12-26: detailed enough to show a client, starting from sign-in.
+
+| Screen | What's new | What it needs beyond styling |
+|---|---|---|
+| Sign in | The resort drawn at the current hour in the business's time zone: sky, sun or moon, lit windows, moving water. Says who is there now | A count of groups on site and arriving. Counts only, and only in demo mode: a real resort shouldn't tell strangers how full it is |
+| Today | The same day chart as the home page, one row per place, with a line for now. Arrivals and departures below, with "Record cash" beside what's owed | A query for stays overlapping today |
+| Calendar | One week, one row per place, each bar as long as the real stay. "Still open" lists what can be sold to a caller | Open counts by stay and day, using the existing availability rules |
+| New bookings | A short notice when one arrives | The page checks for new bookings while it's open |
+| Bookings, booking, add, reports | New look, same functions | Nothing |
+
+Statuses, roles, prices and payments don't change.
 
 ## 6. Photos
 
@@ -148,6 +158,7 @@ One resort needs one set of photos: inland, green, with pools, and one matching 
 | 4 | Home page and the day | The main change |
 | 5 | Booking steps, with the guest limit (Tasks 2 and 3) | Easier booking |
 | 6 | Ticket, find my booking, sign-in, error pages, admin colors | Everything matches |
+| 6b | Staff side: sign-in, today, calendar, notices | The part that sells it to an owner |
 | 7 | New photos | One believable resort |
 | 8 | The rest of the build plan (Tasks 4 to 9) | Live |
 
@@ -166,4 +177,4 @@ One resort needs one set of photos: inland, green, with pools, and one matching 
 
 - New booking features, animation beyond the one described, or a chat widget.
 - A page builder or theme picker for owners.
-- Redesigning the admin's layout.
+- New staff functions beyond the table above.
