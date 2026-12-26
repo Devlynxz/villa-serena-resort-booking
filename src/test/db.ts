@@ -49,10 +49,10 @@ export async function seedSettings(overrides: Partial<Parameters<typeof db.setti
 let counter = 0;
 const unique = (prefix: string) => `${prefix}-${++counter}`;
 
-export async function createResource(data: { name?: string; type?: "SPACE" | "STAFF"; sortOrder?: number } = {}) {
+export async function createResource(data: { name?: string; type?: "SPACE" | "STAFF"; sortOrder?: number; capacity?: number } = {}) {
   const name = data.name ?? unique("resource");
   return db.resource.create({
-    data: { name, slug: unique(name.toLowerCase().replace(/\s+/g, "-")), type: data.type ?? "SPACE", sortOrder: data.sortOrder ?? 0 },
+    data: { name, slug: unique(name.toLowerCase().replace(/\s+/g, "-")), type: data.type ?? "SPACE", sortOrder: data.sortOrder ?? 0, capacity: data.capacity },
   });
 }
 

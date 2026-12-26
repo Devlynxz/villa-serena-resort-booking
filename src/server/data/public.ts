@@ -1,5 +1,6 @@
 import "server-only";
 import { type BookingStatus, isHoldExpired } from "@/lib/booking-status";
+import { groupLimit } from "@/lib/capacity";
 import type { PriceBreakdown } from "@/lib/pricing";
 import { db } from "./db";
 
@@ -58,13 +59,17 @@ export async function listPublicOfferings(): Promise<PublicOffering[]> {
     durationMin: o.durationMin,
     basePrice: o.basePrice.toString(),
     weekendPrice: o.weekendPrice?.toString() ?? null,
-    includedGuests: o.includedGuests,
-    maxGuests: o.maxGuests,
+    includedGuests: Math.min(o.includedGuests, sizeLimit(o)),
+    maxGuests: sizeLimit(o),
     extraGuestFee: o.extraGuestFee.toString(),
     photoUrl: o.photoUrl,
     resources: o.resources,
   }));
 }
+
+/** Never advertise a group that no place can hold. */
+const sizeLimit = (o: { maxGuests: number; resources: { capacity: number | null }[] }) =>
+  groupLimit(o.maxGuests, o.resources.map((r) => r.capacity));
 
 /** What the customer who made a booking may see about it. No internal notes, no audit trail. */
 export type CustomerBookingView = {

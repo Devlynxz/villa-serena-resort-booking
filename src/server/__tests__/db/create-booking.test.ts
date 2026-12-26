@@ -1,4 +1,4 @@
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { addMinutes } from "@/lib/dates";
 import { createBooking, sweepExpiredHolds } from "@/server/data/bookings";
 import { BookingConflictError, BookingInputError, isExclusionViolation } from "@/server/data/errors";
@@ -246,6 +246,58 @@ describeDb("createBooking", () => {
       );
     }
     expect(await db.booking.count()).toBe(0);
+  });
+
+  describe("places hold a limited number of guests", () => {
+    async function overnight(options: { cottageOnly?: boolean; cottageFirst?: boolean } = {}) {
+      const villa = await createResource({ name: "Main Pool Villa", capacity: 30, sortOrder: 0 });
+      const cottage = await createResource({ name: "Kubo Cottage", capacity: 12, sortOrder: options.cottageFirst ? -1 : 1 });
+      const offering = await createWindowOffering({
+        resourceIds: options.cottageOnly ? [cottage.id] : [villa.id, cottage.id],
+        startMinute: H(19),
+        endMinute: H(7),
+        maxGuests: 25,
+      });
+      const book = (resourceId: string, guestCount: number, source: "ONLINE" | "WALK_IN" = "ONLINE") =>
+        createBooking({ offering: { id: offering.id }, resourceId, date: "2030-04-06", guestCount, customer: customer(), source }, { now: NOW });
+      return { villa, cottage, book };
+    }
+
+    it("refuses a group larger than the chosen place, whoever books it", async () => {
+      const { cottage, book } = await overnight();
+      const refusal = {
+        code: "invalid_guests",
+        message: "Kubo Cottage holds up to 12 guests. Choose another place or a smaller group.",
+      };
+      await expect(book(cottage.id, 13)).rejects.toMatchObject(refusal);
+      await expect(book(cottage.id, 13, "WALK_IN")).rejects.toMatchObject(refusal);
+    });
+
+    it("accepts a group that exactly fills the place", async () => {
+      const { cottage, book } = await overnight();
+      expect((await book(cottage.id, 12)).resourceId).toBe(cottage.id);
+    });
+
+    it('"any" skips places that are too small, and never overflows into one', async () => {
+      const { villa, book } = await overnight({ cottageFirst: true });
+      expect((await book("any", 20)).resourceId).toBe(villa.id);
+      await expect(book("any", 20)).rejects.toBeInstanceOf(BookingConflictError);
+    });
+
+    it("refuses a group no place can hold", async () => {
+      const { book } = await overnight({ cottageOnly: true });
+      await expect(book("any", 20)).rejects.toMatchObject({ code: "invalid_guests", message: "This package holds up to 12 guests." });
+    });
+
+    it("lets any group the package allows into a place with no capacity set", async () => {
+      const garden = await createResource({ name: "Garden" });
+      const offering = await createWindowOffering({ resourceIds: [garden.id], startMinute: H(8), endMinute: H(17), maxGuests: 25 });
+      const booking = await createBooking(
+        { offering: { id: offering.id }, resourceId: garden.id, date: "2030-04-06", guestCount: 25, customer: customer(), source: "ONLINE" },
+        { now: NOW },
+      );
+      expect(booking.resourceId).toBe(garden.id);
+    });
   });
 
   it("staff may book outside the online horizon", async () => {

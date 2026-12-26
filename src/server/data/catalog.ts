@@ -25,6 +25,8 @@ export type BookableOffering = {
   extraGuestFee: string;
   /** Active resources, in preference order ("any staff" takes the first free one). */
   resourceIds: string[];
+  /** The same resources with what a booking needs to know about them. */
+  resources: { id: string; name: string; capacity: number | null }[];
 };
 
 export async function findBookableOffering(where: { slug: string } | { id: string }): Promise<BookableOffering | null> {
@@ -34,7 +36,7 @@ export async function findBookableOffering(where: { slug: string } | { id: strin
       resources: {
         where: { isActive: true },
         orderBy: [{ sortOrder: "asc" }, { name: "asc" }, { id: "asc" }],
-        select: { id: true },
+        select: { id: true, name: true, capacity: true },
       },
     },
   });
@@ -56,6 +58,7 @@ export async function findBookableOffering(where: { slug: string } | { id: strin
     maxGuests: offering.maxGuests,
     extraGuestFee: offering.extraGuestFee.toString(),
     resourceIds: offering.resources.map((r) => r.id),
+    resources: offering.resources,
   };
 }
 
