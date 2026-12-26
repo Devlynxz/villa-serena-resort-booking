@@ -21,7 +21,7 @@ export function isStoredAssetUrl(url: string | null | undefined): url is string 
 }
 
 /** A logo or icon the site may show: one on our Blob store, or a demo preset's own file.
- * Emails and the OG image stay Blob-only (isStoredAssetUrl): they need absolute URLs. */
+ * Emails stay Blob-only (isStoredAssetUrl): they need absolute URLs. */
 export function isBrandAssetUrl(url: string | null | undefined): url is string {
   if (!url) return false;
   return DEMO_BRAND.test(url) || isStoredAssetUrl(url);
